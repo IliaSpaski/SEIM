@@ -1,0 +1,93 @@
+ .profilePage {
+        flex-grow: 1;
+        padding: var(--spacing-xl);
+    }
+
+    .profileHeader {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-xl);
+        background-color: var(--color-white);
+        padding: var(--spacing-lg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+    }
+
+    .profileAvatarWrapper {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: var(--color-bg-medium);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .profileAvatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--color-primary);
+    }
+
+    .profileAvatarPlaceholder {
+        font-size: 3em;
+        color: var(--color-text-light);
+    }
+
+    .uploadAvatarButton {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+        line-height: 1;
+        padding: 0;
+        border: 2px solid var(--color-white);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .uploadAvatarInput {
+        display: none; 
+    }
+
+    .profileInfo {
+        flex-grow: 1;
+    }
+
+    .profileName {
+        font-size: 1.8em;
+        font-weight: 700;
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .profileEmail {
+        font-size: 1.1em;
+        color: var(--color-text-light);
+    }
+
+    .profileSection {
+        background-color: var(--color-white);
+        padding: var(--spacing-xl);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        margin-bottom: var(--spacing-xxl);
+    }
+
+    .profileForm {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
