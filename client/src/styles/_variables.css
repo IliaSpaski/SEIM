@@ -1,0 +1,35 @@
+  :root {
+        --color-primary: #5a67d8; /* Indigo */
+        --color-secondary: #4299e1; /* Blue */
+        --color-tertiary: #805ad5; /* Purple */
+        --color-success: #48bb78; /* Green */
+        --color-danger: #ef4444; /* Red */
+        --color-warning: #f6ad55; /* Orange */
+        --color-info: #63b3ed; /* Light Blue */
+        --color-text-dark: #2d3748; /* Dark Gray */
+        --color-text-light: #4a5568; /* Medium Gray */
+        --color-bg-light: #f7fafc; /* Very Light Gray */
+        --color-bg-medium: #edf2f7; /* Light Gray */
+        --color-white: #ffffff;
+        --color-border: #e2e8f0; /* Light border */
+
+        --spacing-xs: 4px;
+        --spacing-sm: 8px;
+        --spacing-md: 16px;
+        --spacing-lg: 24px;
+        --spacing-xl: 32px;
+        --spacing-xxl: 48px;
+
+        --border-radius-sm: 4px;
+        --border-radius-md: 8px;
+        --border-radius-lg: 12px;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+
+        font-family: 'Inter', sans-serif; /* A more modern font */
+    }
+
+    /* Fallback for Inter if not loaded */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
