@@ -8,6 +8,11 @@ const translations: { [key in Lang]: ITranslation } = {
     be: beTranslations,
 };
 
+// Вспомогательная функция для преобразования kebab-case в camelCase
+const kebabToCamelCase = (str: string): string => {
+    return str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+};
+
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export const I18nProvider: FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -17,11 +22,22 @@ export const I18nProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         const keys = key.split('.');
         let text: string | ITranslation = translations[lang];
 
-        for (const k of keys) {
+        // Специальная обработка для ключей типа 'formBuilder.short-textPlaceholder'
+        // Преобразуем часть ключа в camelCase, если это необходимо для поиска в объекте
+        const processedKeys = keys.map((k, index) => {
+            if (index === keys.length - 1 && k.endsWith('Placeholder')) { // Если это последний ключ и он похож на плейсхолдер
+                const baseKey = k.replace('Placeholder', '');
+                return kebabToCamelCase(baseKey) + 'Placeholder';
+            }
+            return k;
+        });
+
+
+        for (const k of processedKeys) {
             if (typeof text === 'object' && text !== null && k in text) {
                 text = (text as ITranslation)[k];
             } else {
-                text = (ruTranslations as ITranslation)[k] || key;
+                text = (ruTranslations as ITranslation)[k] || key; // Fallback к русскому или самому ключу
                 break;
             }
         }
@@ -35,7 +51,7 @@ export const I18nProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
             for (const placeholder in args[0]) {
                 const value = args[0][placeholder];
                 if (React.isValidElement(value)) {
-                    return `[Object Object] for key: ${key}, placeholder: ${placeholder}`; 
+                    return `[Object Object] for key: ${key}, placeholder: ${placeholder}`;
                 }
                 interpolatedText = interpolatedText.replace(new RegExp(`{{${placeholder}}}`, 'g'), value);
             }

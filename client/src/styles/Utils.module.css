@@ -126,6 +126,7 @@
     .cardActions {
         display: flex;
         flex-wrap: wrap;
+        flex-direction: column;
         gap: var(--spacing-sm);
         margin-top: auto;
     }

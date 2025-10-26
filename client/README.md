@@ -1,42 +1,46 @@
-https://www.mongodb.com/products/tools/compass
-
-
 Backend 
-
 .env
-MONGO_URI= Здесь ссылка из Монго дб компас (mongodb://localhost:27017)
-<img width="292" height="50" alt="image" src="https://github.com/user-attachments/assets/0d3ac9f1-7b32-464e-b022-98125edc2138" />
-<img width="938" height="473" alt="image" src="https://github.com/user-attachments/assets/c976279f-4a73-43a7-95f4-8cf36676b4e3" />
+MONGO_URI=
+JWT_SECRET=
+PORT=
 
-JWT_SECRET= любая хуйня
-PORT=5000
-
-npm install      (для установки зависимостей из package.json)
-cd server        (Переходите в деректорию)
-npm start        (для запуска)
+npm install
+npm start
 
 ____________________________________________________
 
 Frontend
+.env
+REACT_APP_API_URL=
+
+
+npm install
+npm start
 
 Пакеты: `react`, `react-dom`, `react-scripts`, `react-router-dom`, `axios`.
 Dev-зависимости (TypeScript-типы): `@types/node`, `@types/react`, `@types/react-dom`, `@types/react-router-dom`.
 
-.env
-REACT_APP_API_URL=http://localhost:5000/api(Порт бекенда)
 
+Для быстрого тестирования/демонстрации (не для продакшена):
 
-npm install (для установки зависимостей из package.json)
-npm install --save-dev @types/node @types/react @types/react-dom @types/react-router-dom @types/shortid
-npm install react-router-dom axios   
-npm install i18next react-i18next    
-cd client        (Переходите в деректорию)
-npm start        (для запуска)
+**Ngrok (или аналоги)**: Ngrok создает безопасные туннели к вашему `localhost`.
+1.  **Установите Ngrok**: Загрузите с [ngrok.com](https://ngrok.com/) и следуйте инструкциям по установке.
+2.  **Запустите бэкенд**: Убедитесь, что ваш бэкенд на Node.js запущен на порту (например, 5000).
+3.  **Запустите фронтенд**: Убедитесь, что ваш React-приложение запущен на порту (например, 3000).
+4.  **Сделайте туннель для бэкенда**:
 
+    bash
+    ngrok http 5000
+    
+    Ngrok выдаст публичный URL (например, `https://abcdef12345.ngrok.io`).
 
+5.  **Измените `REACT_APP_API_URL` во фронтенде**:
+    В файле `frontend/.env` измените:
+    `REACT_APP_API_URL=https://abcdef12345.ngrok.io/api` (используйте ваш URL от Ngrok)
+    Перезапустите фронтенд.
+6.  **Сделайте туннель для фронтенда**:
 
-
-<img width="1027" height="24" alt="image" src="https://github.com/user-attachments/assets/9748d0da-204c-44ca-a1ec-94fe169971ff" />
-
-
-
+    bash
+    ngrok http 3000
+    
+    Используйте этот URL для доступа к приложению.
