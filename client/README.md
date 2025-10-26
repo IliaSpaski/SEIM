@@ -11,7 +11,7 @@ MONGO_URI= Здесь ссылка из Монго дб компас (mongodb://
 JWT_SECRET= любая хуйня
 PORT=5000
 
-npm install
+npm install      (для установки зависимостей из package.json)
 cd server        (Переходите в деректорию)
 npm start        (для запуска)
 
@@ -26,7 +26,7 @@ Dev-зависимости (TypeScript-типы): `@types/node`, `@types/react`,
 REACT_APP_API_URL=http://localhost:5000/api(Порт бекенда)
 
 
-npm install
+npm install (для установки зависимостей из package.json)
 npm install --save-dev @types/node @types/react @types/react-dom @types/react-router-dom @types/shortid
 npm install react-router-dom axios   
 npm install i18next react-i18next    
@@ -37,5 +37,6 @@ npm start        (для запуска)
 
 
 <img width="1027" height="24" alt="image" src="https://github.com/user-attachments/assets/9748d0da-204c-44ca-a1ec-94fe169971ff" />
+
 
 
