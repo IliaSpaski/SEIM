@@ -1,3 +1,6 @@
+https://www.mongodb.com/products/tools/compass
+
+
 Backend 
 
 .env
@@ -26,6 +29,7 @@ npm start
 
 Пакеты: `react`, `react-dom`, `react-scripts`, `react-router-dom`, `axios`.
 Dev-зависимости (TypeScript-типы): `@types/node`, `@types/react`, `@types/react-dom`, `@types/react-router-dom`.
+
 
 
 
