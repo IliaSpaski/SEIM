@@ -10,13 +10,18 @@ Backend
 
 .env
 MONGO_URI= Здесь ссылка из Монго дб компас (mongodb://localhost:27017)
+
 JWT_SECRET= любая хуйня
+
 PORT=5000
 
 
 cd server        (Переходите в деректорию)
+
 npm install      (для установки зависимостей из package.json)
+
 npm start        (для запуска)
+
 
 ____________________________________________________
 
@@ -27,11 +32,15 @@ Dev-зависимости (TypeScript-типы): `@types/node`, `@types/react`,
 
 
 .env
+
 REACT_APP_API_URL=http://localhost:5000/api(Порт бекенда)
 
 cd client        (Переходите в деректорию)
+
 npm install (для установки зависимостей из package.json)
+
 npm start        (для запуска)
+
 
 
 
