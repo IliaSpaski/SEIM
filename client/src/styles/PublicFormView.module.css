@@ -1,0 +1,158 @@
+.publicFormContainer {
+    max-width: 720px;
+    margin: var(--spacing-xxl) auto;
+    padding: var(--spacing-xxl);
+    background-color: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.publicFormTitle {
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+    font-size: 2.8em;
+    color: var(--color-primary);
+}
+
+.publicFormDescription {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    font-size: 1.1em;
+    color: var(--color-text-light);
+}
+
+.publicForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+}
+
+.publicFormQuestionBlock {
+    background-color: var(--color-bg-light);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.publicFormQuestionText {
+    margin-bottom: var(--spacing-md);
+    font-size: 1.25em;
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+
+.publicFormOptionItem {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.05em;
+    color: var(--color-text-dark);
+}
+.publicFormOptionItem input[type="radio"],
+.publicFormOptionItem input[type="checkbox"] {
+    margin-right: var(--spacing-sm);
+    transform: scale(1.1);
+    accent-color: var(--color-primary); /* Style radio/checkbox */
+}
+
+.publicFormScaleContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--spacing-md);
+    flex-wrap: wrap;
+    background-color: var(--color-bg-medium);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+}
+
+.publicFormScaleLabel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-xs);
+    flex-grow: 1;
+    min-width: 40px;
+    text-align: center;
+    font-size: 0.95em;
+    color: var(--color-text-dark);
+}
+.publicFormScaleLabel input[type="radio"] {
+    margin-bottom: var(--spacing-sm);
+    transform: scale(1.2);
+    accent-color: var(--color-primary);
+}
+
+.publicFormSectionDivider {
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+    margin-top: var(--spacing-xxl);
+}
+
+.publicFormSectionTitle {
+    color: var(--color-primary);
+    font-size: 2em;
+    margin-bottom: var(--spacing-md);
+}
+
+.publicFormDescriptionText {
+    font-size: 1.1em;
+    color: var(--color-text-light);
+}
+
+.publicFormMediaContainer {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.publicFormMediaContainer img,
+.publicFormMediaContainer video {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+    display: block;
+    margin: var(--spacing-md) auto;
+}
+
+.publicFormMediaCaption {
+    margin-top: var(--spacing-sm);
+    font-size: 0.9em;
+    color: var(--color-text-light);
+}
+
+/* New PII Consent Block styles */
+.publicFormPiiConsentBlock {
+    border: 2px solid var(--color-warning); /* Желтая рамка для привлечения внимания */
+}
+
+.publicFormPiiConsentText {
+    font-size: 0.95em;
+    line-height: 1.6;
+    color: var(--color-text-dark);
+    max-height: 250px; /* Ограничить высоту для прокрутки */
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-white);
+    margin-bottom: var(--spacing-md);
+}
+
+
+.publicFormSubmitButton {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 1.1em;
+    margin-top: var(--spacing-xl);
+    align-self: center;
+}
+
+.publicFormPrivacyWarning {
+    margin-top: var(--spacing-md);
+    font-size: 0.9em;
+}
+.publicFormPrivacyWarning a {
+    font-weight: 500;
+}

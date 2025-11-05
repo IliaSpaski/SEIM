@@ -1,0 +1,199 @@
+.questionEditorWrapper {
+    margin-bottom: var(--spacing-sm);
+    cursor: grab;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    transition: all 0.2s ease;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-sm);
+}
+.questionEditorWrapper:hover {
+    background-color: var(--color-bg-light);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+.questionEditorSelected {
+    background-color: #ebf8ff;
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 2px var(--color-secondary);
+    transform: translateY(-2px);
+    cursor: grabbing;
+}
+
+.questionEditor {
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+.questionEditorPreview {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+    padding: var(--spacing-lg);
+}
+
+.questionEditorLabel {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-size: 0.9em;
+    color: var(--color-text-light);
+    font-weight: 500;
+}
+
+.questionEditorInput {
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    box-sizing: border-box;
+    font-size: 1em;
+    color: var(--color-text-dark);
+    background-color: var(--color-white);
+}
+.questionEditorInput::placeholder,
+.questionEditorDescriptionTextarea::placeholder,
+.questionEditorSectionInput::placeholder,
+.questionEditorSectionTextarea::placeholder {
+    color: var(--color-text-light);
+    opacity: 0.7;
+}
+
+
+.questionEditorOptionContainer {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+.questionEditorOptionInput {
+    flex-grow: 1;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-bg-light);
+}
+.questionEditorRemoveOptionButton {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+    padding: 6px 10px;
+    border-radius: var(--border-radius-sm);
+    font-size: 0.8em;
+    transition: background-color 0.2s ease;
+}
+.questionEditorRemoveOptionButton:hover {
+    background-color: #c53030;
+}
+.questionEditorAddOptionButton {
+    background-color: var(--color-success);
+    color: var(--color-white);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.9em;
+    transition: background-color 0.2s ease;
+}
+.questionEditorAddOptionButton:hover {
+    background-color: #38a169;
+}
+
+.questionEditorDeleteButton {
+    position: absolute;
+    top: var(--spacing-xs);
+    right: var(--spacing-xs);
+    background-color: var(--color-danger);
+    color: var(--color-white);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    line-height: 1;
+    padding: 0;
+    transition: background-color 0.2s ease;
+}
+.questionEditorDeleteButton:hover {
+    background-color: #c53030;
+}
+
+.questionEditorPrivacyWarning {
+    background-color: #fffbeb;
+    color: var(--color-warning);
+    border: 1px solid #fcd34d;
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.9em;
+    margin-top: var(--spacing-sm);
+}
+
+.questionEditorSectionHeader {
+    background-color: var(--color-bg-medium);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-md);
+    border: 1px solid var(--color-border);
+}
+.questionEditorSectionHeader h4 {
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-primary);
+    font-size: 1.5em;
+}
+.questionEditorSectionInput {
+    background-color: transparent;
+    border: none;
+    font-size: 1.2em;
+    font-weight: 600;
+    padding: 0;
+    color: var(--color-primary);
+}
+.questionEditorSectionTextarea {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-xs);
+    border-radius: var(--border-radius-sm);
+    resize: vertical;
+    font-size: 1em;
+}
+
+.questionEditorDescriptionTextarea {
+    border: none;
+    background-color: var(--color-bg-light);
+    resize: vertical;
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: 1.1em;
+    color: var(--color-text-light);
+}
+
+.questionEditorMediaPreview img,
+.questionEditorMediaPreview video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-top: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+}
+
+.questionEditorScaleOptions {
+    display: flex;
+    justify-content: space-around;
+    margin-top: var(--spacing-md);
+    gap: var(--spacing-sm);
+    background-color: var(--color-bg-light);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+}
+.questionEditorScaleOption {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-white);
+    font-weight: 500;
+    color: var(--color-text-dark);
+}

@@ -1,0 +1,278 @@
+import React, { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import Header from '../components/Layout/Header';
+import Sidebar from '../components/Layout/Sidebar';
+import API from '../api/api';
+import { IUser } from '../types';
+import { useI18n } from '../i18n/i18nContext';
+import utilStyles from '../styles/Utils.module.css';
+import layoutStyles from '../styles/Layout.module.css';
+import dashboardStyles from '../styles/Dashboard.module.css';
+import modalStyles from '../styles/Modals.module.css';
+
+const CompanyEmployees: FC = () => {
+    const { companyId } = useParams<{ companyId: string }>();
+    const { t } = useI18n();
+
+    const [employees, setEmployees] = useState<IUser[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string>('');
+    const [success, setSuccess] = useState<string>('');
+    const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState<boolean>(false);
+    const [newEmployeeData, setNewEmployeeData] = useState({
+        name: '',
+        email: '',
+        password: ''
+    });
+    const [isEditEmployeeModalOpen, setIsEditEmployeeModalOpen] = useState<boolean>(false);
+    const [currentEmployee, setCurrentEmployee] = useState<IUser | null>(null);
+    const [editedEmployeeData, setEditedEmployeeData] = useState({
+        name: '',
+        email: '',
+        password: ''
+    });
+
+    const fetchEmployees = useCallback(async () => {
+        if (!companyId) return;
+        try {
+            setLoading(true);
+            const res = await API.get<IUser[]>(`/users/company/${companyId}`);
+            setEmployees(res.data);
+            setLoading(false);
+        } catch (err: any) {
+            setError(err.response?.data?.msg || t('company.errorLoadingEmployees'));
+            setLoading(false);
+        }
+    }, [companyId, t]);
+
+    useEffect(() => {
+        fetchEmployees();
+    }, [fetchEmployees]);
+
+    const handleNewEmployeeChange = (e: ChangeEvent<HTMLInputElement>) => {
+        setNewEmployeeData({ ...newEmployeeData, [e.target.name]: e.target.value });
+    };
+
+    const handleAddEmployee = async (e: FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        setLoading(true);
+
+        try {
+            await API.post(`/users/company/${companyId}`, newEmployeeData);
+            setSuccess(t('company.employeeAddedSuccess'));
+            setNewEmployeeData({ name: '', email: '', password: '' });
+            setIsAddEmployeeModalOpen(false);
+            fetchEmployees();
+        } catch (err: any) {
+            setError(err.response?.data?.msg || t('company.addEmployeeError'));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleEditEmployeeClick = (employee: IUser) => {
+        setCurrentEmployee(employee);
+        setEditedEmployeeData({
+            name: employee.name || '',
+            email: employee.email,
+            password: '' // Don't pre-fill password for security
+        });
+        setIsEditEmployeeModalOpen(true);
+    };
+
+    const handleEditedEmployeeChange = (e: ChangeEvent<HTMLInputElement>) => {
+        setEditedEmployeeData({ ...editedEmployeeData, [e.target.name]: e.target.value });
+    };
+
+    const handleUpdateEmployee = async (e: FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        setLoading(true);
+
+        if (!currentEmployee) return;
+
+        try {
+            await API.put(`/users/company/${companyId}/${currentEmployee._id}`, editedEmployeeData);
+            setSuccess(t('company.employeeUpdatedSuccess'));
+            setIsEditEmployeeModalOpen(false);
+            fetchEmployees();
+        } catch (err: any) {
+            setError(err.response?.data?.msg || t('company.updateEmployeeError'));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeleteEmployee = async (employeeId: string) => {
+        if (window.confirm(t('company.confirmDeleteEmployee', { employeeEmail: employees.find(e => e._id === employeeId)?.email || '...' }))) {
+            try {
+                setLoading(true);
+                await API.delete(`/users/company/${companyId}/${employeeId}`);
+                setSuccess(t('company.employeeDeletedSuccess'));
+                fetchEmployees();
+            } catch (err: any) {
+                setError(err.response?.data?.msg || t('company.deleteEmployeeError'));
+            } finally {
+                setLoading(false);
+            }
+        }
+    };
+
+    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+
+    return (
+        <div className={layoutStyles.appContainer}>
+            <Header />
+            <div className={layoutStyles.mainContent}>
+                <Sidebar />
+                <div className={dashboardStyles.dashboardArea}>
+                    <h1 className={dashboardStyles.mainTitle}>{t('company.employees')}</h1>
+                    <Link to="/company-dashboard" className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`} style={{ marginBottom: '20px' }}>
+                        {t('company.backToCompanyDashboard')}
+                    </Link>
+
+                    <section className={dashboardStyles.dashboardSection}>
+                        <div className={dashboardStyles.dashboardSectionHeader}>
+                            <h2 className={dashboardStyles.sectionTitle}>{t('company.companyEmployees')}</h2>
+                            <button onClick={() => setIsAddEmployeeModalOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
+                                {t('company.addEmployee')}
+                            </button>
+                        </div>
+                        {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
+                        {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
+                        <div className={`${utilStyles.grid} ${utilStyles.gridCol2}`}>
+                            {employees.length === 0 ? (
+                                <p className={utilStyles.emptyState}>{t('company.noEmployeesYet')}</p>
+                            ) : (
+                                employees.map(employee => (
+                                    <div key={employee._id} className={utilStyles.card}>
+                                        <h3 className={utilStyles.cardTitle}>{employee.name || employee.email}</h3>
+                                        <p className={utilStyles.cardDescription}>{employee.email}</p>
+                                        <div className={utilStyles.cardActions}>
+                                            <button onClick={() => handleEditEmployeeClick(employee)} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>
+                                                {t('common.edit')}
+                                            </button>
+                                            <button onClick={() => handleDeleteEmployee(employee._id)} className={`${utilStyles.button} ${utilStyles.buttonDanger} ${utilStyles.buttonSm}`}>
+                                                {t('common.delete')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </section>
+
+                    {/* Add Employee Modal */}
+                    {isAddEmployeeModalOpen && (
+                        <div className={modalStyles.modalOverlay}>
+                            <div className={modalStyles.modal}>
+                                <h3 className={modalStyles.modalTitle}>{t('company.addEmployee')}</h3>
+                                <form onSubmit={handleAddEmployee}>
+                                    <div className="form-group">
+                                        <label htmlFor="newEmployeeName">{t('profile.yourName')}</label>
+                                        <input
+                                            type="text"
+                                            id="newEmployeeName"
+                                            name="name"
+                                            className="input"
+                                            value={newEmployeeData.name}
+                                            onChange={handleNewEmployeeChange}
+                                            placeholder={t('profile.enterYourName')}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="newEmployeeEmail">{t('profile.yourEmail')}</label>
+                                        <input
+                                            type="email"
+                                            id="newEmployeeEmail"
+                                            name="email"
+                                            className="input"
+                                            value={newEmployeeData.email}
+                                            onChange={handleNewEmployeeChange}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="newEmployeePassword">{t('profile.newPassword')}</label>
+                                        <input
+                                            type="password"
+                                            id="newEmployeePassword"
+                                            name="password"
+                                            className="input"
+                                            value={newEmployeeData.password}
+                                            onChange={handleNewEmployeeChange}
+                                            required
+                                            minLength={6}
+                                        />
+                                    </div>
+                                    {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
+                                    <div className={modalStyles.modalActions}>
+                                        <button type="button" onClick={() => setIsAddEmployeeModalOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
+                                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{t('common.create')}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Edit Employee Modal */}
+                    {isEditEmployeeModalOpen && currentEmployee && (
+                        <div className={modalStyles.modalOverlay}>
+                            <div className={modalStyles.modal}>
+                                <h3 className={modalStyles.modalTitle}>{t('company.editEmployee', { employeeName: currentEmployee.name || currentEmployee.email })}</h3>
+                                <form onSubmit={handleUpdateEmployee}>
+                                    <div className="form-group">
+                                        <label htmlFor="editedEmployeeName">{t('profile.yourName')}</label>
+                                        <input
+                                            type="text"
+                                            id="editedEmployeeName"
+                                            name="name"
+                                            className="input"
+                                            value={editedEmployeeData.name}
+                                            onChange={handleEditedEmployeeChange}
+                                            placeholder={t('profile.enterYourName')}
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="editedEmployeeEmail">{t('profile.yourEmail')}</label>
+                                        <input
+                                            type="email"
+                                            id="editedEmployeeEmail"
+                                            name="email"
+                                            className="input"
+                                            value={editedEmployeeData.email}
+                                            onChange={handleEditedEmployeeChange}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="editedEmployeePassword">{t('profile.newPassword')}</label>
+                                        <input
+                                            type="password"
+                                            id="editedEmployeePassword"
+                                            name="password"
+                                            className="input"
+                                            value={editedEmployeeData.password}
+                                            onChange={handleEditedEmployeeChange}
+                                            placeholder={t('profile.enterNewPassword')}
+                                        />
+                                    </div>
+                                    {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
+                                    <div className={modalStyles.modalActions}>
+                                        <button type="button" onClick={() => setIsEditEmployeeModalOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
+                                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{t('common.save')}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default CompanyEmployees;
