@@ -1,0 +1,17 @@
+.settingsPage {
+    flex-grow: 1;
+    padding: var(--spacing-xl);
+}
+
+.settingsForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxl); 
+}
+
+.settingsSection {
+    background-color: var(--color-white);
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+}
