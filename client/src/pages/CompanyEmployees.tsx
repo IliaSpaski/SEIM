@@ -9,15 +9,19 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import modalStyles from '../styles/Modals.module.css';
+import employeesStyles from '../styles/CompanyEmployees.module.css'; 
 
 const CompanyEmployees: FC = () => {
     const { companyId } = useParams<{ companyId: string }>();
     const { t } = useI18n();
 
     const [employees, setEmployees] = useState<IUser[]>([]);
+    const [filteredEmployees, setFilteredEmployees] = useState<IUser[]>([]);
+    const [searchTerm, setSearchTerm] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
+    
     const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState<boolean>(false);
     const [newEmployeeData, setNewEmployeeData] = useState({
         name: '',
@@ -49,6 +53,15 @@ const CompanyEmployees: FC = () => {
         fetchEmployees();
     }, [fetchEmployees]);
 
+    useEffect(() => {
+        const lowercasedSearchTerm = searchTerm.toLowerCase();
+        const filtered = employees.filter(employee =>
+            (employee.email && employee.email.toLowerCase().includes(lowercasedSearchTerm)) ||
+            (employee.name && employee.name.toLowerCase().includes(lowercasedSearchTerm))
+        );
+        setFilteredEmployees(filtered);
+    }, [employees, searchTerm]);
+
     const handleNewEmployeeChange = (e: ChangeEvent<HTMLInputElement>) => {
         setNewEmployeeData({ ...newEmployeeData, [e.target.name]: e.target.value });
     };
@@ -77,7 +90,7 @@ const CompanyEmployees: FC = () => {
         setEditedEmployeeData({
             name: employee.name || '',
             email: employee.email,
-            password: '' 
+            password: ''
         });
         setIsEditEmployeeModalOpen(true);
     };
@@ -98,7 +111,7 @@ const CompanyEmployees: FC = () => {
             await API.put(`/users/company/${companyId}/${currentEmployee._id}`, editedEmployeeData);
             setSuccess(t('company.employeeUpdatedSuccess'));
             setIsEditEmployeeModalOpen(false);
-            fetchEmployees();
+            fetchEmployees(); 
         } catch (err: any) {
             setError(err.response?.data?.msg || t('company.updateEmployeeError'));
         } finally {
@@ -112,7 +125,7 @@ const CompanyEmployees: FC = () => {
                 setLoading(true);
                 await API.delete(`/users/company/${companyId}/${employeeId}`);
                 setSuccess(t('company.employeeDeletedSuccess'));
-                fetchEmployees();
+                fetchEmployees(); 
             } catch (err: any) {
                 setError(err.response?.data?.msg || t('company.deleteEmployeeError'));
             } finally {
@@ -129,42 +142,74 @@ const CompanyEmployees: FC = () => {
             <div className={layoutStyles.mainContent}>
                 <Sidebar />
                 <div className={dashboardStyles.dashboardArea}>
-                    <h1 className={dashboardStyles.mainTitle}>{t('company.employees')}</h1>
-                    <Link to="/company-dashboard" className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`} style={{ marginBottom: '20px' }}>
-                        {t('company.backToCompanyDashboard')}
-                    </Link>
-
-                    <section className={dashboardStyles.dashboardSection}>
-                        <div className={dashboardStyles.dashboardSectionHeader}>
-                            <h2 className={dashboardStyles.sectionTitle}>{t('company.companyEmployees')}</h2>
+                    <div className={employeesStyles.employeesHeader}>
+                        <h1 className={dashboardStyles.mainTitle}>{t('company.employees')}</h1>
+                        <div className={employeesStyles.headerActions}>
+                            <button className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${employeesStyles.downloadButton}`}>
+                                <i className="fas fa-download"></i> {t('company.downloadEmployeeList')}
+                            </button>
                             <button onClick={() => setIsAddEmployeeModalOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
-                                {t('company.addEmployee')}
+                                <i className="fas fa-user-plus"></i> {t('company.addEmployee')}
                             </button>
                         </div>
+                    </div>
+
+                    <section className={dashboardStyles.dashboardSection}>
+                        <div className={employeesStyles.controlsBar}>
+                            <div className={employeesStyles.searchBox}>
+                                <i className="fas fa-search"></i>
+                                <input
+                                    type="text"
+                                    placeholder={t('company.searchByEmailOrName')}
+                                    className="input"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
                         {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                         {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
-                        <div className={`${utilStyles.grid} ${utilStyles.gridCol2}`}>
-                            {employees.length === 0 ? (
-                                <p className={utilStyles.emptyState}>{t('company.noEmployeesYet')}</p>
+
+                        <div className={employeesStyles.employeeTableContainer}>
+                            {filteredEmployees.length === 0 ? (
+                                <p className={utilStyles.emptyState}>{t('company.noEmployeesFound')}</p>
                             ) : (
-                                employees.map(employee => (
-                                    <div key={employee._id} className={utilStyles.card}>
-                                        <h3 className={utilStyles.cardTitle}>{employee.name || employee.email}</h3>
-                                        <p className={utilStyles.cardDescription}>{employee.email}</p>
-                                        <div className={utilStyles.cardActions}>
-                                            <button onClick={() => handleEditEmployeeClick(employee)} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>
-                                                {t('common.edit')}
-                                            </button>
-                                            <button onClick={() => handleDeleteEmployee(employee._id)} className={`${utilStyles.button} ${utilStyles.buttonDanger} ${utilStyles.buttonSm}`}>
-                                                {t('common.delete')}
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))
+                                <table className={employeesStyles.employeeTable}>
+                                    <thead>
+                                        <tr>
+                                            <th>{t('auth.email')}</th>
+                                            <th>{t('profile.name')}</th>
+                                            <th className={employeesStyles.actionsHeader}>{t('common.actions')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {filteredEmployees.map(employee => (
+                                            <tr key={employee._id}>
+                                                <td>{employee.email}</td>
+                                                <td>{employee.name || t('common.na')}</td>
+                                                <td className={employeesStyles.actionsCell}>
+                                                    <div className={employeesStyles.dropdown}>
+                                                        <button className={employeesStyles.dropdownToggle}>
+                                                            <i className="fas fa-ellipsis-v"></i>
+                                                        </button>
+                                                        <div className={employeesStyles.dropdownMenu}>
+                                                            <button onClick={() => handleEditEmployeeClick(employee)} className={employeesStyles.dropdownItem}>
+                                                                <i className="fas fa-edit"></i> {t('common.edit')}
+                                                            </button>
+                                                            <button onClick={() => handleDeleteEmployee(employee._id)} className={employeesStyles.dropdownItem}>
+                                                                <i className="fas fa-trash-alt"></i> {t('common.delete')}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             )}
                         </div>
                     </section>
-
                     {isAddEmployeeModalOpen && (
                         <div className={modalStyles.modalOverlay}>
                             <div className={modalStyles.modal}>

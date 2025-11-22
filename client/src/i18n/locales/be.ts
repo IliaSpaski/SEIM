@@ -49,7 +49,23 @@ const be = {
         type: "Тып",
         accessDenied: "Доступ забаронены",
         unauthorizedAccess: "У вас няма правоў для доступу да гэтай старонкі.",
-        goToDashboard: "Перайсці на панэль кіравання"
+        goToDashboard: "Перайсці на панэль кіравання",
+        sending: "Адпраўка...",
+        you: "Вы",
+        single_choiceLabel: "Адзін варыянт адказу",
+        multiple_choiceLabel: "Некалькі варыянтаў адказу",
+        dropdownLabel: "Выпадаючы спіс",
+        scaleLabel: "Шкала",
+        short_textLabel: "Кароткі тэкст",
+        long_textLabel: "Доўгі тэкст",
+        dateLabel: "Дата",
+        timeLabel: "Час",
+        file_uploadLabel: "Загрузка файла",
+        sectionLabel: "Раздзел",
+        descriptionLabel: "Апісанне",
+        image_videoLabel: "Выява/Відэа",
+        openAiAssistant: "Адкрыць AI-памочнік", 
+        openAnalytics: "Адкрыць Аналітыку" 
     },
     auth: {
         login: "Уваход",
@@ -141,7 +157,8 @@ const be = {
         collaboratorsUpdateError: "Памылка пры абнаўленні спісу супрацоўнікаў праекта."
     },
     form: {
-        createdBy: "Створана"
+        createdBy: "Створана",
+        aiAssistButton: "AI Асістэнт"
     },
     formBuilder: {
         formBuilder: "Канструктар форм",
@@ -172,7 +189,7 @@ const be = {
         description: "Апісанне",
         descriptionPlaceholder: "Увядзіце тэкст апісання",
         imageVideo: "Выява/Відэа",
-        aiAssistant: "AI-памочнік (В разработке)",
+        aiAssistant: "AI-памочнік",
         aiAssistantGenerate: "AI-памочнік: Стварыць форму",
         aiDescriptionPrompt: "Апішыце мэту формы, аўдыторыю і прыкладную тэматыку",
         aiDescriptionPromptRequired: "Калі ласка, апішыце мэту формы для AI-памочніка.",
@@ -204,7 +221,8 @@ const be = {
         noProjectProvided: "Праект для формы не пазначаны.",
         noProjectToSave: "Немагчыма захаваць форму без прывязкі да праекта.",
         noProjectToCreateForm: "Для стварэння формы неабходна выбраць праект.",
-        noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць новыя формы."
+        noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць новыя формы.",
+        unsupportedMediaFormat: "Непадтрымліваемы фармат медыя-файла.",
     },
     formSettings: {
         formSettings: "Налады формы",
@@ -241,7 +259,8 @@ const be = {
         `,
         saveSettings: "Захаваць налады",
         titleRequired: "Назва формы абавязковая.",
-        settingsUpdatedPrompt: "Налады формы абноўлены!"
+        settingsUpdatedPrompt: "Налады формы абноўлены!",
+        dates: "Даты актыўнасці"
     },
     publicForm: {
         fillRequired: "Калі ласка, адкажыце на абавязковае пытанне: \"{{questionText}}\"",
@@ -298,9 +317,42 @@ const be = {
     },
     aiAssistant: {
         exploreCapabilities: "Вывучыце магчымасці AI-памочніка для генерацыі форм і аналізу даных.",
+        selectProjectForm: "Выберыце праект і форму для ўзаемадзеяння з ІІ.",
+        project: "Праект",
+        form: "Форма",
+        startChat: "Пачніце дыялог з ІІ, задаўшы пытанне пра форму.",
+        sendMessage: "Адправіць",
+        yourMessage: "Ваша паведамленне...",
+        loadingResponse: "ІІ генеруе адказ...",
+        chatPlaceholder: "Спытайце што-небудзь пра гэтую форму...",
+        chatError: "Памылка пры ўзаемадзеянні з ІІ-асістэнтам.",
+        chatWithAI: "Чат з AI-асістэнтам",
+        aiName: "AI-асістэнт",
+        noFormSelected: "Калі ласка, выберыце праект і форму, каб пачаць чат.",
+        projectNotFound: "Праект не знойдзены.",
+        formNotFound: "Форма не знойдзена.",
     },
     analytics: {
         dataInsights: "Тут будуць прадстаўлены аналітычныя даныя па формах.",
+        analytics: "Аналітыка",
+        selectContext: "Выберыце кантэкст аналітыкі:",
+        project: "Праект",
+        form: "Форма",
+        allProjects: "Усе праекты",
+        allFormsInProject: "Усе формы ў праекце",
+        projectOverview: "Агляд праектаў (Колькасць форм і адказаў)",
+        formsInProject: "Формы ў праекце '{{projectName}}'",
+        responsesForForm: "Адказы для формы '{{formTitle}}'",
+        formsCount: "Колькасць форм",
+        totalResponses: "Усяго адказаў",
+        responsesCount: "Колькасць адказаў",
+        responsesOverTime: "Адказы па часе",
+        scaleValue: "Значэнне шкалы",
+        noDataAvailable: "Даныя для аналітыкі адсутнічаюць.",
+        projectNotFound: "Праект не знойдзены.",
+        formNotFound: "Форма не знойдзена.",
+        errorLoadingResponsesBreakdown: "Не ўдалося загрузіць дэталі адказаў.",
+        noResponsesYet: "На гэтую форму пакуль няма адказаў."
     },
     settings: {
         generalSettings: "Агульныя налады аккаунта і сэрвісу.",
@@ -347,6 +399,7 @@ const be = {
         answers: "Адказы",
         unknownQuestion: "Невядомае пытанне",
         noAnswer: "Няма адказу",
+        noAnswerableQuestions: "На гэтай форме няма пытанняў, якія патрабуюць адказаў.",
         responseNotFound: "Адказ не знойдзены або больш недаступны."
     }
 };

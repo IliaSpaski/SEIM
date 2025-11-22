@@ -15,7 +15,7 @@ const CompanyRegister: FC = () => {
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const { registerCompany } = useAuth(); // <--- ИЗМЕНЕНО: register на registerCompany
+    const { registerCompany } = useAuth(); 
     const { t } = useI18n();
 
     const { name, email, password, password2, agreedToTerms } = formData;

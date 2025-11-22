@@ -4,7 +4,7 @@ import Sidebar from '../components/Layout/Sidebar';
 import ProjectCard from '../components/Dashboard/ProjectCard';
 import { Link } from 'react-router-dom';
 import API from '../api/api';
-import { IProject } from '../types';
+import { IProject, ICompany } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
@@ -86,10 +86,16 @@ const CompanyDashboard: FC = () => {
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('formBuilder.aiAssistant')}</h2>
                         <p>{t('aiAssistant.exploreCapabilities')}</p>
+                        <Link to="/ai-assistant" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
+                            {t('common.openAiAssistant')}
+                        </Link>
                     </section>
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('dashboard.analytics')}</h2>
                         <p>{t('analytics.dataInsights')}</p>
+                        <Link to="/analytics" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
+                            {t('common.openAnalytics')}
+                        </Link>
                     </section>
                 </div>
             </div>

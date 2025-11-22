@@ -139,3 +139,44 @@ export interface I18nContextType {
     setLang: (lang: Lang) => void;
     t: (key: string, ...args: any[]) => string;
 }
+
+export interface AIChatMessage {
+    sender: 'user' | 'ai';
+    text: string;
+    timestamp: Date;
+}
+
+export interface IProjectAnalytics {
+    _id: string;
+    name: string;
+    description?: string;
+    formsCount: number;
+    totalResponses: number;
+    createdAt: Date;
+}
+
+export interface IFormAnalytics {
+    _id: string;
+    title: string;
+    description?: string;
+    status: 'draft' | 'active' | 'completed';
+    responsesCount: number;
+    createdAt: Date;
+}
+
+export interface IQuestionDistribution {
+    questionText: string;
+    type: QuestionType;
+    distribution: { [key: string]: number };
+    options?: string[];
+    scaleMin?: number;
+    scaleMax?: number;
+}
+
+export interface IFormResponsesBreakdown {
+    formTitle: string;
+    totalResponses: number;
+    questions: { [questionId: string]: IQuestionDistribution };
+    responsesOverTime: { [date: string]: number }; 
+}
+

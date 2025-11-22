@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
-import { IForm, IResponse, IQuestion } from '../types';
+import { IForm, IResponse, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
@@ -44,20 +44,25 @@ const SingleResponseView: FC = () => {
         fetchResponse();
     }, [fetchResponse]);
 
-    const getQuestionText = (questionId: string): string => {
-        return form?.questions.find(q => q.id === questionId)?.text || t('responses.unknownQuestion');
+    const getQuestion = (questionId: string): IQuestion | undefined => {
+        return form?.questions.find(q => q.id === questionId);
     };
 
-    const formatAnswer = (answer: string | string[] | number | Date | null | undefined): string => {
-        if (answer === undefined || answer === null) return t('responses.noAnswer');
+    const formatAnswer = (questionType: QuestionType, answer: string | string[] | number | Date | null | undefined): string => {
+        if (answer === undefined || answer === null || (Array.isArray(answer) && answer.length === 0)) return t('responses.noAnswer');
+        if (answer instanceof Date) return new Date(answer).toLocaleString();
         if (Array.isArray(answer)) return answer.join(', ');
-        if (answer instanceof Date) return answer.toLocaleString();
         return String(answer);
     };
 
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
     if (error && (!form || !response)) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form || !response) return <p className={utilStyles.emptyState}>{t('responses.responseNotFound')}</p>;
+
+    const answerableQuestions = response.answers.filter(ans => {
+        const question = getQuestion(ans.questionId);
+        return question && !['section', 'description', 'image-video'].includes(question.type);
+    });
 
     return (
         <div className={layoutStyles.appContainer}>
@@ -76,11 +81,18 @@ const SingleResponseView: FC = () => {
                             <p><strong>{t('responses.submittedAt')}:</strong> {new Date(response.submittedAt || '').toLocaleString()}</p>
                             <p><strong>IP:</strong> {response.ipAddress || t('responses.ipNotCollected')}</p>
                             <h3 className={utilStyles.sectionHeading}>{t('responses.answers')}</h3>
-                            {response.answers.map((ans, index) => (
-                                <div key={index} className={singleResponseViewStyles.answerItem}>
-                                    <p><strong>{getQuestionText(ans.questionId)}:</strong> {formatAnswer(ans.answer)}</p>
-                                </div>
-                            ))}
+                            {answerableQuestions.length === 0 ? (
+                                <p className={utilStyles.emptyState}>{t('responses.noAnswerableQuestions')}</p>
+                            ) : (
+                                answerableQuestions.map((ans, index) => {
+                                    const question = getQuestion(ans.questionId);
+                                    return (
+                                        <div key={index} className={singleResponseViewStyles.answerItem}>
+                                            <p><strong>{question?.text || t('responses.unknownQuestion')}:</strong> {formatAnswer(question?.type || 'short-text', ans.answer)}</p>
+                                        </div>
+                                    );
+                                })
+                            )}
                         </div>
                     </section>
                 </div>

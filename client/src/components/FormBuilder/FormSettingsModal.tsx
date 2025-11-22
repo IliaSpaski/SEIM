@@ -123,7 +123,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                         <small className="help-text">{t('formSettings.allowOneResponseHelp')}</small>
                     </div>
 
-                    <h4 className={settingsModalStyles.sectionHeading}>{t('formSettings.dates')}</h4>
+                    <h4 className={settingsModalStyles.sectionHeading}>{t('formSettings.dates')}</h4> 
                     <div className="form-group">
                         <label htmlFor="startDate">{t('formSettings.startDate')}</label>
                         <input
@@ -195,7 +195,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                     {localError && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{localError}</p>}
                     <div className={modalStyles.modalActions}>
                         <button type="button" onClick={onClose} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
-                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{loading ? t('common.saving') : t('common.saveSettings')}</button>
+                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{t('common.saveSettings')}</button> 
                     </div>
                 </form>
             </div>

@@ -49,7 +49,23 @@ const ru = {
         type: "Тип",
         accessDenied: "Доступ запрещен",
         unauthorizedAccess: "У вас нет прав для доступа к этой странице.",
-        goToDashboard: "Перейти на панель управления"
+        sending: "Отправка...",
+        you: "Вы",
+        goToDashboard: "Перейти на панель управления",
+        single_choiceLabel: "Один вариант ответа",
+        multiple_choiceLabel: "Несколько вариантов ответа", 
+        dropdownLabel: "Выпадающий список", 
+        scaleLabel: "Шкала", 
+        short_textLabel: "Короткий текст", 
+        long_textLabel: "Длинный текст", 
+        dateLabel: "Дата", 
+        timeLabel: "Время", 
+        file_uploadLabel: "Загрузка файла", 
+        sectionLabel: "Раздел", 
+        descriptionLabel: "Описание", 
+        image_videoLabel: "Изображение/Видео",
+        openAiAssistant: "Открыть AI-помощник", 
+        openAnalytics: "Открыть Аналитику",
     },
     auth: {
         login: "Вход",
@@ -103,7 +119,7 @@ const ru = {
         projectCreateError: "Не удалось создать проект.",
         projectDeletedSuccess: "Проект успешно удален!",
         projectDeleteError: "Не удалось удалить проект.",
-        analytics: "Аналитика (В разработке)"
+        analytics: "Аналитика"
     },
     company: {
         companyDashboard: "Панель управления компании",
@@ -131,7 +147,10 @@ const ru = {
         employeeUpdatedSuccess: "Данные сотрудника успешно обновлены!",
         updateEmployeeError: "Ошибка при обновлении данных сотрудника.",
         backToCompanyDashboard: "Вернуться на панель управления компании",
-        companyRegisterDescription: "Зарегистрируйте свою компанию, чтобы начать создавать проекты и формы, а также управлять сотрудниками."
+        companyRegisterDescription: "Зарегистрируйте свою компанию, чтобы начать создавать проекты и формы, а также управлять сотрудниками.",
+        downloadEmployeeList: "Скачать список пользователей", 
+        searchByEmailOrName: "Поиск по email и ФИО", 
+        noEmployeesFound: "Сотрудники не найдены." 
     },
     project: {
         createdBy: "Создан",
@@ -141,10 +160,12 @@ const ru = {
         collaboratorsUpdateError: "Ошибка при обновлении списка сотрудников проекта."
     },
     form: {
-        createdBy: "Создан"
+        createdBy: "Создан",
+        aiAssistButton: "AI Ассистент"
     },
     formBuilder: {
         formBuilder: "Конструктор форм",
+        unsupportedMediaFormat: "Неподдерживаемый формат медиа-файла.",
         questionTypes: "Типы вопросов",
         shortText: "Короткий текст",
         shortTextPlaceholder: "Текст вопроса (например: Ваше имя?)",
@@ -172,7 +193,7 @@ const ru = {
         description: "Описание",
         descriptionPlaceholder: "Введите текст описания",
         imageVideo: "Изображение/Видео",
-        aiAssistant: "AI-помощник (В разработке)",
+        aiAssistant: "AI-помощник",
         aiAssistantGenerate: "AI-помощник: Сгенерировать форму",
         aiDescriptionPrompt: "Опишите цель формы, аудиторию и примерную тематику",
         aiDescriptionPromptRequired: "Пожалуйста, опишите цель формы для AI-помощника.",
@@ -208,6 +229,7 @@ const ru = {
     },
     formSettings: {
         formSettings: "Настройки формы",
+        dates: "Даты активности",
         formTitle: "Название формы",
         formTitlePlaceholder: "Введите название формы",
         formDescription: "Описание формы",
@@ -298,9 +320,43 @@ const ru = {
     },
     aiAssistant: {
         exploreCapabilities: "Изучите возможности AI-помощника для генерации форм и анализа данных.",
+        selectProjectForm: "Выберите проект и форму для взаимодействия с ИИ.", 
+        project: "Проект", 
+        form: "Форма", 
+        startChat: "Начните диалог с ИИ, задав вопрос о форме.", 
+        sendMessage: "Отправить", 
+        yourMessage: "Ваше сообщение...", 
+        loadingResponse: "ИИ генерирует ответ...", 
+        chatPlaceholder: "Спросите что-нибудь об этой форме...", 
+        chatError: "Ошибка при взаимодействии с ИИ-ассистентом.", 
+        chatWithAI: "Чат с AI-ассистентом", 
+        aiName: "AI-ассистент", 
+        noFormSelected: "Пожалуйста, выберите проект и форму, чтобы начать чат.", 
+        projectNotFound: "Проект не найден.", 
+        formNotFound: "Форма не найдена.",
+        errorLoadingHistory: "Не удалось загрузить историю чата."
     },
     analytics: {
         dataInsights: "Здесь будут представлены аналитические данные по формам.",
+        analytics: "Аналитика", 
+        selectContext: "Выберите контекст аналитики:", 
+        project: "Проект", 
+        form: "Форма", 
+        allProjects: "Все проекты", 
+        allFormsInProject: "Все формы в проекте", 
+        projectOverview: "Обзор проектов (Количество форм и ответов)", 
+        formsInProject: "Формы в проекте '{{projectName}}'", 
+        responsesForForm: "Ответы для формы '{{formTitle}}'", 
+        formsCount: "Количество форм", 
+        totalResponses: "Всего ответов", 
+        responsesCount: "Количество ответов", 
+        responsesOverTime: "Ответы по времени", 
+        scaleValue: "Значение шкалы", 
+        noDataAvailable: "Данные для аналитики отсутствуют.", 
+        projectNotFound: "Проект не найден.", 
+        formNotFound: "Форма не найдена.", 
+        errorLoadingResponsesBreakdown: "Не удалось загрузить детали ответов.", 
+        noResponsesYet: "На эту форму пока нет ответов." 
     },
     settings: {
         generalSettings: "Общие настройки аккаунта и сервиса.",
@@ -347,7 +403,8 @@ const ru = {
         answers: "Ответы",
         unknownQuestion: "Неизвестный вопрос",
         noAnswer: "Нет ответа",
-        responseNotFound: "Ответ не найден или более недоступен."
+        responseNotFound: "Ответ не найден или более недоступен.",
+        noAnswerableQuestions: "На этой форме нет вопросов, требующих ответов."
     }
 };
 

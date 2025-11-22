@@ -10,9 +10,10 @@ interface FormCardProps {
     form: IForm;
     onDelete: (formId: string) => void;
     isCompanyView?: boolean;
+    onAiAssist: (formId: string, projectId: string) => void; 
 }
 
-const FormCard: FC<FormCardProps> = ({ form, onDelete, isCompanyView = false }) => {
+const FormCard: FC<FormCardProps> = ({ form, onDelete, isCompanyView = false, onAiAssist }) => {
     const { t } = useI18n();
     const { authEntityType } = useAuth();
 
@@ -40,16 +41,25 @@ const FormCard: FC<FormCardProps> = ({ form, onDelete, isCompanyView = false }) 
                 {form._id && (
                     <>
                         <Link to={`/forms/${form._id}/responses`} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>{t('dashboard.viewResponses')}</Link>
-                        {(authEntityType === 'user' && !isCompanyView) || (authEntityType === 'company' && isCompanyView) ? (
+                        {((authEntityType === 'user' && !isCompanyView) || (authEntityType === 'company' && isCompanyView)) && (
                             <Link to={`/forms/edit/${form._id}`} className={`${utilStyles.button} ${utilStyles.buttonPrimary} ${utilStyles.buttonSm}`}>{t('dashboard.editForm')}</Link>
-                        ) : null}
-                        {(authEntityType === 'user' && !isCompanyView) ? ( 
+                        )}
+                        {(authEntityType === 'user' && !isCompanyView) && ( 
                             <Link to={`/forms/${form._id}/publish`} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`}>{t('common.share')}</Link>
-                        ) : null}
+                        )}
 
-                        {(authEntityType === 'user' && !isCompanyView) || (authEntityType === 'company' && isCompanyView) ? (
+                        {form.project && form._id && (authEntityType === 'user' || authEntityType === 'company') && (
+                            <button
+                                onClick={() => onAiAssist(form._id!, form.project)} 
+                                className={`${utilStyles.button} ${utilStyles.buttonTertiary} ${utilStyles.buttonSm}`}
+                            >
+                                {t('form.aiAssistButton')}
+                            </button>
+                        )}
+
+                        {((authEntityType === 'user' && !isCompanyView) || (authEntityType === 'company' && isCompanyView)) && (
                             <button onClick={handleDeleteClick} className={`${utilStyles.button} ${utilStyles.buttonDanger} ${utilStyles.buttonSm}`}>{t('common.delete')}</button>
-                        ) : null}
+                        )}
                     </>
                 )}
             </div>

@@ -5,7 +5,7 @@ import API from '../api/api';
 import { ICompany, ICompanySettings } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/i18nContext';
-import styles from '../styles/Profile.module.css'; 
+import styles from '../styles/Profile.module.css';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
@@ -95,7 +95,7 @@ const CompanyProfile: FC = () => {
             }
 
             await fetchAuthEntity();
-            setLang(settings.language); 
+            setLang(settings.language);
             setSuccess(t('profile.profileUpdated'));
             setNewPassword('');
             setConfirmNewPassword('');
@@ -266,7 +266,7 @@ const CompanyProfile: FC = () => {
                             {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
 
                             <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading || avatarUploadLoading}>
-                                {loading || avatarUploadLoading ? t('common.updating') : t('profile.updateProfile')}
+                                {loading || avatarUploadLoading ? t('common.updating') : t('common.saveSettings')}
                             </button>
                         </form>
                     </section>

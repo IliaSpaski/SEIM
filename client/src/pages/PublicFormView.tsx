@@ -75,6 +75,8 @@ const PublicFormView: FC = () => {
         }
 
         for (const question of form.questions) {
+            if (['section', 'description', 'image-video'].includes(question.type)) continue;
+
             if (question.required) {
                 const answer = answers[question.id];
                 if (answer === undefined || answer === '' || (Array.isArray(answer) && (answer as string[]).length === 0)) {
@@ -109,9 +111,12 @@ const PublicFormView: FC = () => {
         }
     };
 
+    const isImageUrl = (url: string) => /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
+    const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
+
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingForm')}</p>;
     if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
-    if (submitMessage) return <div className={`${utilStyles.alert} ${utilStyles.alertSuccess} ${publicFormStyles.publicFormSuccessMessage}`}>{submitMessage}</div>;
+    if (submitMessage) return <div className={`${utilStyles.alert} ${utilStyles.alertSuccess} ${publicFormStyles.publicFormSuccessMessage}`} dangerouslySetInnerHTML={{ __html: submitMessage }}></div>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
 
     return (
@@ -122,120 +127,11 @@ const PublicFormView: FC = () => {
 
             <form onSubmit={handleSubmit} className={publicFormStyles.publicForm}>
                 {form.questions.map(question => (
-                    <div key={question.id} className={publicFormStyles.publicFormQuestionBlock}>
-                        <h4 className={publicFormStyles.publicFormQuestionText}>{question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}</h4>
-                        {question.type === 'short-text' && (
-                            <input
-                                type="text"
-                                className="input"
-                                value={(answers[question.id] as string) || ''}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                required={question.required}
-                            />
-                        )}
-                        {question.type === 'long-text' && (
-                            <textarea
-                                className="textarea"
-                                value={(answers[question.id] as string) || ''}
-                                onChange={(e: ChangeEvent<HTMLTextAreaElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                rows={4}
-                                required={question.required}
-                            />
-                        )}
-                        {question.type === 'single-choice' && (
-                            <div>
-                                {question.options?.map((option, index) => (
-                                    <div key={index} className={publicFormStyles.publicFormOptionItem}>
-                                        <input
-                                            type="radio"
-                                            id={`${question.id}-${index}`}
-                                            name={question.id}
-                                            value={option}
-                                            checked={answers[question.id] === option}
-                                            onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                            required={question.required}
-                                        />
-                                        <label htmlFor={`${question.id}-${index}`}>{option}</label>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                        {question.type === 'multiple-choice' && (
-                            <div>
-                                {question.options?.map((option, index) => (
-                                    <div key={index} className={publicFormStyles.publicFormOptionItem}>
-                                        <input
-                                            type="checkbox"
-                                            id={`${question.id}-${index}`}
-                                            name={question.id}
-                                            value={option}
-                                            checked={(answers[question.id] as string[] || []).includes(option)}
-                                            onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                        />
-                                        <label htmlFor={`${question.id}-${index}`}>{option}</label>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                        {question.type === 'dropdown' && (
-                            <select
-                                className="input"
-                                value={(answers[question.id] as string) || ''}
-                                onChange={(e: ChangeEvent<HTMLSelectElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                required={question.required}
-                            >
-                                <option value="">{t('common.select')}</option>
-                                {question.options?.map((option, index) => (
-                                    <option key={index} value={option}>{option}</option>
-                                ))}
-                            </select>
-                        )}
-                        {question.type === 'date' && (
-                            <input
-                                type="date"
-                                className="input"
-                                value={(answers[question.id] as string) || ''}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                required={question.required}
-                            />
-                        )}
-                        {question.type === 'time' && (
-                            <input
-                                type="time"
-                                className="input"
-                                value={(answers[question.id] as string) || ''}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
-                                required={question.required}
-                            />
-                        )}
-                        {question.type === 'scale' && (
-                            <div className={publicFormStyles.publicFormScaleContainer}>
-                                {Array.from({ length: ((question.scaleMax || 5) - (question.scaleMin || 1) + 1) }, (_, i) => {
-                                    const value = (question.scaleMin || 1) + i;
-                                    return (
-                                        <label key={i} className={publicFormStyles.publicFormScaleLabel}>
-                                            <input
-                                                type="radio"
-                                                name={question.id}
-                                                value={value}
-                                                checked={answers[question.id] === String(value)}
-                                                onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, Number(e.target.value), question.type)}
-                                                required={question.required}
-                                                className={publicFormStyles.publicFormScaleRadio}
-                                            />
-                                            {value}
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                        )}
-                        {question.type === 'file-upload' && (
-                            <p className={utilStyles.emptyState}>{t('formBuilder.fileUpload')}: ({t('common.notImplemented')})</p>
-                        )}
+                    <React.Fragment key={question.id}>
                         {question.type === 'section' && (
                             <div className={publicFormStyles.publicFormSectionDivider}>
                                 <h3 className={publicFormStyles.publicFormSectionTitle}>{question.text}</h3>
-                                {question.description && <p>{question.description}</p>}
+                                {question.description && <p className={publicFormStyles.publicFormSectionDescription}>{question.description}</p>}
                             </div>
                         )}
                         {question.type === 'description' && (
@@ -244,14 +140,129 @@ const PublicFormView: FC = () => {
                         {question.type === 'image-video' && (
                             <div className={publicFormStyles.publicFormMediaContainer}>
                                 {question.mediaUrl && (
-                                    question.mediaUrl.match(/\.(jpeg|jpg|gif|png)$/i) ?
-                                        <img src={question.mediaUrl} alt={question.mediaAltText || t('common.image')} /> :
-                                        <video src={question.mediaUrl} controls />
+                                    isImageUrl(question.mediaUrl) ?
+                                        <img src={question.mediaUrl} alt={question.mediaAltText || question.text || t('common.image')} /> :
+                                        isVideoUrl(question.mediaUrl) ?
+                                        <video src={question.mediaUrl} controls /> :
+                                        <p className={utilStyles.alertWarning}>{t('formBuilder.unsupportedMediaFormat')}</p>
                                 )}
                                 {question.text && <p className={publicFormStyles.publicFormMediaCaption}>{question.text}</p>}
                             </div>
                         )}
-                    </div>
+                        {!['section', 'description', 'image-video'].includes(question.type) && (
+                            <div className={publicFormStyles.publicFormQuestionBlock}>
+                                <h4 className={publicFormStyles.publicFormQuestionText}>{question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}</h4>
+                                {question.type === 'short-text' && (
+                                    <input
+                                        type="text"
+                                        className="input"
+                                        value={(answers[question.id] as string) || ''}
+                                        onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                        required={question.required}
+                                    />
+                                )}
+                                {question.type === 'long-text' && (
+                                    <textarea
+                                        className="textarea"
+                                        value={(answers[question.id] as string) || ''}
+                                        onChange={(e: ChangeEvent<HTMLTextAreaElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                        rows={4}
+                                        required={question.required}
+                                    />
+                                )}
+                                {question.type === 'single-choice' && (
+                                    <div>
+                                        {question.options?.map((option, index) => (
+                                            <div key={index} className={publicFormStyles.publicFormOptionItem}>
+                                                <input
+                                                    type="radio"
+                                                    id={`${question.id}-${index}`}
+                                                    name={question.id} 
+                                                    value={option}
+                                                    checked={answers[question.id] === option}
+                                                    onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                                    required={question.required}
+                                                />
+                                                <label htmlFor={`${question.id}-${index}`}>{option}</label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {question.type === 'multiple-choice' && (
+                                    <div>
+                                        {question.options?.map((option, index) => (
+                                            <div key={index} className={publicFormStyles.publicFormOptionItem}>
+                                                <input
+                                                    type="checkbox"
+                                                    id={`${question.id}-${index}`}
+                                                    name={question.id}
+                                                    value={option}
+                                                    checked={(answers[question.id] as string[] || []).includes(option)}
+                                                    onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                                />
+                                                <label htmlFor={`${question.id}-${index}`}>{option}</label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {question.type === 'dropdown' && (
+                                    <select
+                                        className="input"
+                                        value={(answers[question.id] as string) || ''}
+                                        onChange={(e: ChangeEvent<HTMLSelectElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                        required={question.required}
+                                    >
+                                        <option value="">{t('common.select')}</option>
+                                        {question.options?.map((option, index) => (
+                                            <option key={index} value={option}>{option}</option>
+                                        ))}
+                                    </select>
+                                )}
+                                {question.type === 'date' && (
+                                    <input
+                                        type="date"
+                                        className="input"
+                                        value={(answers[question.id] as string) || ''}
+                                        onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                        required={question.required}
+                                    />
+                                )}
+                                {question.type === 'time' && (
+                                    <input
+                                        type="time"
+                                        className="input"
+                                        value={(answers[question.id] as string) || ''}
+                                        onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
+                                        required={question.required}
+                                    />
+                                )}
+                                {question.type === 'scale' && (
+                                    <div className={publicFormStyles.publicFormScaleContainer}>
+                                        {Array.from({ length: Math.min(15, ((question.scaleMax || 5) - (question.scaleMin || 1) + 1)) }, (_, i) => {
+                                            const value = (question.scaleMin || 1) + i;
+                                            return (
+                                                <label key={i} className={publicFormStyles.publicFormScaleLabel}>
+                                                    <input
+                                                        type="radio"
+                                                        name={question.id} 
+                                                        value={value}
+                                                        checked={answers[question.id] === String(value)}
+                                                        onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, Number(e.target.value), question.type)}
+                                                        required={question.required}
+                                                        className={publicFormStyles.publicFormScaleRadio}
+                                                    />
+                                                    {value}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                                {question.type === 'file-upload' && (
+                                    <p className={utilStyles.emptyState}>{t('formBuilder.fileUpload')}: ({t('common.notImplemented')})</p>
+                                )}
+                            </div>
+                        )}
+                    </React.Fragment>
                 ))}
 
                 {form.displayPiiConsentBlock && (

@@ -16,17 +16,12 @@ import PublishForm from './pages/PublishForm';
 import EmployeeSettings from './pages/EmployeeSettings';
 import FormResponsesList from './pages/FormResponsesList';
 import SingleResponseView from './pages/SingleResponseView';
+import AIAssistant from './pages/AIAssistant';
+import Analytics from './pages/Analytics';
 import utilStyles from './styles/Utils.module.css';
 import './index.css';
 
-const AIAssistant: FC = () => {
-    const { t } = useI18n();
-    return <div className={utilStyles.pagePlaceholder}><h2>{t('formBuilder.aiAssistant')} ({t('settings.stub')})</h2><p>{t('aiAssistant.exploreCapabilities')}</p></div>;
-};
-const Analytics: FC = () => {
-    const { t } = useI18n();
-    return <div className={utilStyles.pagePlaceholder}><h2>{t('dashboard.analytics')} ({t('settings.stub')})</h2><p>{t('analytics.dataInsights')}</p></div>;
-};
+
 const PrivacyPolicy: FC = () => {
     const { t } = useI18n();
     return <div className={utilStyles.pagePlaceholder}><h2>{t('auth.privacyPolicy')} ({t('settings.stub')})</h2><p>{t('privacyPolicy.fullText')}</p></div>;
@@ -72,7 +67,6 @@ const AppContent: FC = () => {
             initialRedirectPath = "/company-dashboard";
         }
     }
-
 
     return (
         <Routes>
@@ -140,8 +134,22 @@ const AppContent: FC = () => {
             />
             <Route path="/profile" element={<PrivateRoute allowedRoles={['user']}><EmployeeProfile /></PrivateRoute>} />
             <Route path="/settings" element={<PrivateRoute allowedRoles={['user']}><EmployeeSettings /></PrivateRoute>} />
-            <Route path="/ai-assistant" element={<PrivateRoute allowedRoles={['user', 'company']}><AIAssistant /></PrivateRoute>} />
-            <Route path="/analytics" element={<PrivateRoute allowedRoles={['user', 'company']}><Analytics /></PrivateRoute>} />
+            <Route
+                path="/ai-assistant/:projectId?/:formId?"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <AIAssistant />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/analytics/:projectId?/:formId?"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <Analytics />
+                    </PrivateRoute>
+                }
+            />
 
             <Route
                 path="/company-dashboard"
@@ -179,11 +187,11 @@ function App() {
         <Router>
             <I18nProvider>
                 <AuthProvider>
-                    <AppContent /> 
+                    <AppContent />
                 </AuthProvider>
             </I18nProvider>
         </Router>
     );
 }
 
-export default App;
+export default App

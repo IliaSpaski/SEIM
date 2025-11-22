@@ -24,7 +24,7 @@ const EmployeeDashboard: FC = () => {
     const { authEntityType } = useAuth();
 
     const fetchProjects = useCallback(async () => {
-        if (authEntityType !== 'user') return; 
+        if (authEntityType !== 'user') return;
         try {
             setLoading(true);
             const res = await API.get<IProject[]>('/projects');
@@ -49,7 +49,7 @@ const EmployeeDashboard: FC = () => {
             setLoading(true);
             await API.post<IProject>('/projects', { name: newProjectName, description: newProjectDescription });
             setSuccess(t('dashboard.projectCreatedSuccess'));
-            setError(''); 
+            setError('');
             setNewProjectName('');
             setNewProjectDescription('');
             setIsCreateProjectModalOpen(false);
@@ -67,7 +67,7 @@ const EmployeeDashboard: FC = () => {
             setLoading(true);
             await API.delete(`/projects/${projectId}`);
             setSuccess(t('dashboard.projectDeletedSuccess'));
-            setError(''); 
+            setError('');
             fetchProjects();
         } catch (err: any) {
             setError(err.response?.data?.msg || t('dashboard.projectDeleteError'));
@@ -111,10 +111,16 @@ const EmployeeDashboard: FC = () => {
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('formBuilder.aiAssistant')}</h2>
                         <p>{t('aiAssistant.exploreCapabilities')}</p>
+                        <Link to="/ai-assistant" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
+                            {t('common.openAiAssistant')}
+                        </Link>
                     </section>
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('dashboard.analytics')}</h2>
                         <p>{t('analytics.dataInsights')}</p>
+                        <Link to="/analytics" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
+                            {t('common.openAnalytics')} 
+                        </Link>
                     </section>
 
                     {isCreateProjectModalOpen && (

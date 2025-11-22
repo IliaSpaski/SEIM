@@ -53,7 +53,7 @@ const EmployeeSettings: FC = () => {
 
         try {
             await API.put('/users/me/settings', { settings });
-            await fetchAuthEntity(); 
+            await fetchAuthEntity();
             setLang(settings.language);
             setSuccess(t('settings.settingSaved'));
         } catch (err: any) {

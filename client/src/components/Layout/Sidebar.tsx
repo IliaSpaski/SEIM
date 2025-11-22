@@ -26,7 +26,7 @@ const Sidebar: FC = () => {
                             </li>
                             <li className={styles.sidebarNavItem}>
                                 <NavLink
-                                    to="/analytics"
+                                    to="/analytics" 
                                     className={({ isActive }) =>
                                         isActive ? `${styles.sidebarNavLink} ${styles.sidebarNavLinkActive}` : styles.sidebarNavLink
                                     }
@@ -91,7 +91,7 @@ const Sidebar: FC = () => {
                             </li>
                             <li className={styles.sidebarNavItem}>
                                 <NavLink
-                                    to="/analytics"
+                                    to="/analytics" 
                                     className={({ isActive }) =>
                                         isActive ? `${styles.sidebarNavLink} ${styles.sidebarNavLinkActive}` : styles.sidebarNavLink
                                     }

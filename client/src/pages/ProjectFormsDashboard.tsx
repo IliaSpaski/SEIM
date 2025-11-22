@@ -25,7 +25,8 @@ const ProjectFormsDashboard: FC = () => {
 
     const fetchProjectAndForms = useCallback(async () => {
         if (!projectId) {
-            navigate('/dashboard'); 
+            const redirectPath = authEntityType === 'user' ? '/dashboard' : '/company-dashboard';
+            navigate(redirectPath); 
             return;
         }
         try {
@@ -40,13 +41,8 @@ const ProjectFormsDashboard: FC = () => {
         } catch (err: any) {
             setError(err.response?.data?.msg || t('common.errorLoadingData'));
             setLoading(false);
-            if (authEntityType === 'user') {
-                navigate('/dashboard');
-            } else if (authEntityType === 'company') {
-                navigate('/company-dashboard');
-            } else {
-                navigate('/login');
-            }
+            const redirectPath = authEntityType === 'user' ? '/dashboard' : '/company-dashboard';
+            navigate(redirectPath);
         }
     }, [projectId, t, navigate, authEntityType]);
 
@@ -60,13 +56,17 @@ const ProjectFormsDashboard: FC = () => {
             await API.delete(`/forms/${formId}`);
             setSuccess(t('formBuilder.formDeletedSuccess'));
             setError('');
-            fetchProjectAndForms();
+            fetchProjectAndForms(); 
         } catch (err: any) {
             setError(err.response?.data?.msg || t('formBuilder.formDeleteError'));
             setSuccess('');
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleAiAssistClick = (formId: string, projectId: string) => {
+        navigate(`/ai-assistant/${projectId}/${formId}`);
     };
 
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
@@ -102,7 +102,13 @@ const ProjectFormsDashboard: FC = () => {
                                 <p className={utilStyles.emptyState}>{t('dashboard.noFormsInProject')}</p>
                             ) : (
                                 forms.map(form => (
-                                    <FormCard key={form._id} form={form} onDelete={handleDeleteForm} isCompanyView={authEntityType === 'company'} />
+                                    <FormCard
+                                        key={form._id}
+                                        form={form}
+                                        onDelete={handleDeleteForm}
+                                        isCompanyView={authEntityType === 'company'}
+                                        onAiAssist={handleAiAssistClick} 
+                                    />
                                 ))
                             )}
                         </div>

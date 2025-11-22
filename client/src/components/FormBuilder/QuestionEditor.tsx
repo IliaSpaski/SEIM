@@ -14,14 +14,19 @@ interface QuestionEditorProps {
 const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, deleteQuestion, isPreview = false }) => {
     const { t } = useI18n();
 
-    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
         const checked = type === 'checkbox' ? (e.target as HTMLInputElement).checked : undefined;
 
         if (type === 'checkbox') {
             updateQuestion({ ...question, [name]: checked });
         } else if (name === 'scaleMin' || name === 'scaleMax') {
-            updateQuestion({ ...question, [name]: Number(value) });
+            const numValue = Number(value);
+            if (name === 'scaleMax' && numValue > 15) {
+                updateQuestion({ ...question, [name]: 15 });
+            } else {
+                updateQuestion({ ...question, [name]: numValue });
+            }
         } else {
             updateQuestion({ ...question, [name]: value });
         }
@@ -41,6 +46,10 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
         const newOptions = (question.options || []).filter((_, i) => i !== index);
         updateQuestion({ ...question, options: newOptions });
     };
+
+    const isImageUrl = (url: string) => /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
+    const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
+
 
     const renderQuestionInput = () => {
         switch (question.type) {
@@ -99,7 +108,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                             <div style={{ marginTop: '10px' }}>
                                 {question.options.map((option, index) => (
                                     <div key={index} className={styles.questionEditorOptionContainer}>
-                                        {question.type === 'single-choice' && <input type="radio" disabled />}
+                                        {question.type === 'single-choice' && <input type="radio" name={`${question.id}-preview`} disabled />}
                                         {question.type === 'multiple-choice' && <input type="checkbox" disabled />}
                                         {question.type === 'dropdown' && index === 0 && <select className="input" disabled><option>{option}</option></select>}
                                         {(question.type === 'single-choice' || question.type === 'multiple-choice') && <span>{option}</span>}
@@ -157,19 +166,16 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
             case 'section':
                 return (
                     <div className={styles.questionEditorSectionHeader}>
-                        <h4>
-                            {!isPreview && `${t('formBuilder.section')}: `}
-                            <input
-                                className={styles.questionEditorSectionInput}
-                                type="text"
-                                name="text"
-                                value={question.text}
-                                onChange={handleChange}
-                                placeholder={t('formBuilder.sectionPlaceholder')}
-                                readOnly={isPreview}
-                            />
-                        </h4>
-                        {!isPreview && (
+                        <input
+                            className={styles.questionEditorSectionInput}
+                            type="text"
+                            name="text"
+                            value={question.text}
+                            onChange={handleChange}
+                            placeholder={t('formBuilder.sectionPlaceholder')}
+                            readOnly={isPreview}
+                        />
+                        {((!isPreview && question.description !== undefined) || (isPreview && question.description)) && (
                             <textarea
                                 className={styles.questionEditorSectionTextarea}
                                 name="description"
@@ -180,34 +186,25 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                                 readOnly={isPreview}
                             />
                         )}
-                        {isPreview && question.description && <p>{question.description}</p>}
                     </div>
                 );
             case 'description':
                 return (
-                    <textarea
-                        className={`${styles.questionEditorDescriptionTextarea} input textarea`}
-                        name="text"
-                        value={question.text}
-                        onChange={handleChange}
-                        placeholder={t('formBuilder.descriptionPlaceholder')}
-                        rows={3}
-                        readOnly={isPreview}
-                    />
+                    <div className={styles.questionEditorDescriptionBlock}>
+                        <textarea
+                            className={`${styles.questionEditorDescriptionTextarea} input textarea`}
+                            name="text"
+                            value={question.text}
+                            onChange={handleChange}
+                            placeholder={t('formBuilder.descriptionPlaceholder')}
+                            rows={3}
+                            readOnly={isPreview}
+                        />
+                    </div>
                 );
             case 'image-video':
                 return (
                     <>
-                        <label className={styles.questionEditorLabel}>{t('formBuilder.mediaDescription')}:</label>
-                        <input
-                            className="input"
-                            type="text"
-                            name="text"
-                            value={question.text}
-                            onChange={handleChange}
-                            placeholder={t('formBuilder.mediaDescriptionPlaceholder')}
-                            readOnly={isPreview}
-                        />
                         <label className={styles.questionEditorLabel}>{t('formBuilder.mediaUrl')}:</label>
                         <input
                             className="input"
@@ -218,13 +215,26 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                             placeholder={t('formBuilder.mediaUrlPlaceholder')}
                             readOnly={isPreview}
                         />
+                        <label className={styles.questionEditorLabel} style={{marginTop: 'var(--spacing-sm)'}}>{t('formBuilder.mediaDescription')}:</label>
+                        <input
+                            className="input"
+                            type="text"
+                            name="text"
+                            value={question.text || ''}
+                            onChange={handleChange}
+                            placeholder={t('formBuilder.mediaDescriptionPlaceholder')}
+                            readOnly={isPreview}
+                        />
+
                         {question.mediaUrl && (
                             <div className={styles.questionEditorMediaPreview}>
-                                {question.mediaUrl.match(/\.(jpeg|jpg|gif|png)$/i) ?
-                                    <img src={question.mediaUrl} alt={question.mediaAltText || t('common.image')} /> :
-                                    <video src={question.mediaUrl} controls />
+                                {isImageUrl(question.mediaUrl) ?
+                                    <img src={question.mediaUrl} alt={question.text || t('common.image')} /> :
+                                    isVideoUrl(question.mediaUrl) ?
+                                    <video src={question.mediaUrl} controls /> :
+                                    <p className={utilStyles.alertWarning}>{t('formBuilder.unsupportedMediaFormat')}</p>
                                 }
-                                {question.text && <p className={utilStyles.cardMeta}>{question.text}</p>}
+                                {question.text && <p className={styles.mediaCaption}>{question.text}</p>}
                             </div>
                         )}
                     </>
@@ -250,6 +260,8 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                                     name="scaleMin"
                                     value={question.scaleMin || 1}
                                     onChange={handleChange}
+                                    min="1"
+                                    max="15" 
                                 />
                                 <label className={styles.questionEditorLabel}>{t('formBuilder.scaleEnd')}</label>
                                 <input
@@ -258,15 +270,20 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                                     name="scaleMax"
                                     value={question.scaleMax || 5}
                                     onChange={handleChange}
+                                    min="1"
+                                    max="15" 
                                 />
                             </>
                         )}
                         <div className={styles.questionEditorScaleOptions}>
-                            {Array.from({ length: ((question.scaleMax || 5) - (question.scaleMin || 1) + 1) }, (_, i) => (
-                                <span key={i} className={styles.questionEditorScaleOption}>
-                                    {(question.scaleMin || 1) + i}
-                                </span>
-                            ))}
+                            {Array.from({ length: Math.min(15, ((question.scaleMax || 5) - (question.scaleMin || 1) + 1)) }, (_, i) => { 
+                                const value = (question.scaleMin || 1) + i;
+                                return (
+                                    <span key={i} className={styles.questionEditorScaleOption}>
+                                        {value}
+                                    </span>
+                                );
+                            })}
                         </div>
                     </>
                 );
@@ -288,7 +305,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                     &times;
                 </button>
             )}
-            {!isPreview && <p className={styles.questionEditorLabel}>{t('common.type')}: {question.type}</p>}
+            {!isPreview && <p className={styles.questionEditorLabel}>{t('common.type')}: {t(`common.${question.type}Label` || question.type)}</p>}
             {isPIIField && !isPreview && (
                 <div className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`}>
                     {t('formBuilder.piiWarning')}

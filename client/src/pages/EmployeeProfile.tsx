@@ -11,7 +11,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 
 const EmployeeProfile: FC = () => {
-    const { user, loading: authLoading, fetchAuthEntity } = useAuth(); // <--- ИЗМЕНЕНО: fetchUser на fetchAuthEntity
+    const { user, loading: authLoading, fetchAuthEntity } = useAuth();
     const { t } = useI18n();
     const [name, setName] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -84,7 +84,7 @@ const EmployeeProfile: FC = () => {
                 }
             }
 
-            await fetchAuthEntity(); // <--- ИЗМЕНЕНО: fetchUser на fetchAuthEntity
+            await fetchAuthEntity(); 
             setSuccess(t('profile.profileUpdated'));
             setNewPassword('');
             setConfirmNewPassword('');
