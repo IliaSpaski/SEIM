@@ -1,4 +1,4 @@
-import React, { useState, useEffect, ChangeEvent, FormEvent, FC, useCallback } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent, FC, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
@@ -19,7 +19,7 @@ const FormBuilder: FC = () => {
     const { id, projectId } = useParams<{ id: string; projectId?: string }>();
     const navigate = useNavigate();
     const { t } = useI18n();
-    const { authEntityType, user, company } = useAuth(); 
+    const { authEntityType, user } = useAuth();
 
     const [form, setForm] = useState<IForm>(() => ({
         title: '',
@@ -29,7 +29,7 @@ const FormBuilder: FC = () => {
         shareSlug: '',
         project: projectId || '',
         postSubmitMessage: t('publicForm.thankYouMessage'),
-        owner: user?._id || '' 
+        owner: user?._id || ''
     }));
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
@@ -38,6 +38,9 @@ const FormBuilder: FC = () => {
     const [isAIAssistantOpen, setIsAIAssistantOpen] = useState<boolean>(false);
     const [aiDescription, setAiDescription] = useState<string>('');
     const [isFormSettingsModalOpen, setIsFormSettingsModalOpen] = useState<boolean>(false);
+
+    const dragItem = useRef<number | null>(null);
+    const dragOverItem = useRef<number | null>(null);
 
     const fetchForm = useCallback(async (formId: string) => {
         try {
@@ -59,7 +62,7 @@ const FormBuilder: FC = () => {
         if (id && id !== 'new') {
             fetchForm(id);
         } else {
-            if (authEntityType !== 'user') { 
+            if (authEntityType !== 'user') {
                 setError(t('formBuilder.noPermissionToCreateForm'));
                 setLoading(false);
                 return;
@@ -183,14 +186,53 @@ const FormBuilder: FC = () => {
         setError('');
     };
 
+    const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => {
+        dragItem.current = position;
+        e.currentTarget.classList.add(questionEditorStyles.dragging);
+    };
+
+    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>, position: number) => {
+        dragOverItem.current = position;
+        e.currentTarget.classList.add(questionEditorStyles.dragOver);
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+        e.currentTarget.classList.remove(questionEditorStyles.dragOver);
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.currentTarget.classList.remove(questionEditorStyles.dragOver); 
+        if (dragItem.current === null || dragOverItem.current === null) return;
+
+        const updatedQuestions = [...form.questions];
+        const [draggedQuestion] = updatedQuestions.splice(dragItem.current, 1);
+        updatedQuestions.splice(dragOverItem.current, 0, draggedQuestion);
+
+        dragItem.current = null;
+        dragOverItem.current = null;
+        setForm(prevForm => ({ ...prevForm, questions: updatedQuestions }));
+    };
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+    };
+
+    const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
+        const elements = document.querySelectorAll(`.${questionEditorStyles.questionEditorWrapper}`);
+        elements.forEach(el => {
+            el.classList.remove(questionEditorStyles.dragging);
+            el.classList.remove(questionEditorStyles.dragOver);
+        });
+        handleDrop(e); 
+    };
+
+
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingFormBuilder')}</p>;
     if (error && (!form._id && id && id !== 'new')) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (id === 'new' && authEntityType !== 'user') return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noPermissionToCreateForm')}</p>;
     if (id === 'new' && !form.project) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noProjectToCreateForm')}</p>;
 
     const selectedQuestion = form.questions.find(q => q.id === selectedQuestionId);
-
-    const backToProjectsLink = authEntityType === 'user' ? (projectId ? `/projects/${projectId}/forms` : '/dashboard') : '/company-dashboard';
 
     return (
         <div className={layoutStyles.appContainer}>
@@ -210,7 +252,7 @@ const FormBuilder: FC = () => {
                             {form.shareSlug && (
                                 <>
                                     <button onClick={() => window.open(`/public-form/${form.shareSlug}`, '_blank')} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.preview')}</button>
-                                    {(authEntityType === 'user') && ( 
+                                    {(authEntityType === 'user') && (
                                         <Link to={`/forms/${form._id}/publish`} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.share')}</Link>
                                     )}
                                 </>
@@ -225,7 +267,7 @@ const FormBuilder: FC = () => {
                     {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
 
                     <div className={formBuilderStyles.formBuilderLayout}>
-                        {(authEntityType === 'user') && ( 
+                        {(authEntityType === 'user') && (
                             <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelLeft}`}>
                                 <QuestionTypePanel addQuestion={addQuestion} />
                                 <button
@@ -238,8 +280,7 @@ const FormBuilder: FC = () => {
                             </div>
                         )}
 
-
-                        <div className={formBuilderStyles.formBuilderWorkspace} style={{ flexGrow: authEntityType === 'company' ? 1 : undefined, maxWidth: authEntityType === 'company' ? '100%' : undefined }}>
+                        <div className={formBuilderStyles.formBuilderWorkspace}>
                             <textarea
                                 value={form.description || ''}
                                 onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setForm({ ...form, description: e.target.value })}
@@ -247,12 +288,23 @@ const FormBuilder: FC = () => {
                                 className={`${formBuilderStyles.formDescriptionTextarea} input textarea`}
                                 rows={3}
                             />
-                            {form.questions.map((q) => (
+                            {form.questions.map((q, index) => (
                                 <div
                                     key={q.id}
+                                    draggable={authEntityType === 'user'}
+                                    onDragStart={(e) => handleDragStart(e, index)}
+                                    onDragEnter={(e) => handleDragEnter(e, index)}
+                                    onDragLeave={handleDragLeave}
+                                    onDragEnd={handleDragEnd} 
+                                    onDragOver={handleDragOver}
                                     onClick={() => setSelectedQuestionId(q.id)}
                                     className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}
                                 >
+                                    {authEntityType === 'user' && ( 
+                                        <div className={questionEditorStyles.dragHandle}>
+                                            <i className="fas fa-grip-vertical"></i>
+                                        </div>
+                                    )}
                                     <QuestionEditor
                                         question={q}
                                         updateQuestion={updateQuestion}

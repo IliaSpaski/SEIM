@@ -206,3 +206,116 @@
         transform: scale(1);
     }
 }
+
+
+
+.publicFormScaleContainer {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: var(--spacing-md);
+    background-color: var(--color-bg-medium);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--color-border);
+    gap: var(--spacing-xs);
+}
+
+.publicFormScaleLabel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-xs);
+    flex-grow: 1;
+    min-width: 30px;
+    text-align: center;
+    font-size: 0.95em;
+    color: var(--color-text-dark);
+    cursor: pointer;
+}
+.publicFormScaleLabel input[type="radio"] {
+    margin-bottom: var(--spacing-sm);
+    transform: scale(1.2);
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+.publicFormScaleLabel span { 
+    margin-top: var(--spacing-xs);
+    font-weight: 500;
+}
+
+
+.publicFormScaleContainer {
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+    background-color: var(--color-bg-medium);
+    padding: var(--spacing-md); 
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--color-border);
+}
+
+.scaleRangeLabel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: var(--spacing-sm);
+    font-size: 1em;
+    color: var(--color-text-dark);
+    user-select: none;
+    cursor: grab; 
+}
+
+.scaleRangeLabel span {
+    flex-shrink: 0;
+    font-weight: 500;
+}
+
+.scaleRangeInput { 
+    flex-grow: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    background: var(--color-primary);
+    outline: none;
+    border-radius: 4px;
+    opacity: 0.7;
+    transition: opacity .2s;
+    cursor: pointer;
+}
+.scaleRangeInput:hover {
+    opacity: 1;
+}
+.scaleRangeInput::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px; 
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    cursor: grab; 
+    border: 2px solid var(--color-white);
+    box-shadow: var(--shadow-sm);
+}
+.scaleRangeInput::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    cursor: grab;
+    border: 2px solid var(--color-white);
+    box-shadow: var(--shadow-sm);
+}
+
+.scaleCurrentValue {
+    margin-top: var(--spacing-sm);
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--color-primary);
+    width: 100%;
+    text-align: center;
+}

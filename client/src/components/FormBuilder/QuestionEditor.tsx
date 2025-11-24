@@ -1,5 +1,5 @@
 import React, { ChangeEvent, FC } from 'react';
-import { IQuestion } from '../../types';
+import { IQuestion, QuestionType } from '../../types';
 import styles from '../../styles/QuestionEditor.module.css';
 import utilStyles from '../../styles/Utils.module.css';
 import { useI18n } from '../../i18n/i18nContext';
@@ -21,11 +21,19 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
         if (type === 'checkbox') {
             updateQuestion({ ...question, [name]: checked });
         } else if (name === 'scaleMin' || name === 'scaleMax') {
-            const numValue = Number(value);
-            if (name === 'scaleMax' && numValue > 15) {
-                updateQuestion({ ...question, [name]: 15 });
+            const numValue = parseInt(value, 10);
+            if (isNaN(numValue)) {
+                updateQuestion({ ...question, [name]: undefined });
             } else {
-                updateQuestion({ ...question, [name]: numValue });
+                let finalValue = numValue;
+                if (name === 'scaleMax') {
+                    if (finalValue < (question.scaleMin || 1)) finalValue = (question.scaleMin || 1); 
+                    if (finalValue > 15) finalValue = 15;
+                } else if (name === 'scaleMin') {
+                    if (finalValue < 1) finalValue = 1;
+                    if (finalValue > (question.scaleMax || 15)) finalValue = (question.scaleMax || 15); 
+                }
+                updateQuestion({ ...question, [name]: finalValue });
             }
         } else {
             updateQuestion({ ...question, [name]: value });
@@ -50,6 +58,9 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
     const isImageUrl = (url: string) => /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
     const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
 
+    const getQuestionTypeLabel = (type: QuestionType): string => {
+        return t(`common.${type}Label`) || type;
+    };
 
     const renderQuestionInput = () => {
         switch (question.type) {
@@ -105,14 +116,14 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                             </button>
                         )}
                         {isPreview && question.options && question.options.length > 0 && (
-                            <div style={{ marginTop: '10px' }}>
+                            <div className={styles.questionEditorPreviewOptions}>
                                 {question.options.map((option, index) => (
-                                    <div key={index} className={styles.questionEditorOptionContainer}>
+                                    <label key={index} className={styles.questionEditorPreviewOptionItem}>
                                         {question.type === 'single-choice' && <input type="radio" name={`${question.id}-preview`} disabled />}
                                         {question.type === 'multiple-choice' && <input type="checkbox" disabled />}
                                         {question.type === 'dropdown' && index === 0 && <select className="input" disabled><option>{option}</option></select>}
                                         {(question.type === 'single-choice' || question.type === 'multiple-choice') && <span>{option}</span>}
-                                    </div>
+                                    </label>
                                 ))}
                             </div>
                         )}
@@ -232,7 +243,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                                     <img src={question.mediaUrl} alt={question.text || t('common.image')} /> :
                                     isVideoUrl(question.mediaUrl) ?
                                     <video src={question.mediaUrl} controls /> :
-                                    <p className={utilStyles.alertWarning}>{t('formBuilder.unsupportedMediaFormat')}</p>
+                                    <p className={`${utilStyles.alert} ${utilStyles.alertWarning}`}>{t('formBuilder.unsupportedMediaFormat')}</p>
                                 }
                                 {question.text && <p className={styles.mediaCaption}>{question.text}</p>}
                             </div>
@@ -240,6 +251,8 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                     </>
                 );
             case 'scale':
+                const scaleMin = question.scaleMin ?? 1;
+                const scaleMax = question.scaleMax ?? 15;
                 return (
                     <>
                         <input
@@ -258,37 +271,42 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                                     className="input"
                                     type="number"
                                     name="scaleMin"
-                                    value={question.scaleMin || 1}
+                                    value={question.scaleMin === undefined ? '' : question.scaleMin}
                                     onChange={handleChange}
                                     min="1"
-                                    max="15" 
+                                    max="14" 
                                 />
                                 <label className={styles.questionEditorLabel}>{t('formBuilder.scaleEnd')}</label>
                                 <input
                                     className="input"
                                     type="number"
                                     name="scaleMax"
-                                    value={question.scaleMax || 5}
+                                    value={question.scaleMax === undefined ? '' : question.scaleMax}
                                     onChange={handleChange}
-                                    min="1"
-                                    max="15" 
+                                    min={scaleMin + 1} 
+                                    max="15"
                                 />
                             </>
                         )}
-                        <div className={styles.questionEditorScaleOptions}>
-                            {Array.from({ length: Math.min(15, ((question.scaleMax || 5) - (question.scaleMin || 1) + 1)) }, (_, i) => { 
-                                const value = (question.scaleMin || 1) + i;
-                                return (
-                                    <span key={i} className={styles.questionEditorScaleOption}>
-                                        {value}
-                                    </span>
-                                );
-                            })}
+                        <div className={styles.questionEditorScaleRangePreview}>
+                            <input
+                                type="range"
+                                min={scaleMin}
+                                max={scaleMax}
+                                value={Math.round((scaleMin + scaleMax) / 2)} 
+                                className={styles.scaleRangeInput}
+                                disabled={isPreview}
+                                onChange={() => {}} 
+                            />
+                            <div className={styles.scaleRangeLabels}>
+                                <span>{scaleMin}</span>
+                                <span>{scaleMax}</span>
+                            </div>
                         </div>
                     </>
                 );
             default:
-                return <p>{t('common.unknownQuestionType')}: {question.type}</p>;
+                return <p>{t('common.unknownQuestionType')}: {getQuestionTypeLabel(question.type)}</p>;
         }
     };
 
@@ -305,7 +323,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, updateQuestion, del
                     &times;
                 </button>
             )}
-            {!isPreview && <p className={styles.questionEditorLabel}>{t('common.type')}: {t(`common.${question.type}Label` || question.type)}</p>}
+            {!isPreview && <p className={styles.questionEditorLabel}>{t('common.type')}: {getQuestionTypeLabel(question.type)}</p>}
             {isPIIField && !isPreview && (
                 <div className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`}>
                     {t('formBuilder.piiWarning')}

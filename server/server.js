@@ -9,14 +9,17 @@ const AIChatHistory = require('./models/AIChatHistory');
 const authMiddleware = require('./middleware/auth');
 
 dotenv.config();
-
 connectDB();
 
 const app = express();
 
-app.use(cors({ origin: '*', credentials: true }));
-app.use(express.json());
+const CLIENT_URL = process.env.CLIENT_URL || '*';
+app.use(cors({
+    origin: CLIENT_URL,
+    credentials: true
+}));
 
+app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/auth', require('./routes/auth'));
@@ -26,55 +29,84 @@ app.use('/api/forms', require('./routes/forms'));
 app.use('/api/public/forms', require('./routes/publicForms'));
 app.use('/api/analytics', require('./routes/analytics'));
 
-app.post('/api/ai/generate-form', authMiddleware, async (req, res) => {
-    console.log('AI generate form request received:', req.body);
-    const { goal, audience } = req.body;
-
-    if (!process.env.AI_SERVICE_URL) {
-        const mockForm = {
-            title: goal || "Сгенерированная форма (заглушка)",
-            description: audience ? `Описание для ${audience} (заглушка)` : "Описание сгенерированной формы (заглушка)",
-            questions: [
-                { id: 'q_mock1', type: 'short-text', text: 'Как вас зовут?', required: true },
-                { id: 'q_mock2', type: 'long-text', text: 'Опишите ваши ожидания от сервиса', required: false },
-                { id: 'q_mock3', type: 'single-choice', text: 'Насколько вы удовлетворены нашим сервисом?', options: ['Очень доволен', 'Доволен', 'Нейтрально', 'Недоволен', 'Очень недоволен'], required: true },
-            ],
-            status: 'draft',
-            shareSlug: 'generated-mock-form-' + Math.random().toString(36).substring(7)
-        };
-        return res.status(200).json(mockForm);
+function getAIOrigin(aiServiceUrl) {
+    try {
+        const parsed = new URL(aiServiceUrl);
+        return parsed.origin;
+    } catch (e) {
+        return aiServiceUrl.replace(/\/+$/, '');
     }
+}
+
+function getAIGenerateEndpoint(aiServiceUrl) {
+    try {
+        const parsed = new URL(aiServiceUrl);
+        if (parsed.pathname && parsed.pathname.includes('generate')) {
+            return aiServiceUrl.replace(/\/+$/, '');
+        }
+        return `${parsed.origin}/api/generate`;
+    } catch (e) {
+        if (/generate/i.test(aiServiceUrl)) return aiServiceUrl.replace(/\/+$/, '');
+        return `${aiServiceUrl.replace(/\/+$/, '')}/api/generate`;
+    }
+}
+
+function getAIChatEndpoint(aiServiceUrl) {
+    const origin = getAIOrigin(aiServiceUrl);
+    return `${origin}/chat`;
+}
+
+const AI_AXIOS_OPTIONS = {
+    timeout: 15000, 
+};
+
+app.post('/api/ai/generate-form', async (req, res) => {
+    console.log('AI generate form request received:', req.body);
+    const { goal } = req.body;
+
     if (!goal) {
         return res.status(400).json({ msg: 'AI generation requires a goal description.' });
     }
 
+    if (!process.env.AI_SERVICE_URL) {
+        console.error('AI_SERVICE_URL not configured in .env');
+        return res.status(500).json({ msg: 'AI service URL is not configured.' });
+    }
+
+    const aiGenerateUrl = getAIGenerateEndpoint(process.env.AI_SERVICE_URL);
+    console.log('Calling AI generate endpoint:', aiGenerateUrl);
+
     try {
-        const aiResponse = await axios.post(`${process.env.AI_SERVICE_URL}/generate`, {
-            prompt: `Generate a form based on the following goal: "${goal}". Audience: "${audience || 'general'}"`,
-            goal: goal,
-            audience: audience
-        }, {
-            headers: {
-                'Content-Type': 'application/json',
-            }
+        const forwardHeaders = {
+            'Content-Type': 'application/json',
+            ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {}),
+            ...(process.env.AI_SERVICE_API_KEY ? { 'x-api-key': process.env.AI_SERVICE_API_KEY } : {})
+        };
+
+        const aiResponse = await axios.post(aiGenerateUrl, { goal }, {
+            headers: forwardHeaders,
+            ...AI_AXIOS_OPTIONS
         });
 
         const generatedForm = aiResponse.data;
 
-        if (!generatedForm || !generatedForm.title || !Array.isArray(generatedForm.questions)) {
+        if (!generatedForm || typeof generatedForm !== 'object' || !generatedForm.title || !Array.isArray(generatedForm.questions)) {
             console.error('AI response malformed:', generatedForm);
             return res.status(500).json({ msg: 'AI returned an invalid form structure.' });
         }
 
-        res.status(200).json(generatedForm);
+        console.log('AI form generated successfully');
+        return res.status(200).json(generatedForm);
+
 
     } catch (err) {
-        console.error('Error calling AI service for form generation:', err.message);
+        console.error('Error calling AI service (generate):', err.message);
         if (err.response) {
-            console.error('AI Service (generate) response data:', err.response.data);
-            console.error('AI Service (generate) response status:', err.response.status);
+            console.error('AI Service response data:', err.response.data);
+            console.error('AI Service response status:', err.response.status);
+            return res.status(err.response.status || 500).json({ msg: err.response.data || 'Error from AI service.' });
         }
-        res.status(500).send('Server error when generating form with AI');
+        return res.status(500).send('Server error when generating form with AI');
     }
 });
 
@@ -117,7 +149,6 @@ app.post('/api/ai/chat', authMiddleware, async (req, res) => {
         }
 
         let chatHistoryDoc = await AIChatHistory.findOne({ form: formId, authEntityId, authEntityType });
-
         if (!chatHistoryDoc) {
             chatHistoryDoc = new AIChatHistory({
                 form: formId,
@@ -134,15 +165,22 @@ app.post('/api/ai/chat', authMiddleware, async (req, res) => {
         const externalAIPayload = {
             formId: formId,
             userMessage: userMessage,
-            history: chatHistoryDoc.messages.slice(-10) 
+            history: chatHistoryDoc.messages.slice(-10)
         };
 
-        const aiResponse = await axios.post(`${process.env.AI_SERVICE_URL}/chat`, externalAIPayload, {
-            headers: {
-                'Content-Type': 'application/json',
-            }
+        const aiChatUrl = getAIChatEndpoint(process.env.AI_SERVICE_URL);
+
+        const forwardHeaders = {
+            'Content-Type': 'application/json',
+            ...(req.headers.authorization ? { Authorization: req.headers.authorization } : {})
+        };
+
+        const aiResponse = await axios.post(aiChatUrl, externalAIPayload, {
+            headers: forwardHeaders,
+            ...AI_AXIOS_OPTIONS
         });
 
+        console.log(externalAIPayload);
         const aiChatMessage = aiResponse.data;
 
         if (!aiChatMessage || typeof aiChatMessage.response !== 'string') {
@@ -150,11 +188,12 @@ app.post('/api/ai/chat', authMiddleware, async (req, res) => {
             return res.status(500).json({ msg: 'AI returned an invalid chat response.' });
         }
 
+
         chatHistoryDoc.messages.push({ sender: 'ai', text: aiChatMessage.response, timestamp: new Date() });
         chatHistoryDoc.updatedAt = new Date();
         await chatHistoryDoc.save();
 
-        res.status(200).json({ response: aiChatMessage.response });
+        return res.status(200).json({ response: aiChatMessage.response });
 
     } catch (err) {
         console.error('Error calling AI service for chat:', err.message);
@@ -163,11 +202,9 @@ app.post('/api/ai/chat', authMiddleware, async (req, res) => {
             console.error('AI Service (chat) response status:', err.response.status);
             return res.status(err.response.status || 500).json({ msg: err.response.data?.msg || 'Error from AI service.' });
         }
-        res.status(500).send('Server error when chatting with AI');
+        return res.status(500).send('Server error when chatting with AI');
     }
 });
 
-
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

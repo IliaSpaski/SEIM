@@ -29,7 +29,7 @@ const PublicFormView: FC = () => {
                 if (q.type === 'multiple-choice') {
                     defaultValue = [];
                 } else if (q.type === 'scale') {
-                    defaultValue = undefined;
+                    defaultValue = q.scaleMin ?? 1; 
                 }
                 acc[q.id] = defaultValue;
                 return acc;
@@ -177,7 +177,7 @@ const PublicFormView: FC = () => {
                                                 <input
                                                     type="radio"
                                                     id={`${question.id}-${index}`}
-                                                    name={question.id} 
+                                                    name={question.id}
                                                     value={option}
                                                     checked={answers[question.id] === option}
                                                     onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, e.target.value, question.type)}
@@ -238,23 +238,22 @@ const PublicFormView: FC = () => {
                                 )}
                                 {question.type === 'scale' && (
                                     <div className={publicFormStyles.publicFormScaleContainer}>
-                                        {Array.from({ length: Math.min(15, ((question.scaleMax || 5) - (question.scaleMin || 1) + 1)) }, (_, i) => {
-                                            const value = (question.scaleMin || 1) + i;
-                                            return (
-                                                <label key={i} className={publicFormStyles.publicFormScaleLabel}>
-                                                    <input
-                                                        type="radio"
-                                                        name={question.id} 
-                                                        value={value}
-                                                        checked={answers[question.id] === String(value)}
-                                                        onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, Number(e.target.value), question.type)}
-                                                        required={question.required}
-                                                        className={publicFormStyles.publicFormScaleRadio}
-                                                    />
-                                                    {value}
-                                                </label>
-                                            );
-                                        })}
+                                        <label className={publicFormStyles.scaleRangeLabel}>
+                                            <span>{question.scaleMin ?? 1}</span>
+                                            <input
+                                                type="range"
+                                                min={question.scaleMin ?? 1}
+                                                max={question.scaleMax ?? 15}
+                                                value={Number(answers[question.id]) ?? (question.scaleMin ?? 1)}
+                                                onChange={(e: ChangeEvent<HTMLInputElement>) => handleAnswerChange(question.id, Number(e.target.value), question.type)}
+                                                required={question.required}
+                                                className={publicFormStyles.scaleRangeInput} 
+                                            />
+                                            <span>{question.scaleMax ?? 15}</span> 
+                                        </label>
+                                        <div className={publicFormStyles.scaleCurrentValue}>
+                                            {t('publicForm.currentScaleValue', { value: Number(answers[question.id]) ?? (question.scaleMin ?? 1) })}
+                                        </div>
                                     </div>
                                 )}
                                 {question.type === 'file-upload' && (

@@ -1,0 +1,19 @@
+.developerInfo p {
+    font-size: 1.1em;
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text-dark);
+}
+
+.developerInfo strong {
+    color: var(--color-primary);
+}
+
+.developerInfo a {
+    color: var(--color-secondary);
+}
+
+.projectDescriptionText {
+    font-size: 1em;
+    line-height: 1.8;
+    color: var(--color-text-light);
+}

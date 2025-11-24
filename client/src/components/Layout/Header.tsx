@@ -1,5 +1,5 @@
-import React, { FC } from 'react';
-import { Link } from 'react-router-dom';
+import React, { FC, useState, useEffect, useCallback, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/Layout.module.css';
@@ -8,6 +8,10 @@ import LanguageSwitcher from './LanguageSwitcher';
 const Header: FC = () => {
     const { logout, user, company, authEntityType } = useAuth();
     const { t } = useI18n();
+    const navigate = useNavigate();
+
+    const [logoClickCount, setLogoClickCount] = useState(0);
+    const lastClickTime = useRef(0);
 
     let displayName = t('common.guest');
     let avatarSrc = '';
@@ -23,10 +27,31 @@ const Header: FC = () => {
         dashboardLink = '/company-dashboard';
     }
 
+    const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        const currentTime = new Date().getTime();
+        let newCount;
+
+        if (currentTime - lastClickTime.current < 500) {
+            newCount = logoClickCount + 1; 
+        } else {
+            newCount = 1;
+        }
+
+        setLogoClickCount(newCount); 
+        lastClickTime.current = currentTime; 
+
+        if (newCount >= 5) {
+            e.preventDefault();
+            navigate('/about-developer'); 
+            setLogoClickCount(0);
+        }
+    };
+
+
     return (
         <header className={styles.header}>
             <div>
-                <Link to={dashboardLink} className={styles.headerLogo}>
+                <Link to={dashboardLink} className={styles.headerLogo} onClick={handleLogoClick}>
                     SEIM
                 </Link>
             </div>
@@ -37,7 +62,7 @@ const Header: FC = () => {
                             {avatarSrc ? (
                                 <img src={avatarSrc} alt="Avatar" className={styles.headerAvatar} />
                             ) : (
-                                <div className={styles.headerAvatar} style={{display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white'}}>
+                                <div className={styles.headerAvatar} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white' }}>
                                     {displayName[0]?.toUpperCase() || '?'}
                                 </div>
                             )}
