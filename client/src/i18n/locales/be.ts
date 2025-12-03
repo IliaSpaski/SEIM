@@ -88,7 +88,8 @@ const be = {
         accountLocked: "Акаўнт заблакаваны. Паўтарыце спробу праз {{timeLeft}} хвілін.",
         noCompanyAccount: "Яшчэ няма акаўнта кампаніі?",
         registerCompany: "Зарэгістраваць кампанію",
-        companyName: "Назва кампаніі"
+        companyName: "Назва кампаніі",
+        accountDeactivated: "Ваш аккаунт деактивирован. Пожалуйста, свяжитесь с администратором вашей компании." 
     },
     dashboard: {
         dashboard: "Панэль кіравання",
@@ -147,7 +148,19 @@ const be = {
         employeeUpdatedSuccess: "Даныя супрацоўніка паспяхова абноўлены!",
         updateEmployeeError: "Памылка пры абнаўленні даных супрацоўніка.",
         backToCompanyDashboard: "Вярнуцца на панэль кіравання кампаніі",
-        companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі."
+        companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі.",
+        status: "Статус", // НОВОЕ
+        statusActive: "Активен", // НОВОЕ
+        statusDeactivated: "Деактивирован", // НОВОЕ
+        confirmDeactivateEmployee: "Вы уверены, что хотите деактивировать сотрудника? Он не сможет войти в систему.", // НОВОЕ
+        confirmActivateEmployee: "Вы уверены, что хотите активировать сотрудника '{{employeeEmail}}'?", // НОВОЕ
+        employeeDeactivatedSuccess: "Сотрудник деактивирован.", // НОВОЕ
+        employeeActivatedSuccess: "Сотрудник активирован.", // НОВОЕ
+        deactivateEmployee: "Деактивировать", // НОВОЕ
+        activateEmployee: "Активировать", // НОВОЕ
+        leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", // НОВОЕ
+        isActiveHelp: "Если снято, сотрудник не сможет войти в систему." // НОВОЕ
+
     },
     project: {
         createdBy: "Створана",

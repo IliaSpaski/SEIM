@@ -5,6 +5,7 @@ const Project = require('../models/Project');
 const Form = require('../models/Form');
 const Response = require('../models/Response');
 const mongoose = require('mongoose');
+
 const checkUserProjectAccess = async (projectId, userId, companyId) => {
     const project = await Project.findOne({
         _id: projectId,
@@ -16,19 +17,23 @@ const checkUserProjectAccess = async (projectId, userId, companyId) => {
     });
     return project;
 };
+
 router.get('/projects', auth, async (req, res) => {
     try {
         let matchQuery = {};
         if (req.authEntityType === 'user') {
+            if (!req.user.isActive) { 
+                return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+            }
             matchQuery = {
-                company: new mongoose.Types.ObjectId(req.user.company), 
+                company: new mongoose.Types.ObjectId(req.user.company._id),
                 $or: [
-                    { creator: new mongoose.Types.ObjectId(req.user.id) }, 
-                    { collaborators: new mongoose.Types.ObjectId(req.user.id) } 
+                    { creator: new mongoose.Types.ObjectId(req.user._id) },
+                    { collaborators: new mongoose.Types.ObjectId(req.user._id) }
                 ]
             };
         } else if (req.authEntityType === 'company') {
-            matchQuery = { company: new mongoose.Types.ObjectId(req.company.id) }; 
+            matchQuery = { company: new mongoose.Types.ObjectId(req.company._id) };
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
         }
@@ -45,16 +50,16 @@ router.get('/projects', auth, async (req, res) => {
             },
             {
                 $addFields: {
-                    formsCount: { $size: '$forms' }, 
-                    formIds: '$forms._id' 
+                    formsCount: { $size: '$forms' },
+                    formIds: '$forms._id'
                 }
             },
             {
                 $lookup: {
-                    from: 'responses', 
-                    localField: 'formIds', 
+                    from: 'responses',
+                    localField: 'formIds',
                     foreignField: 'form',
-                    as: 'allResponsesForProject' 
+                    as: 'allResponsesForProject'
                 }
             },
             {
@@ -80,7 +85,8 @@ router.get('/projects', auth, async (req, res) => {
         console.error(err.message);
         res.status(500).send('Server Error');
     }
-})
+});
+
 router.get('/projects/:projectId/forms', auth, async (req, res) => {
     try {
         const { projectId } = req.params;
@@ -91,9 +97,12 @@ router.get('/projects/:projectId/forms', auth, async (req, res) => {
         }
 
         if (req.authEntityType === 'user') {
-            project = await checkUserProjectAccess(projectId, req.user.id, req.user.company);
+            if (!req.user.isActive) { 
+                return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+            }
+            project = await checkUserProjectAccess(projectId, req.user._id, req.user.company._id);
         } else if (req.authEntityType === 'company') {
-            project = await Project.findOne({ _id: projectId, company: req.company.id });
+            project = await Project.findOne({ _id: projectId, company: req.company._id });
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
         }
@@ -136,6 +145,7 @@ router.get('/projects/:projectId/forms', auth, async (req, res) => {
         res.status(500).send('Server Error');
     }
 });
+
 router.get('/forms/:formId/responses-breakdown', auth, async (req, res) => {
     try {
         const { formId } = req.params;
@@ -150,10 +160,13 @@ router.get('/forms/:formId/responses-breakdown', auth, async (req, res) => {
         }
 
         let project;
-        if (req.authEntityType === 'user') {
-            project = await checkUserProjectAccess(form.project, req.user.id, req.user.company);
-        } else if (req.authEntityType === 'company') {
-            project = await Project.findOne({ _id: form.project, company: req.company.id });
+        if (req.authEntityType === 'company') {
+            project = await Project.findOne({ _id: form.project, company: req.company._id });
+        } else if (req.authEntityType === 'user') {
+            if (!req.user.isActive) {
+                return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+            }
+            project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
         }

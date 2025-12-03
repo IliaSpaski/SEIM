@@ -82,8 +82,6 @@ const AppContent: FC = () => {
                 <Route path="/privacy-policy" element={<PrivacyPolicyPage />} /> 
                 <Route path="/terms-of-service" element={<TermsOfServicePage />} />
                 <Route path="/about-developer" element={<AboutDeveloper />} />
-
-                {/* Employee Routes */}
                 <Route
                     path="/dashboard"
                     element={

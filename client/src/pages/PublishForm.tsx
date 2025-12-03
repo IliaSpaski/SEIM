@@ -15,6 +15,7 @@ const PublishForm: FC = () => {
     const [form, setForm] = useState<IForm | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState(''); 
     const { t } = useI18n();
 
     useEffect(() => {
@@ -36,13 +37,19 @@ const PublishForm: FC = () => {
     const formLink = form ? `${window.location.origin}/public-form/${form.shareSlug}` : '';
     const embedCode = form ? `<iframe src="${formLink}" width="100%" height="600px" frameborder="0" allowfullscreen></iframe>` : '';
 
-    const handleCopy = (text: string, messageKey: string) => {
-        navigator.clipboard.writeText(text);
-        alert(t(messageKey));
+    const handleCopy = async (text: string, messageKey: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setSuccessMessage(t(messageKey));
+            setTimeout(() => setSuccessMessage(''), 3000);
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
+            setError(t('common.copyFailed'));
+        }
     };
 
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
-    if (error) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
+    if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
 
     return (
@@ -55,6 +62,9 @@ const PublishForm: FC = () => {
                     <Link to={`/forms/edit/${form._id}`} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`} style={{ marginBottom: '20px' }}>
                         {t('common.backToBuilder')}
                     </Link>
+
+                    {successMessage && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMessage}</p>}
+                    {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
 
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.formLink')}</h2>

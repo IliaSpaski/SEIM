@@ -9,7 +9,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import modalStyles from '../styles/Modals.module.css';
-import employeesStyles from '../styles/CompanyEmployees.module.css'; 
+import employeesStyles from '../styles/CompanyEmployees.module.css';
 
 const CompanyEmployees: FC = () => {
     const { companyId } = useParams<{ companyId: string }>();
@@ -28,12 +28,14 @@ const CompanyEmployees: FC = () => {
         email: '',
         password: ''
     });
+
     const [isEditEmployeeModalOpen, setIsEditEmployeeModalOpen] = useState<boolean>(false);
     const [currentEmployee, setCurrentEmployee] = useState<IUser | null>(null);
     const [editedEmployeeData, setEditedEmployeeData] = useState({
         name: '',
         email: '',
-        password: ''
+        password: '',
+        isActive: true
     });
 
     const fetchEmployees = useCallback(async () => {
@@ -90,13 +92,18 @@ const CompanyEmployees: FC = () => {
         setEditedEmployeeData({
             name: employee.name || '',
             email: employee.email,
-            password: ''
+            password: '',
+            isActive: employee.isActive 
         });
         setIsEditEmployeeModalOpen(true);
     };
 
     const handleEditedEmployeeChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setEditedEmployeeData({ ...editedEmployeeData, [e.target.name]: e.target.value });
+        const { name, value, type, checked } = e.target;
+        setEditedEmployeeData(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
     };
 
     const handleUpdateEmployee = async (e: FormEvent) => {
@@ -108,10 +115,19 @@ const CompanyEmployees: FC = () => {
         if (!currentEmployee) return;
 
         try {
-            await API.put(`/users/company/${companyId}/${currentEmployee._id}`, editedEmployeeData);
+            const updatePayload: { name: string, email: string, password?: string, isActive: boolean } = {
+                name: editedEmployeeData.name,
+                email: editedEmployeeData.email,
+                isActive: editedEmployeeData.isActive
+            };
+            if (editedEmployeeData.password) {
+                updatePayload.password = editedEmployeeData.password;
+            }
+
+            await API.put(`/users/company/${companyId}/${currentEmployee._id}`, updatePayload);
             setSuccess(t('company.employeeUpdatedSuccess'));
             setIsEditEmployeeModalOpen(false);
-            fetchEmployees(); 
+            fetchEmployees();
         } catch (err: any) {
             setError(err.response?.data?.msg || t('company.updateEmployeeError'));
         } finally {
@@ -119,15 +135,15 @@ const CompanyEmployees: FC = () => {
         }
     };
 
-    const handleDeleteEmployee = async (employeeId: string) => {
-        if (window.confirm(t('company.confirmDeleteEmployee', { employeeEmail: employees.find(e => e._id === employeeId)?.email || '...' }))) {
+    const handleToggleEmployeeActiveStatus = async (employeeId: string, currentStatus: boolean) => {
+        if (window.confirm(currentStatus ? t('company.confirmDeactivateEmployee') : t('company.confirmActivateEmployee', { employeeEmail: employees.find(e => e._id === employeeId)?.email || '...' }))) {
             try {
                 setLoading(true);
-                await API.delete(`/users/company/${companyId}/${employeeId}`);
-                setSuccess(t('company.employeeDeletedSuccess'));
-                fetchEmployees(); 
+                await API.put(`/users/company/${companyId}/${employeeId}`, { isActive: !currentStatus });
+                setSuccess(currentStatus ? t('company.employeeDeactivatedSuccess') : t('company.employeeActivatedSuccess'));
+                fetchEmployees();
             } catch (err: any) {
-                setError(err.response?.data?.msg || t('company.deleteEmployeeError'));
+                setError(err.response?.data?.msg || t('company.updateEmployeeError'));
             } finally {
                 setLoading(false);
             }
@@ -180,6 +196,7 @@ const CompanyEmployees: FC = () => {
                                         <tr>
                                             <th>{t('auth.email')}</th>
                                             <th>{t('profile.name')}</th>
+                                            <th>{t('company.status')}</th> 
                                             <th className={employeesStyles.actionsHeader}>{t('common.actions')}</th>
                                         </tr>
                                     </thead>
@@ -188,6 +205,11 @@ const CompanyEmployees: FC = () => {
                                             <tr key={employee._id}>
                                                 <td>{employee.email}</td>
                                                 <td>{employee.name || t('common.na')}</td>
+                                                <td>
+                                                    <span className={`${utilStyles.tag} ${employee.isActive ? utilStyles.tagActive : utilStyles.tagCompleted}`}>
+                                                        {employee.isActive ? t('company.statusActive') : t('company.statusDeactivated')}
+                                                    </span>
+                                                </td> 
                                                 <td className={employeesStyles.actionsCell}>
                                                     <div className={employeesStyles.dropdown}>
                                                         <button className={employeesStyles.dropdownToggle}>
@@ -197,8 +219,9 @@ const CompanyEmployees: FC = () => {
                                                             <button onClick={() => handleEditEmployeeClick(employee)} className={employeesStyles.dropdownItem}>
                                                                 <i className="fas fa-edit"></i> {t('common.edit')}
                                                             </button>
-                                                            <button onClick={() => handleDeleteEmployee(employee._id)} className={employeesStyles.dropdownItem}>
-                                                                <i className="fas fa-trash-alt"></i> {t('common.delete')}
+                                                            <button onClick={() => handleToggleEmployeeActiveStatus(employee._id, employee.isActive)} className={employeesStyles.dropdownItem}>
+                                                                <i className={`fas ${employee.isActive ? 'fa-user-slash' : 'fa-user-check'}`}></i>
+                                                                {employee.isActive ? t('company.deactivateEmployee') : t('company.activateEmployee')} {/* НОВОЕ */}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -210,6 +233,7 @@ const CompanyEmployees: FC = () => {
                             )}
                         </div>
                     </section>
+
                     {isAddEmployeeModalOpen && (
                         <div className={modalStyles.modalOverlay}>
                             <div className={modalStyles.modal}>
@@ -302,7 +326,20 @@ const CompanyEmployees: FC = () => {
                                             onChange={handleEditedEmployeeChange}
                                             placeholder={t('profile.enterNewPassword')}
                                         />
+                                        <small className="help-text">{t('company.leaveBlankForNoPasswordChange')}</small> 
                                     </div>
+                                    <div className="form-group checkbox-group"> 
+                                        <input
+                                            type="checkbox"
+                                            id="editedEmployeeIsActive"
+                                            name="isActive"
+                                            checked={editedEmployeeData.isActive}
+                                            onChange={handleEditedEmployeeChange}
+                                        />
+                                        <label htmlFor="editedEmployeeIsActive">{t('company.statusActive')}</label>
+                                        <small className="help-text">{t('company.isActiveHelp')}</small>
+                                    </div>
+
                                     {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                                     <div className={modalStyles.modalActions}>
                                         <button type="button" onClick={() => setIsEditEmployeeModalOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>

@@ -88,7 +88,8 @@ const ru = {
         accountLocked: "Аккаунт заблокирован. Повторите попытку через {{timeLeft}} минут.",
         noCompanyAccount: "Ещё нет аккаунта компании?",
         registerCompany: "Зарегистрировать компанию",
-        companyName: "Название компании"
+        companyName: "Название компании",
+        accountDeactivated: "Ваш аккаунт деактивирован. Пожалуйста, свяжитесь с администратором вашей компании." 
     },
     dashboard: {
         dashboard: "Панель управления",
@@ -150,7 +151,19 @@ const ru = {
         companyRegisterDescription: "Зарегистрируйте свою компанию, чтобы начать создавать проекты и формы, а также управлять сотрудниками.",
         downloadEmployeeList: "Скачать список пользователей", 
         searchByEmailOrName: "Поиск по email и ФИО", 
-        noEmployeesFound: "Сотрудники не найдены." 
+        noEmployeesFound: "Сотрудники не найдены." ,
+        status: "Статус", // НОВОЕ
+        statusActive: "Активен", // НОВОЕ
+        statusDeactivated: "Деактивирован", // НОВОЕ
+        confirmDeactivateEmployee: "Вы уверены, что хотите деактивировать сотрудника? Он не сможет войти в систему.", // НОВОЕ
+        confirmActivateEmployee: "Вы уверены, что хотите активировать сотрудника '{{employeeEmail}}'?", // НОВОЕ
+        employeeDeactivatedSuccess: "Сотрудник деактивирован.", // НОВОЕ
+        employeeActivatedSuccess: "Сотрудник активирован.", // НОВОЕ
+        deactivateEmployee: "Деактивировать", // НОВОЕ
+        activateEmployee: "Активировать", // НОВОЕ
+        leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", // НОВОЕ
+        isActiveHelp: "Если снято, сотрудник не сможет войти в систему." // НОВОЕ
+
     },
     project: {
         createdBy: "Создан",
@@ -278,7 +291,7 @@ const ru = {
         piiConsentCheckbox: "Я соглашаюсь на обработку персональных данных.",
         piiConsentPrefix: "Я соглашаюсь с ",
         piiConsentSuffix: " сервиса.",
-        currentScaleValue: "Текущее значение: {{value}}"
+        currentScaleValue: "Текущее значение: {{value}}" 
     },
     publishForm: {
         publishAndDistribute: "Публикация и распространение",

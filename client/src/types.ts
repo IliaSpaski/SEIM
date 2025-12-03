@@ -96,6 +96,7 @@ export interface IUser {
     name?: string;
     avatarUrl?: string;
     settings?: IUserSettings;
+    isActive: boolean; 
     createdAt?: Date;
 }
 
@@ -179,4 +180,6 @@ export interface IFormResponsesBreakdown {
     questions: { [questionId: string]: IQuestionDistribution };
     responsesOverTime: { [date: string]: number }; 
 }
+
+
 

@@ -9,20 +9,24 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import formResponsesListStyles from '../styles/FormResponsesList.module.css';
+import { useAuth } from '../context/AuthContext';
 
 const FormResponsesList: FC = () => {
     const { formId } = useParams<{ formId: string }>();
     const navigate = useNavigate();
     const { t } = useI18n();
+    const { authEntityType } = useAuth();
 
     const [form, setForm] = useState<IForm | null>(null);
     const [responses, setResponses] = useState<IResponse[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
+    const [successMessage, setSuccessMessage] = useState<string>(''); 
 
     const fetchFormAndResponses = useCallback(async () => {
         if (!formId) {
-            navigate('/dashboard');
+            const redirectPath = authEntityType === 'user' ? '/dashboard' : '/company-dashboard';
+            navigate(redirectPath);
             return;
         }
         try {
@@ -37,16 +41,42 @@ const FormResponsesList: FC = () => {
         } catch (err: any) {
             setError(err.response?.data?.msg || t('common.errorLoadingData'));
             setLoading(false);
+            const redirectPath = authEntityType === 'user' ? '/dashboard' : '/company-dashboard';
+            navigate(redirectPath);
         }
-    }, [formId, navigate, t]);
+    }, [formId, navigate, t, authEntityType]);
 
     useEffect(() => {
         fetchFormAndResponses();
     }, [fetchFormAndResponses]);
 
+    const handleExportCsv = async () => {
+        if (!formId) return;
+        try {
+            const res = await API.get(`/forms/${formId}/responses/export/csv`, {
+                responseType: 'blob' 
+            });
+            const url = window.URL.createObjectURL(new Blob([res.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${form?.title.replace(/[^a-z0-9]/gi, '_')}_responses.csv`); 
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode?.removeChild(link);
+            setSuccessMessage(t('responses.csvExportSuccess'));
+            setTimeout(() => setSuccessMessage(''), 3000);
+        } catch (err: any) {
+            console.error('CSV export error:', err);
+            setError(err.response?.data?.msg || t('responses.csvExportError'));
+        }
+    };
+
+
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
     if (error && (!form || !responses.length)) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
+
+    const backToProjectFormsLink = `/projects/${form.project}/forms`;
 
     return (
         <div className={layoutStyles.appContainer}>
@@ -55,9 +85,20 @@ const FormResponsesList: FC = () => {
                 <Sidebar />
                 <div className={dashboardStyles.dashboardArea}>
                     <h1 className={dashboardStyles.mainTitle}>{t('responses.responsesForForm')} <span className={utilStyles.textSecondary}>({form.title})</span></h1>
-                    <Link to={`/projects/${form.project}/forms`} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`} style={{ marginBottom: '20px' }}>
-                        {t('responses.backToProjectForms')}
-                    </Link>
+                    <div className={formResponsesListStyles.actionsBar}> 
+                        <Link to={backToProjectFormsLink} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>
+                            {t('responses.backToProjectForms')}
+                        </Link>
+                        {responses.length > 0 && (
+                            <button onClick={handleExportCsv} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`}>
+                                <i className="fas fa-file-csv"></i> {t('responses.exportCsv')} 
+                            </button>
+                        )}
+                    </div>
+
+
+                    {successMessage && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMessage}</p>}
+                    {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
 
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('responses.allResponses')}</h2>

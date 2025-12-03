@@ -4,6 +4,7 @@ const auth = require("../middleware/auth");
 const Project = require("../models/Project");
 const Form = require("../models/Form");
 const User = require("../models/User");
+const mongoose = require('mongoose');
 
 const checkUserProjectAccess = async (projectId, userId, companyId) => {
     const project = await Project.findOne({
@@ -16,20 +17,24 @@ const checkUserProjectAccess = async (projectId, userId, companyId) => {
     });
     return project;
 };
+
 router.get("/", auth, async (req, res) => {
   try {
     let projects;
     if (req.authEntityType === 'company') {
-      projects = await Project.find({ company: req.company.id })
+      projects = await Project.find({ company: req.company._id })
         .populate("formsCount")
         .populate("creator", "name email")
         .sort({ createdAt: -1 });
     } else if (req.authEntityType === 'user') {
+      if (!req.user.isActive) {
+        return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+      }
       projects = await Project.find({
-        company: req.user.company,
+        company: req.user.company._id, 
         $or: [
-          { creator: req.user.id },
-          { collaborators: req.user.id }
+          { creator: req.user._id },
+          { collaborators: req.user._id }
         ]
       })
         .populate("formsCount")
@@ -44,21 +49,30 @@ router.get("/", auth, async (req, res) => {
     res.status(500).send("Server Error");
   }
 });
+
 router.get("/:id", auth, async (req, res) => {
   try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ msg: 'Invalid Project ID' });
+    }
+
     let project;
     if (req.authEntityType === 'company') {
       project = await Project.findOne({
-        _id: req.params.id,
-        company: req.company.id,
+        _id: id,
+        company: req.company._id,
       }).populate("formsCount").populate("creator", "name email");
     } else if (req.authEntityType === 'user') {
+      if (!req.user.isActive) {
+        return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+      }
       project = await Project.findOne({
-        _id: req.params.id,
-        company: req.user.company,
+        _id: id,
+        company: req.user.company._id, 
         $or: [
-            { creator: req.user.id },
-            { collaborators: req.user.id }
+            { creator: req.user._id },
+            { collaborators: req.user._id }
         ]
       }).populate("formsCount").populate("creator", "name email");
     } else {
@@ -71,26 +85,27 @@ router.get("/:id", auth, async (req, res) => {
     res.json(project);
   } catch (err) {
     console.error(err.message);
-    if (err.kind === "ObjectId") {
-      return res.status(404).json({ msg: "Project not found" });
-    }
     res.status(500).send("Server Error");
   }
 });
+
 router.post("/", auth, async (req, res) => {
   if (req.authEntityType !== 'user') {
     return res.status(403).json({ msg: 'Access denied: Only employees can create projects' });
+  }
+  if (!req.user.isActive) { 
+    return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
   }
 
   const { name, description } = req.body;
 
   try {
     const newProject = new Project({
-      company: req.user.company,
-      creator: req.user.id,
+      company: req.user.company._id, 
+      creator: req.user._id,
       name,
       description,
-      collaborators: [req.user.id]
+      collaborators: [req.user._id]
     });
 
     const project = await newProject.save();
@@ -100,8 +115,13 @@ router.post("/", auth, async (req, res) => {
     res.status(500).send("Server Error");
   }
 });
+
 router.put("/:id", auth, async (req, res) => {
   const { name, description, collaborators } = req.body;
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ msg: 'Invalid Project ID' });
+  }
 
   const projectFields = {};
   if (name !== undefined) projectFields.name = name;
@@ -111,16 +131,19 @@ router.put("/:id", auth, async (req, res) => {
   try {
     let project;
     if (req.authEntityType === 'company') {
-        project = await Project.findOne({ _id: req.params.id, company: req.company.id });
+        project = await Project.findOne({ _id: id, company: req.company._id });
         if (!project) {
             return res.status(404).json({ msg: "Project not found or unauthorized for this company" });
         }
         if (collaborators !== undefined) {
-             const validCollaborators = await User.find({_id: {$in: collaborators}, company: req.company.id}).select('_id');
+             const validCollaborators = await User.find({_id: {$in: collaborators}, company: req.company._id, isActive: true}).select('_id');
              projectFields.collaborators = validCollaborators.map(u => u._id);
         }
     } else if (req.authEntityType === 'user') {
-        project = await checkUserProjectAccess(req.params.id, req.user.id, req.user.company);
+        if (!req.user.isActive) {
+            return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
+        }
+        project = await checkUserProjectAccess(id, req.user._id, req.user.company._id); 
         if (!project) {
             return res.status(404).json({ msg: "Project not found or unauthorized for this user" });
         }
@@ -132,7 +155,7 @@ router.put("/:id", auth, async (req, res) => {
     }
 
     project = await Project.findOneAndUpdate(
-      { _id: req.params.id },
+      { _id: id },
       { $set: projectFields },
       { new: true }
     );
@@ -140,9 +163,6 @@ router.put("/:id", auth, async (req, res) => {
     res.json(project);
   } catch (err) {
     console.error(err.message);
-    if (err.kind === "ObjectId") {
-      return res.status(404).json({ msg: "Project not found" });
-    }
     res.status(500).send("Server Error");
   }
 });
@@ -150,40 +170,46 @@ router.delete("/:id", auth, async (req, res) => {
   if (req.authEntityType !== 'company') {
     return res.status(403).json({ msg: 'Access denied: Only company administrators can delete projects' });
   }
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ msg: 'Invalid Project ID' });
+  }
 
   try {
     const project = await Project.findOne({
-      _id: req.params.id,
-      company: req.company.id,
+      _id: id,
+      company: req.company._id,
     });
 
     if (!project) {
       return res.status(404).json({ msg: "Project not found or unauthorized" });
     }
 
-    await Form.deleteMany({ project: req.params.id });
-    await Project.findOneAndDelete({ _id: req.params.id });
+    await Form.deleteMany({ project: id });
+    await Project.findOneAndDelete({ _id: id });
 
     res.status(200).json({ msg: "Project and associated forms removed" });
   } catch (err) {
     console.error(err.message);
-    if (err.kind === "ObjectId") {
-      return res.status(404).json({ msg: "Project not found" });
-    }
     res.status(500).send("Server Error");
   }
 });
+
 router.get('/:projectId/employees', auth, async (req, res) => {
     if (req.authEntityType !== 'company') {
         return res.status(403).json({ msg: 'Access denied: Only company administrators can view employees for project assignment' });
     }
+    const { projectId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+        return res.status(400).json({ msg: 'Invalid Project ID' });
+    }
 
     try {
-        const project = await Project.findById(req.params.projectId);
-        if (!project || String(project.company) !== String(req.company.id)) {
+        const project = await Project.findById(projectId);
+        if (!project || String(project.company) !== String(req.company._id)) {
             return res.status(404).json({ msg: 'Project not found or not in your company' });
         }
-        const employees = await User.find({ company: req.company.id }).select('name email');
+        const employees = await User.find({ company: req.company._id, isActive: true }).select('name email'); 
         res.json(employees);
     } catch (err) {
         console.error(err.message);

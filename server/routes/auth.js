@@ -8,8 +8,8 @@ const Company = require('../models/Company');
 const USER_MAX_LOGIN_ATTEMPTS = 5;
 const USER_LOCK_TIME = 10 * 60 * 1000;
 
-const COMPANY_MAX_LOGIN_ATTEMPTS = 7; 
-const COMPANY_LOCK_TIME = 15 * 60 * 1000; 
+const COMPANY_MAX_LOGIN_ATTEMPTS = 7;
+const COMPANY_LOCK_TIME = 15 * 60 * 1000;
 
 router.post('/register-company', async (req, res) => {
     const { email, password, name } = req.body;
@@ -23,7 +23,7 @@ router.post('/register-company', async (req, res) => {
 
         company = new Company({
             email,
-            password, 
+            password,
             name,
             settings: {
                 theme: 'light',
@@ -100,6 +100,9 @@ router.post('/login', async (req, res) => {
         entity = await User.findOne({ email });
         entityType = 'user';
         if (entity) {
+            if (!entity.isActive) { 
+                return res.status(403).json({ msg: 'Your account is deactivated. Please contact your company administrator.' });
+            }
             if (entity.lockUntil && entity.lockUntil > Date.now()) {
                 const timeLeft = Math.ceil((entity.lockUntil.getTime() - Date.now()) / (1000 * 60));
                 return res.status(423).json({ msg: `Account locked. Try again in ${timeLeft} minutes.` });
