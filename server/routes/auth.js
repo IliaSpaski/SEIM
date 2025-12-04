@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Company = require('../models/Company');
+const { validate, registerCompanyRules, loginRules } = require('../middleware/validation'); // Импорт валидации
 
 const USER_MAX_LOGIN_ATTEMPTS = 5;
 const USER_LOCK_TIME = 10 * 60 * 1000;
@@ -11,7 +12,9 @@ const USER_LOCK_TIME = 10 * 60 * 1000;
 const COMPANY_MAX_LOGIN_ATTEMPTS = 7;
 const COMPANY_LOCK_TIME = 15 * 60 * 1000;
 
-router.post('/register-company', async (req, res) => {
+// @route   POST /api/auth/register-company
+// @desc    Register a company
+router.post('/register-company', registerCompanyRules, validate, async (req, res) => {
     const { email, password, name } = req.body;
 
     try {
@@ -55,12 +58,16 @@ router.post('/register-company', async (req, res) => {
     }
 });
 
-router.post('/login', async (req, res) => {
+// @route   POST /api/auth/login
+// @desc    Authenticate user/company & get token
+router.post('/login', loginRules, validate, async (req, res) => {
     const { email, password } = req.body;
 
     try {
+        // --- Логика входа компании ---
         let entity = await Company.findOne({ email });
         let entityType = 'company';
+        
         if (entity) {
             if (entity.lockUntil && entity.lockUntil > Date.now()) {
                 const timeLeft = Math.ceil((entity.lockUntil.getTime() - Date.now()) / (1000 * 60));
@@ -81,14 +88,13 @@ router.post('/login', async (req, res) => {
                 return res.status(400).json({ msg: 'Invalid Credentials' });
             }
 
+            // Успешный вход - сброс счетчиков
             entity.loginAttempts = 0;
             entity.lockUntil = null;
             await entity.save();
 
             const payload = {
-                company: {
-                    id: entity.id
-                }
+                company: { id: entity.id }
             };
             jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, token) => {
                 if (err) throw err;
@@ -97,8 +103,10 @@ router.post('/login', async (req, res) => {
             return;
         }
 
+        // --- Логика входа сотрудника ---
         entity = await User.findOne({ email });
         entityType = 'user';
+        
         if (entity) {
             if (!entity.isActive) { 
                 return res.status(403).json({ msg: 'Your account is deactivated. Please contact your company administrator.' });
@@ -127,9 +135,7 @@ router.post('/login', async (req, res) => {
             await entity.save();
 
             const payload = {
-                user: {
-                    id: entity.id
-                }
+                user: { id: entity.id }
             };
             jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, token) => {
                 if (err) throw err;

@@ -2,6 +2,8 @@ const ru = {
     common: {
         save: "Сохранить",
         cancel: "Отмена",
+        saveSettings: "Сохранить настройки",
+        actions: "Действия",
         create: "Создать",
         edit: "Редактировать",
         delete: "Удалить",
@@ -52,20 +54,23 @@ const ru = {
         sending: "Отправка...",
         you: "Вы",
         goToDashboard: "Перейти на панель управления",
-        single_choiceLabel: "Один вариант ответа",
-        multiple_choiceLabel: "Несколько вариантов ответа", 
+        singleChoiceLabel: "Один вариант ответа",
+        multipleChoiceLabel: "Несколько вариантов ответа", 
         dropdownLabel: "Выпадающий список", 
         scaleLabel: "Шкала", 
-        short_textLabel: "Короткий текст", 
-        long_textLabel: "Длинный текст", 
+        shortTextLabel: "Короткий текст", 
+        longTextLabel: "Длинный текст", 
         dateLabel: "Дата", 
         timeLabel: "Время", 
-        file_uploadLabel: "Загрузка файла", 
+        fileUploadLabel: "Загрузка файла", 
         sectionLabel: "Раздел", 
         descriptionLabel: "Описание", 
-        image_videoLabel: "Изображение/Видео",
+        imageVideoLabel: "Изображение/Видео",
         openAiAssistant: "Открыть AI-помощник", 
         openAnalytics: "Открыть Аналитику",
+        company: "Компания", 
+        locale: "ru-RU", 
+        copyFailed: "Не удалось скопировать текст.", 
     },
     auth: {
         login: "Вход",
@@ -162,7 +167,10 @@ const ru = {
         deactivateEmployee: "Деактивировать", // НОВОЕ
         activateEmployee: "Активировать", // НОВОЕ
         leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", // НОВОЕ
-        isActiveHelp: "Если снято, сотрудник не сможет войти в систему." // НОВОЕ
+        isActiveHelp: "Если снято, сотрудник не сможет войти в систему.", // НОВОЕ
+        employeeListFor: "Список сотрудников для компании", // НОВОЕ
+        reportGeneratedOn: "Отчет сгенерирован", // НОВОЕ
+        employeeListFileName: "Список_сотрудников" // НОВОЕ
 
     },
     project: {
@@ -238,7 +246,14 @@ const ru = {
         noProjectProvided: "Проект для формы не указан.",
         noProjectToSave: "Невозможно сохранить форму без привязки к проекту.",
         noProjectToCreateForm: "Для создания формы необходимо выбрать проект.",
-        noPermissionToCreateForm: "Только сотрудники могут создавать новые формы."
+        noPermissionToCreateForm: "Только сотрудники могут создавать новые формы.",
+        enableLogic: "Включить логику ветвления",
+        showIf: "Показывать этот вопрос, если:",
+        selectQuestion: "Выберите вопрос...",
+        operatorEquals: "равно",
+        operatorNotEquals: "не равно",
+        selectValue: "Выберите значение...",
+        enterValue: "Введите значение",
     },
     formSettings: {
         formSettings: "Настройки формы",
@@ -412,7 +427,10 @@ const ru = {
         unknownQuestion: "Неизвестный вопрос",
         noAnswer: "Нет ответа",
         responseNotFound: "Ответ не найден или более недоступен.",
-        noAnswerableQuestions: "На этой форме нет вопросов, требующих ответов."
+        noAnswerableQuestions: "На этой форме нет вопросов, требующих ответов.",
+        csvExportSuccess: "Ответы успешно экспортированы в CSV!", // НОВОЕ
+        csvExportError: "Ошибка при экспорте ответов в CSV.", // НОВОЕ
+        exportCsv: "Экспорт в CSV", // НОВОЕ
     },
     footer: {
         companyName: "SEIM",

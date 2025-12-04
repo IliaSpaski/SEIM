@@ -1,11 +1,15 @@
-import React, { useState, useEffect, ChangeEvent, FormEvent, FC, useCallback, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, ChangeEvent, FC, useCallback, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import QuestionTypePanel from '../components/FormBuilder/QuestionTypePanel';
 import QuestionEditor from '../components/FormBuilder/QuestionEditor';
 import FormSettingsModal from '../components/FormBuilder/FormSettingsModal';
-import API from '../api/api';
+import FormBuilderHeader from '../components/FormBuilder/FormBuilderHeader'; // Import new component
+
+import { formService } from '../services/formService'; // Import Service
+import { aiService } from '../services/aiService'; // Import Service
+
 import { IForm, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
@@ -14,6 +18,7 @@ import formBuilderStyles from '../styles/FormBuilder.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import questionEditorStyles from '../styles/QuestionEditor.module.css';
 import { useAuth } from '../context/AuthContext';
+import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants'; // Import Constants
 
 const FormBuilder: FC = () => {
     const { id, projectId } = useParams<{ id: string; projectId?: string }>();
@@ -25,44 +30,53 @@ const FormBuilder: FC = () => {
         title: '',
         description: '',
         questions: [],
-        status: 'draft',
+        status: FORM_STATUS.DRAFT,
         shareSlug: '',
         project: projectId || '',
         postSubmitMessage: t('publicForm.thankYouMessage'),
         owner: user?._id || ''
     }));
+    
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
     const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
+    
+    // AI State
     const [isAIAssistantOpen, setIsAIAssistantOpen] = useState<boolean>(false);
     const [aiDescription, setAiDescription] = useState<string>('');
+    
+    // Settings Modal State
     const [isFormSettingsModalOpen, setIsFormSettingsModalOpen] = useState<boolean>(false);
 
+    // DND Refs
     const dragItem = useRef<number | null>(null);
     const dragOverItem = useRef<number | null>(null);
 
     const fetchForm = useCallback(async (formId: string) => {
         try {
             setLoading(true);
-            const res = await API.get<IForm>(`/forms/${formId}`);
-            setForm(res.data);
+            const data = await formService.getById(formId);
+            setForm(data);
             setLoading(false);
             setError('');
         } catch (err: any) {
             setError(err.response?.data?.msg || t('common.errorLoadingForm'));
             setLoading(false);
             setForm(prevForm => ({ ...prevForm, _id: undefined, shareSlug: '', project: projectId || '', owner: user?._id || '' }));
-            const redirectPath = authEntityType === 'user' ? (projectId ? `/projects/${projectId}/forms` : '/dashboard') : (authEntityType === 'company' ? '/company-dashboard' : '/login');
+            
+            const redirectPath = authEntityType === AUTH_ROLES.USER 
+                ? (projectId ? `/projects/${projectId}/forms` : '/dashboard') 
+                : (authEntityType === AUTH_ROLES.COMPANY ? '/company-dashboard' : '/login');
             navigate(redirectPath);
         }
-    }, [t, navigate, id, projectId, authEntityType, user]);
+    }, [t, navigate, projectId, authEntityType, user]);
 
     useEffect(() => {
         if (id && id !== 'new') {
             fetchForm(id);
         } else {
-            if (authEntityType !== 'user') {
+            if (authEntityType !== AUTH_ROLES.USER) {
                 setError(t('formBuilder.noPermissionToCreateForm'));
                 setLoading(false);
                 return;
@@ -72,7 +86,12 @@ const FormBuilder: FC = () => {
                 setLoading(false);
                 return;
             }
-            setForm(prevForm => ({ ...prevForm, title: t('formBuilder.newFormTitle'), project: projectId, owner: user?._id || '' }));
+            setForm(prevForm => ({ 
+                ...prevForm, 
+                title: t('formBuilder.newFormTitle'), 
+                project: projectId, 
+                owner: user?._id || '' 
+            }));
             setLoading(false);
             setError('');
         }
@@ -86,10 +105,10 @@ const FormBuilder: FC = () => {
             type,
             text: '',
             required: false,
-            options: (type.includes('choice') || type === 'dropdown') ? [t('common.option', { number: 1 })] : undefined,
-            scaleMin: type === 'scale' ? 1 : undefined,
-            scaleMax: type === 'scale' ? 5 : undefined,
-            description: type === 'section' ? '' : undefined,
+            options: (type.includes('choice') || type === QUESTION_TYPES.DROPDOWN) ? [t('common.option', { number: 1 })] : undefined,
+            scaleMin: type === QUESTION_TYPES.SCALE ? 1 : undefined,
+            scaleMax: type === QUESTION_TYPES.SCALE ? 5 : undefined,
+            description: type === QUESTION_TYPES.SECTION ? '' : undefined,
         };
         setForm(prevForm => ({
             ...prevForm,
@@ -124,11 +143,10 @@ const FormBuilder: FC = () => {
             setError('');
             let updatedForm;
             if (form._id) {
-                const res = await API.put<IForm>(`/forms/${form._id}`, form);
-                updatedForm = res.data;
+                updatedForm = await formService.update(form._id, form);
                 setSuccess(t('formBuilder.formUpdatedSuccess'));
             } else {
-                if (authEntityType !== 'user') {
+                if (authEntityType !== AUTH_ROLES.USER) {
                     setError(t('formBuilder.noPermissionToCreateForm'));
                     setLoading(false);
                     return;
@@ -138,8 +156,7 @@ const FormBuilder: FC = () => {
                     setLoading(false);
                     return;
                 }
-                const res = await API.post<IForm>(`/forms/project/${form.project}`, form);
-                updatedForm = res.data;
+                updatedForm = await formService.create(form.project, form);
                 setSuccess(t('formBuilder.formSavedSuccess'));
                 navigate(`/forms/edit/${updatedForm._id}`);
             }
@@ -163,12 +180,14 @@ const FormBuilder: FC = () => {
             setIsAIAssistantOpen(false);
             setSuccess('');
             setError('');
-            const res = await API.post<Partial<IForm>>('/ai/generate-form', { goal: aiDescription });
+            
+            const generatedData = await aiService.generateForm(aiDescription);
+            
             setForm(prevForm => ({
                 ...prevForm,
-                title: res.data.title || t('formBuilder.aiGeneratedFormDefaultTitle'),
-                description: res.data.description || t('formBuilder.aiGeneratedFormDefaultDescription'),
-                questions: (res.data.questions || []).map(q => ({...q, id: generateUniqueId()})) as IQuestion[]
+                title: generatedData.title || t('formBuilder.aiGeneratedFormDefaultTitle'),
+                description: generatedData.description || t('formBuilder.aiGeneratedFormDefaultDescription'),
+                questions: (generatedData.questions || []).map(q => ({...q, id: generateUniqueId()})) as IQuestion[]
             }));
             setSuccess(t('formBuilder.aiFormGenerated'));
         } catch (err: any) {
@@ -186,6 +205,7 @@ const FormBuilder: FC = () => {
         setError('');
     };
 
+    // DND Handlers
     const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => {
         dragItem.current = position;
         e.currentTarget.classList.add(questionEditorStyles.dragging);
@@ -226,10 +246,11 @@ const FormBuilder: FC = () => {
         handleDrop(e); 
     };
 
-
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingFormBuilder')}</p>;
+    
+    // Permission checks
     if (error && (!form._id && id && id !== 'new')) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
-    if (id === 'new' && authEntityType !== 'user') return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noPermissionToCreateForm')}</p>;
+    if (id === 'new' && authEntityType !== AUTH_ROLES.USER) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noPermissionToCreateForm')}</p>;
     if (id === 'new' && !form.project) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noProjectToCreateForm')}</p>;
 
     const selectedQuestion = form.questions.find(q => q.id === selectedQuestionId);
@@ -240,34 +261,23 @@ const FormBuilder: FC = () => {
             <div className={layoutStyles.mainContent}>
                 <Sidebar />
                 <div className={formBuilderStyles.formBuilderArea}>
-                    <div className={formBuilderStyles.formBuilderTopBar}>
-                        <input
-                            type="text"
-                            value={form.title}
-                            onChange={(e: ChangeEvent<HTMLInputElement>) => setForm({ ...form, title: e.target.value })}
-                            className={formBuilderStyles.formBuilderTitleInput}
-                            placeholder={t('common.formTitle')}
-                        />
-                        <div className={formBuilderStyles.formBuilderTopBarActions}>
-                            {form.shareSlug && (
-                                <>
-                                    <button onClick={() => window.open(`/public-form/${form.shareSlug}`, '_blank')} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.preview')}</button>
-                                    {(authEntityType === 'user') && (
-                                        <Link to={`/forms/${form._id}/publish`} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.share')}</Link>
-                                    )}
-                                </>
-                            )}
-                            <button onClick={() => setIsFormSettingsModalOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.settings')}</button>
-                            <button onClick={handleFormSave} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>
-                                {loading ? t('common.saving') : t('common.save')}
-                            </button>
-                        </div>
-                    </div>
+                    
+                    <FormBuilderHeader 
+                        title={form.title}
+                        shareSlug={form.shareSlug}
+                        formId={form._id}
+                        loading={loading}
+                        isUser={authEntityType === AUTH_ROLES.USER}
+                        onTitleChange={(e) => setForm({ ...form, title: e.target.value })}
+                        onSave={handleFormSave}
+                        onOpenSettings={() => setIsFormSettingsModalOpen(true)}
+                    />
+
                     {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                     {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
 
                     <div className={formBuilderStyles.formBuilderLayout}>
-                        {(authEntityType === 'user') && (
+                        {authEntityType === AUTH_ROLES.USER && (
                             <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelLeft}`}>
                                 <QuestionTypePanel addQuestion={addQuestion} />
                                 <button
@@ -291,7 +301,7 @@ const FormBuilder: FC = () => {
                             {form.questions.map((q, index) => (
                                 <div
                                     key={q.id}
-                                    draggable={authEntityType === 'user'}
+                                    draggable={authEntityType === AUTH_ROLES.USER}
                                     onDragStart={(e) => handleDragStart(e, index)}
                                     onDragEnter={(e) => handleDragEnter(e, index)}
                                     onDragLeave={handleDragLeave}
@@ -300,13 +310,14 @@ const FormBuilder: FC = () => {
                                     onClick={() => setSelectedQuestionId(q.id)}
                                     className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}
                                 >
-                                    {authEntityType === 'user' && ( 
+                                    {authEntityType === AUTH_ROLES.USER && ( 
                                         <div className={questionEditorStyles.dragHandle}>
                                             <i className="fas fa-grip-vertical"></i>
                                         </div>
                                     )}
-                                    <QuestionEditor
+                                    <QuestionEditor 
                                         question={q}
+                                        allQuestions={form.questions}
                                         updateQuestion={updateQuestion}
                                         deleteQuestion={deleteQuestion}
                                         isPreview={true}
@@ -320,12 +331,13 @@ const FormBuilder: FC = () => {
                             )}
                         </div>
 
-                        {((authEntityType === 'user') || (authEntityType === 'company')) && (
+                        {(authEntityType === AUTH_ROLES.USER || authEntityType === AUTH_ROLES.COMPANY) && (
                             <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelRight}`}>
                                 <h3 className={formBuilderStyles.panelTitle}>{t('formBuilder.questionSettings')}</h3>
                                 {selectedQuestion ? (
                                     <QuestionEditor
                                         question={selectedQuestion}
+                                        allQuestions={form.questions}
                                         updateQuestion={updateQuestion}
                                         deleteQuestion={deleteQuestion}
                                         isPreview={false}

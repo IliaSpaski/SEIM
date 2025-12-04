@@ -5,18 +5,7 @@ const Project = require('../models/Project');
 const Form = require('../models/Form');
 const Response = require('../models/Response');
 const mongoose = require('mongoose');
-
-const checkUserProjectAccess = async (projectId, userId, companyId) => {
-    const project = await Project.findOne({
-        _id: projectId,
-        company: companyId,
-        $or: [
-            { creator: userId },
-            { collaborators: userId }
-        ]
-    });
-    return project;
-};
+const { checkUserProjectAccess } = require("../utils/permissions"); // Import utility
 
 router.get('/projects', auth, async (req, res) => {
     try {
@@ -100,6 +89,7 @@ router.get('/projects/:projectId/forms', auth, async (req, res) => {
             if (!req.user.isActive) { 
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
+            // Use shared utility
             project = await checkUserProjectAccess(projectId, req.user._id, req.user.company._id);
         } else if (req.authEntityType === 'company') {
             project = await Project.findOne({ _id: projectId, company: req.company._id });
@@ -166,6 +156,7 @@ router.get('/forms/:formId/responses-breakdown', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
+            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
@@ -223,4 +214,4 @@ router.get('/forms/:formId/responses-breakdown', auth, async (req, res) => {
     }
 });
 
-module.exports = router;
+module.exports = router;    

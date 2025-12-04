@@ -1,3 +1,10 @@
+export interface IConditionalLogic {
+    enabled: boolean;
+    triggerQuestionId: string;
+    operator: 'eq' | 'neq';   
+    value: string;            
+}
+
 export type QuestionType =
     | 'short-text'
     | 'long-text'
@@ -29,7 +36,7 @@ export interface IQuestion {
         maxLength?: number;
         regex?: string;
     };
-    conditionalLogic?: any;
+    conditionalLogic?: IConditionalLogic;
     mediaUrl?: string;
     mediaAltText?: string;
     description?: string;
@@ -180,6 +187,3 @@ export interface IFormResponsesBreakdown {
     questions: { [questionId: string]: IQuestionDistribution };
     responsesOverTime: { [date: string]: number }; 
 }
-
-
-

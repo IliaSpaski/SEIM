@@ -1,8 +1,10 @@
 import React, { createContext, useState, useEffect, useContext, FC, useCallback, useRef } from 'react';
-import API from '../api/api';
+import API from '../api/api'; // Нужен только для установки заголовка
 import { useNavigate } from 'react-router-dom';
 import { IUser, ICompany, IAuthContext } from '../types';
 import { useI18n } from '../i18n/i18nContext';
+import { authService } from '../services/authService';
+import { AUTH_ROLES } from '../constants';
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined);
 
@@ -38,19 +40,24 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         }
         try {
             API.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-            if (authEntityType === 'user') {
-                const res = await API.get<IUser>('/users/me');
-                setUser(res.data);
-                setCompany(null);
-                if (initialLoadRef.current && res.data.settings?.language && res.data.settings.language !== currentAppLang) {
-                    setLang(res.data.settings.language);
-                }
-            } else if (authEntityType === 'company') {
-                const res = await API.get<ICompany>('/users/company-profile');
-                setCompany(res.data);
-                setUser(null);
-                if (initialLoadRef.current && res.data.settings?.language && res.data.settings.language !== currentAppLang) {
-                    setLang(res.data.settings.language);
+            
+            if (authEntityType) {
+                const data = await authService.fetchMe(authEntityType);
+                
+                if (authEntityType === AUTH_ROLES.USER) {
+                    const userData = data as IUser;
+                    setUser(userData);
+                    setCompany(null);
+                    if (initialLoadRef.current && userData.settings?.language && userData.settings.language !== currentAppLang) {
+                        setLang(userData.settings.language);
+                    }
+                } else if (authEntityType === AUTH_ROLES.COMPANY) {
+                    const companyData = data as ICompany;
+                    setCompany(companyData);
+                    setUser(null);
+                    if (initialLoadRef.current && companyData.settings?.language && companyData.settings.language !== currentAppLang) {
+                        setLang(companyData.settings.language);
+                    }
                 }
             } else {
                 logout();
@@ -71,17 +78,21 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
 
     const login = async (email: string, password: string) => {
         try {
-            const res = await API.post<{ token: string, authEntityType: 'user' | 'company', companyId?: string }>('/auth/login', { email, password });
-            setToken(res.data.token);
-            setAuthEntityType(res.data.authEntityType);
-            localStorage.setItem('token', res.data.token);
-            localStorage.setItem('authEntityType', res.data.authEntityType);
+            const data = await authService.login(email, password);
+            setToken(data.token);
+            setAuthEntityType(data.authEntityType);
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('authEntityType', data.authEntityType);
+            
+            // Сразу устанавливаем заголовок для последующих запросов
+            API.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
+            
             initialLoadRef.current = true;
             await fetchAuthEntity();
 
-            if (res.data.authEntityType === 'user') {
+            if (data.authEntityType === AUTH_ROLES.USER) {
                 navigate('/dashboard');
-            } else if (res.data.authEntityType === 'company') {
+            } else if (data.authEntityType === AUTH_ROLES.COMPANY) {
                 navigate('/company-dashboard');
             }
         } catch (err: any) {
@@ -92,11 +103,14 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
 
     const registerCompany = async (email: string, password: string, name: string) => {
         try {
-            const res = await API.post<{ token: string, authEntityType: 'company' }>('/auth/register-company', { email, password, name });
-            setToken(res.data.token);
-            setAuthEntityType(res.data.authEntityType);
-            localStorage.setItem('token', res.data.token);
-            localStorage.setItem('authEntityType', res.data.authEntityType);
+            const data = await authService.registerCompany(email, password, name);
+            setToken(data.token);
+            setAuthEntityType(data.authEntityType);
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('authEntityType', data.authEntityType);
+            
+            API.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
+            
             initialLoadRef.current = true;
             await fetchAuthEntity();
             navigate('/company-dashboard');

@@ -2,6 +2,8 @@ const be = {
     common: {
         save: "Захаваць",
         cancel: "Адмена",
+        saveSettings: "Захаваць налады",
+        actions: "Дзеянні",
         create: "Стварыць",
         edit: "Рэдагаваць",
         delete: "Выдаліць",
@@ -52,20 +54,26 @@ const be = {
         goToDashboard: "Перайсці на панэль кіравання",
         sending: "Адпраўка...",
         you: "Вы",
-        single_choiceLabel: "Адзін варыянт адказу",
-        multiple_choiceLabel: "Некалькі варыянтаў адказу",
+        
+        // Исправленные ключи (camelCase)
+        singleChoiceLabel: "Адзін варыянт адказу",
+        multipleChoiceLabel: "Некалькі варыянтаў адказу",
         dropdownLabel: "Выпадаючы спіс",
         scaleLabel: "Шкала",
-        short_textLabel: "Кароткі тэкст",
-        long_textLabel: "Доўгі тэкст",
+        shortTextLabel: "Кароткі тэкст",
+        longTextLabel: "Доўгі тэкст",
         dateLabel: "Дата",
         timeLabel: "Час",
-        file_uploadLabel: "Загрузка файла",
+        fileUploadLabel: "Загрузка файла",
         sectionLabel: "Раздзел",
         descriptionLabel: "Апісанне",
-        image_videoLabel: "Выява/Відэа",
+        imageVideoLabel: "Выява/Відэа",
+
         openAiAssistant: "Адкрыць AI-памочнік", 
-        openAnalytics: "Адкрыць Аналітыку" 
+        openAnalytics: "Адкрыць Аналітыку",
+        company: "Кампанія",
+        locale: "be-BY",
+        copyFailed: "Не ўдалося скапіяваць тэкст.",
     },
     auth: {
         login: "Уваход",
@@ -89,7 +97,7 @@ const be = {
         noCompanyAccount: "Яшчэ няма акаўнта кампаніі?",
         registerCompany: "Зарэгістраваць кампанію",
         companyName: "Назва кампаніі",
-        accountDeactivated: "Ваш аккаунт деактивирован. Пожалуйста, свяжитесь с администратором вашей компании." 
+        accountDeactivated: "Ваш акаўнт дэактываваны. Калі ласка, звяжыцеся з адміністратарам вашай кампаніі." 
     },
     dashboard: {
         dashboard: "Панэль кіравання",
@@ -120,7 +128,7 @@ const be = {
         projectCreateError: "Не ўдалося стварыць праект.",
         projectDeletedSuccess: "Праект паспяхова выдалены!",
         projectDeleteError: "Не ўдалося выдаліць праект.",
-        analytics: "Аналитика (В разработке)"
+        analytics: "Аналітыка"
     },
     company: {
         companyDashboard: "Панэль кіравання кампаніі",
@@ -149,18 +157,24 @@ const be = {
         updateEmployeeError: "Памылка пры абнаўленні даных супрацоўніка.",
         backToCompanyDashboard: "Вярнуцца на панэль кіравання кампаніі",
         companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі.",
-        status: "Статус", // НОВОЕ
-        statusActive: "Активен", // НОВОЕ
-        statusDeactivated: "Деактивирован", // НОВОЕ
-        confirmDeactivateEmployee: "Вы уверены, что хотите деактивировать сотрудника? Он не сможет войти в систему.", // НОВОЕ
-        confirmActivateEmployee: "Вы уверены, что хотите активировать сотрудника '{{employeeEmail}}'?", // НОВОЕ
-        employeeDeactivatedSuccess: "Сотрудник деактивирован.", // НОВОЕ
-        employeeActivatedSuccess: "Сотрудник активирован.", // НОВОЕ
-        deactivateEmployee: "Деактивировать", // НОВОЕ
-        activateEmployee: "Активировать", // НОВОЕ
-        leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", // НОВОЕ
-        isActiveHelp: "Если снято, сотрудник не сможет войти в систему." // НОВОЕ
-
+        // Исправленные переводы
+        status: "Статус", 
+        statusActive: "Актыўны", 
+        statusDeactivated: "Дэактываваны", 
+        confirmDeactivateEmployee: "Вы ўпэўнены, што хочаце дэактываваць супрацоўніка? Ён не зможа ўвайсці ў сістэму.", 
+        confirmActivateEmployee: "Вы ўпэўнены, што хочаце актываваць супрацоўніка '{{employeeEmail}}'?", 
+        employeeDeactivatedSuccess: "Супрацоўнік дэактываваны.", 
+        employeeActivatedSuccess: "Супрацоўнік актываваны.", 
+        deactivateEmployee: "Дэактываваць", 
+        activateEmployee: "Актываваць", 
+        leaveBlankForNoPasswordChange: "Пакіньце пустым, калі не хочаце мяняць пароль.", 
+        isActiveHelp: "Калі знята, супрацоўнік не зможа ўвайсці ў сістэму.", 
+        downloadEmployeeList: "Спампаваць спіс карыстальнікаў", 
+        searchByEmailOrName: "Пошук па email і ПІБ", 
+        noEmployeesFound: "Супрацоўнікі не знойдзены.",
+        employeeListFor: "Спіс супрацоўнікаў для кампаніі",
+        reportGeneratedOn: "Справаздача згенеравана",
+        employeeListFileName: "Спіс_супрацоўнікаў"
     },
     project: {
         createdBy: "Створана",
@@ -236,6 +250,13 @@ const be = {
         noProjectToCreateForm: "Для стварэння формы неабходна выбраць праект.",
         noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць новыя формы.",
         unsupportedMediaFormat: "Непадтрымліваемы фармат медыя-файла.",
+        enableLogic: "Уключыць логіку галінавання",
+        showIf: "Паказваць гэта пытанне, калі:",
+        selectQuestion: "Выберыце пытанне...",
+        operatorEquals: "роўна",
+        operatorNotEquals: "не роўна",
+        selectValue: "Выберыце значэнне...",
+        enterValue: "Увядзіце значэнне",
     },
     formSettings: {
         formSettings: "Налады формы",
@@ -302,7 +323,7 @@ const be = {
         shareByEmail: "Адправіць па электроннай пошце",
         sendEmail: "Адправіць па электроннай пошце",
         checkOutMyForm: "Ацаніце маю форму: {{formTitle}}",
-        fillOutForm: "Прывітанне! Запоўні маю форму: {{formLink}}"
+        fillOutForm: "Прывітанне! Запоўні маю форму: {{formLink}}",
     },
     profile: {
         profile: "Профіль",
@@ -345,6 +366,7 @@ const be = {
         noFormSelected: "Калі ласка, выберыце праект і форму, каб пачаць чат.",
         projectNotFound: "Праект не знойдзены.",
         formNotFound: "Форма не знойдзена.",
+        errorLoadingHistory: "Не ўдалося загрузіць гісторыю чата."
     },
     analytics: {
         dataInsights: "Тут будуць прадстаўлены аналітычныя даныя па формах.",
@@ -371,10 +393,10 @@ const be = {
     settings: {
         generalSettings: "Агульныя налады аккаунта і сэрвісу.",
         stub: "Заглушка",
-        theme: "Тэма афармлення (В разработке)",
+        theme: "Тэма афармлення (У распрацоўцы)",
         language: "Мова",
         notifications: "Апавяшчэнні",
-        accountSecurity: "Бяспека акаўнта (В разработке)",
+        accountSecurity: "Бяспека акаўнта (У распрацоўцы)",
         darkMode: "Цёмны рэжым",
         lightMode: "Светлы рэжым",
         russian: "Руская",
@@ -408,7 +430,10 @@ const be = {
         unknownQuestion: "Невядомае пытанне",
         noAnswer: "Няма адказу",
         noAnswerableQuestions: "На гэтай форме няма пытанняў, якія патрабуюць адказаў.",
-        responseNotFound: "Адказ не знойдзены або больш недаступны."
+        responseNotFound: "Адказ не знойдзены або больш недаступны.",
+        csvExportSuccess: "Адказы паспяхова экспартаваны ў CSV!",
+        csvExportError: "Памылка пры экспарце адказаў у CSV.",
+        exportCsv: "Экспарт у CSV",
     },
     footer: {
         companyName: "SEIM",
@@ -418,14 +443,14 @@ const be = {
         title: "Пра распрацоўшчыка",
         infoSectionTitle: "Інфармацыя пра распрацоўшчыка",
         developerName: "Імя распрацоўшчыка",
-        nameValue: "Ваша Імя / Назва Каманды",
+        nameValue: "Ілья",
         projectCreated: "Праект створаны",
         projectDate: "Лістапад 2025",
         contactEmail: "Кантактны Email",
-        emailValue: "your.email@example.com",
+        emailValue: "spaskyilya@gmail.com",
         techStack: "Тэхналогіі",
-        projectDescriptionTitle: "Апісанне праекта",
-        projectDescriptionText: "SEIM - гэта платформа для стварэння і кіравання формамі, праектамі і камандамі. Яна забяспечвае інтуітыўна зразумелы канструктар форм, сістэму аналітыкі і інтэграцыю з AI-памочнікам для аўтаматызацыі руцінных задач. Распрацавана з мэтай аптымізацыі збору даных і павышэння эфектыўнасці ўзаемадзеяння ў камандзе."
+        projectDescriptionTitle: "Удзельнічалі ў распрацоўцы",
+        projectDescriptionText: "Леанід (праца над ІІ) і Уладзіслаў (кібербяспека)."
     },
     privacyPolicy: {
         fullText: `

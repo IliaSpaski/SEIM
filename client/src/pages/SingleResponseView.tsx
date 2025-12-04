@@ -2,13 +2,14 @@ import React, { FC, useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
-import API from '../api/api';
+import { formService } from '../services/formService'; 
 import { IForm, IResponse, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import singleResponseViewStyles from '../styles/SingleResponseView.module.css';
+import { QUESTION_TYPES } from '../constants'; 
 
 const SingleResponseView: FC = () => {
     const { formId, responseId } = useParams<{ formId: string; responseId: string }>();
@@ -27,10 +28,11 @@ const SingleResponseView: FC = () => {
         }
         try {
             setLoading(true);
-            const formRes = await API.get<IForm>(`/forms/${formId}`);
-            setForm(formRes.data);
-
-            const responseRes = await API.get<IResponse>(`/forms/${formId}/responses/${responseId}`);
+            const formData = await formService.getById(formId);
+            setForm(formData);
+            const API = require('../api/api').default; 
+            const responseRes = await API.get(`/forms/${formId}/responses/${responseId}`);
+            
             setResponse(responseRes.data);
             setLoading(false);
             setError('');
@@ -48,8 +50,17 @@ const SingleResponseView: FC = () => {
         return form?.questions.find(q => q.id === questionId);
     };
 
-    const formatAnswer = (questionType: QuestionType, answer: string | string[] | number | Date | null | undefined): string => {
+    const formatAnswer = (questionType: QuestionType, answer: string | string[] | number | Date | null | undefined): React.ReactNode => {
         if (answer === undefined || answer === null || (Array.isArray(answer) && answer.length === 0)) return t('responses.noAnswer');
+        
+        if (questionType === QUESTION_TYPES.FILE_UPLOAD && typeof answer === 'string') {
+            return (
+                <a href={answer} target="_blank" rel="noopener noreferrer" className={utilStyles.textSecondary} style={{ textDecoration: 'underline' }}>
+                    <i className="fas fa-paperclip"></i> {t('common.viewDetails')}
+                </a>
+            );
+        }
+
         if (answer instanceof Date) return new Date(answer).toLocaleString();
         if (Array.isArray(answer)) return answer.join(', ');
         return String(answer);
@@ -61,7 +72,7 @@ const SingleResponseView: FC = () => {
 
     const answerableQuestions = response.answers.filter(ans => {
         const question = getQuestion(ans.questionId);
-        return question && !['section', 'description', 'image-video'].includes(question.type);
+        return question && !([QUESTION_TYPES.SECTION, QUESTION_TYPES.DESCRIPTION, QUESTION_TYPES.IMAGE_VIDEO] as QuestionType[]).includes(question.type);
     });
 
     return (
@@ -88,7 +99,10 @@ const SingleResponseView: FC = () => {
                                     const question = getQuestion(ans.questionId);
                                     return (
                                         <div key={index} className={singleResponseViewStyles.answerItem}>
-                                            <p><strong>{question?.text || t('responses.unknownQuestion')}:</strong> {formatAnswer(question?.type || 'short-text', ans.answer)}</p>
+                                            <p>
+                                                <strong>{question?.text || t('responses.unknownQuestion')}:</strong> <br/>
+                                                {formatAnswer(question?.type || QUESTION_TYPES.SHORT_TEXT, ans.answer)}
+                                            </p>
                                         </div>
                                     );
                                 })

@@ -2,7 +2,9 @@ import React, { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent, us
 import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
-import API from '../api/api';
+import { aiService } from '../services/aiService';
+import { projectService } from '../services/projectService';
+import { formService } from '../services/formService';
 import { IProject, IForm, AIChatMessage } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +17,7 @@ const AIAssistant: FC = () => {
     const { projectId: routeProjectId, formId: routeFormId } = useParams<{ projectId?: string; formId?: string }>();
     const navigate = useNavigate();
     const { t } = useI18n();
-    const { authEntityType, user, company } = useAuth();
+    const { user, company } = useAuth();
 
     const [projects, setProjects] = useState<IProject[]>([]);
     const [selectedProject, setSelectedProject] = useState<IProject | null>(null);
@@ -33,11 +35,11 @@ const AIAssistant: FC = () => {
     const fetchProjects = useCallback(async () => {
         try {
             setLoadingData(true);
-            const res = await API.get<IProject[]>('/projects');
-            setProjects(res.data);
+            const data = await projectService.getAll();
+            setProjects(data);
 
             if (routeProjectId) {
-                const projectFromRoute = res.data.find(p => p._id === routeProjectId);
+                const projectFromRoute = data.find(p => p._id === routeProjectId);
                 if (projectFromRoute) {
                     setSelectedProject(projectFromRoute);
                 } else {
@@ -54,11 +56,11 @@ const AIAssistant: FC = () => {
     const fetchForms = useCallback(async (projId: string) => {
         try {
             setLoadingData(true);
-            const res = await API.get<IForm[]>(`/forms/project/${projId}`);
-            setForms(res.data);
+            const data = await formService.getByProject(projId);
+            setForms(data);
 
             if (routeFormId) {
-                const formFromRoute = res.data.find(f => f._id === routeFormId);
+                const formFromRoute = data.find(f => f._id === routeFormId);
                 if (formFromRoute) {
                     setSelectedForm(formFromRoute);
                 } else {
@@ -74,8 +76,8 @@ const AIAssistant: FC = () => {
 
     const fetchChatHistory = useCallback(async (frmId: string) => {
         try {
-            const res = await API.get<AIChatMessage[]>(`/ai/chat-history/${frmId}`);
-            setChatMessages(res.data);
+            const history = await aiService.getChatHistory(frmId);
+            setChatMessages(history);
         } catch (err: any) {
             console.error('Failed to load chat history:', err);
             setChatMessages([]);
@@ -83,11 +85,12 @@ const AIAssistant: FC = () => {
         }
     }, [t]);
 
-
+    // Initial load
     useEffect(() => {
         fetchProjects();
     }, [fetchProjects]);
 
+    // Load forms when project changes
     useEffect(() => {
         if (selectedProject?._id) {
             fetchForms(selectedProject._id);
@@ -97,6 +100,7 @@ const AIAssistant: FC = () => {
         }
     }, [selectedProject, fetchForms]);
 
+    // Load history when form changes
     useEffect(() => {
         if (selectedForm?._id) {
             fetchChatHistory(selectedForm._id);
@@ -105,11 +109,12 @@ const AIAssistant: FC = () => {
         }
     }, [selectedForm, fetchChatHistory]);
 
+    // Auto-scroll
     useEffect(() => {
         if (chatContainerRef.current) {
             chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
         }
-    }, [chatMessages]);
+    }, [chatMessages, loadingAI]); // Add loadingAI to dependency to scroll when "Thinking..." appears
 
     const handleProjectChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const projId = e.target.value;
@@ -151,15 +156,13 @@ const AIAssistant: FC = () => {
         setError('');
 
         try {
-            const res = await API.post<{ response: string }>('/ai/chat', {
-                formId: selectedForm._id,
-                userMessage: newUserMessage.text,
-            });
-            const aiResponse: AIChatMessage = { sender: 'ai', text: res.data.response, timestamp: new Date() };
+            const data = await aiService.sendMessage(selectedForm._id, newUserMessage.text);
+            
+            const aiResponse: AIChatMessage = { sender: 'ai', text: data.response, timestamp: new Date() };
             setChatMessages(prev => [...prev, aiResponse]);
         } catch (err: any) {
             setError(err.response?.data?.msg || t('aiAssistant.chatError'));
-            setChatMessages(prev => prev.filter(msg => msg !== newUserMessage));
+            // Опционально: можно не удалять сообщение пользователя, а помечать как "ошибка"
         } finally {
             setLoadingAI(false);
         }

@@ -5,18 +5,8 @@ const Project = require("../models/Project");
 const Form = require("../models/Form");
 const User = require("../models/User");
 const mongoose = require('mongoose');
-
-const checkUserProjectAccess = async (projectId, userId, companyId) => {
-    const project = await Project.findOne({
-        _id: projectId,
-        company: companyId,
-        $or: [
-            { creator: userId },
-            { collaborators: userId }
-        ]
-    });
-    return project;
-};
+const { checkUserProjectAccess } = require("../utils/permissions"); 
+const { validate, projectRules } = require('../middleware/validation'); 
 
 router.get("/", auth, async (req, res) => {
   try {
@@ -67,14 +57,12 @@ router.get("/:id", auth, async (req, res) => {
       if (!req.user.isActive) {
         return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
       }
-      project = await Project.findOne({
-        _id: id,
-        company: req.user.company._id, 
-        $or: [
-            { creator: req.user._id },
-            { collaborators: req.user._id }
-        ]
-      }).populate("formsCount").populate("creator", "name email");
+      // Use shared utility
+      project = await checkUserProjectAccess(id, req.user._id, req.user.company._id);
+      if(project) {
+          await project.populate("formsCount");
+          await project.populate("creator", "name email");
+      }
     } else {
         return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
     }
@@ -89,7 +77,7 @@ router.get("/:id", auth, async (req, res) => {
   }
 });
 
-router.post("/", auth, async (req, res) => {
+router.post("/", auth, projectRules, validate, async (req, res) => {
   if (req.authEntityType !== 'user') {
     return res.status(403).json({ msg: 'Access denied: Only employees can create projects' });
   }
@@ -116,9 +104,12 @@ router.post("/", auth, async (req, res) => {
   }
 });
 
-router.put("/:id", auth, async (req, res) => {
+// @route   PUT /api/projects/:id
+// @desc    Update a project
+router.put("/:id", auth, projectRules, validate, async (req, res) => {
   const { name, description, collaborators } = req.body;
   const { id } = req.params;
+  
   if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ msg: 'Invalid Project ID' });
   }
@@ -136,6 +127,7 @@ router.put("/:id", auth, async (req, res) => {
             return res.status(404).json({ msg: "Project not found or unauthorized for this company" });
         }
         if (collaborators !== undefined) {
+             // Validate collaborators exist and belong to company
              const validCollaborators = await User.find({_id: {$in: collaborators}, company: req.company._id, isActive: true}).select('_id');
              projectFields.collaborators = validCollaborators.map(u => u._id);
         }
@@ -166,6 +158,8 @@ router.put("/:id", auth, async (req, res) => {
     res.status(500).send("Server Error");
   }
 });
+
+
 router.delete("/:id", auth, async (req, res) => {
   if (req.authEntityType !== 'company') {
     return res.status(403).json({ msg: 'Access denied: Only company administrators can delete projects' });
@@ -216,6 +210,5 @@ router.get('/:projectId/employees', auth, async (req, res) => {
         res.status(500).send('Server Error');
     }
 });
-
 
 module.exports = router;

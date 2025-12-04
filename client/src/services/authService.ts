@@ -1,0 +1,24 @@
+import API from '../api/api';
+import { AUTH_ROLES } from '../constants';
+
+export const authService = {
+    login: async (email: string, password: string) => {
+        const res = await API.post('/auth/login', { email, password });
+        return res.data;
+    },
+    registerCompany: async (email: string, password: string, name: string) => {
+        const res = await API.post('/auth/register-company', { email, password, name });
+        return res.data;
+    },
+    fetchMe: async (authEntityType: string) => {
+        // ИСПРАВЛЕНИЕ: Теперь мы возвращаем res.data, а не весь res
+        if (authEntityType === AUTH_ROLES.USER) {
+            const res = await API.get('/users/me');
+            return res.data;
+        } else if (authEntityType === AUTH_ROLES.COMPANY) {
+            const res = await API.get('/users/company-profile');
+            return res.data;
+        }
+        throw new Error('Invalid auth entity type');
+    }
+};
