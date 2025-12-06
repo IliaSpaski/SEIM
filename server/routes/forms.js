@@ -9,10 +9,6 @@ const mongoose = require('mongoose');
 const { Parser } = require('json2csv');
 const { checkUserProjectAccess } = require("../utils/permissions");
 
-
-// @route   GET /api/forms/project/:projectId
-// @desc    Get all forms for a specific project
-// @access  Private (Company Admin or Project Collaborator)
 router.get('/project/:projectId', auth, async (req, res) => {
     try {
         const { projectId } = req.params;
@@ -27,7 +23,6 @@ router.get('/project/:projectId', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(projectId, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
@@ -67,7 +62,6 @@ router.get('/:id', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
@@ -87,6 +81,10 @@ router.get('/:id', auth, async (req, res) => {
 router.get('/:formId/responses', auth, async (req, res) => {
     try {
         const { formId } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
         if (!mongoose.Types.ObjectId.isValid(formId)) {
             return res.status(400).json({ msg: 'Invalid Form ID' });
         }
@@ -103,7 +101,6 @@ router.get('/:formId/responses', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
@@ -113,13 +110,28 @@ router.get('/:formId/responses', auth, async (req, res) => {
             return res.status(403).json({ msg: 'Access denied: Not authorized to view responses for this form' });
         }
 
-        const responses = await Response.find({ form: formId }).sort({ submittedAt: -1 });
-        res.json(responses);
+        const total = await Response.countDocuments({ form: formId });
+
+        const responses = await Response.find({ form: formId })
+            .sort({ submittedAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.json({
+            data: responses,
+            pagination: {
+                total,
+                page,
+                limit,
+                pages: Math.ceil(total / limit)
+            }
+        });
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
     }
 });
+
 
 router.get('/:formId/responses/:responseId', auth, async (req, res) => {
     try {
@@ -140,7 +152,6 @@ router.get('/:formId/responses/:responseId', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });
@@ -176,7 +187,6 @@ router.post('/project/:projectId', auth, async (req, res) => {
     }
 
     try {
-        // Use shared utility
         const project = await checkUserProjectAccess(projectId, req.user._id, req.user.company._id);
         if (!project) {
             return res.status(404).json({ msg: 'Project not found or user not authorized' });
@@ -234,7 +244,6 @@ router.put('/:id', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });

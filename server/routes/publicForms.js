@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Form = require('../models/Form');
 const Response = require('../models/Response');
+const User = require('../models/User'); 
+const { sendEmail } = require('../utils/emailService');
 
 router.get('/:shareSlug', async (req, res) => {
     try {
@@ -60,6 +62,22 @@ router.post('/:shareSlug/submit', async (req, res) => {
         });
 
         await newResponse.save();
+
+        const owner = await User.findById(form.owner);
+        
+        if (owner && owner.settings && owner.settings.sendEmailNotifications) {
+            const dashboardLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/forms/${form._id}/responses/${newResponse._id}`;
+            await sendEmail(
+                owner.email,
+                `Новый ответ: ${form.title}`,
+                `
+                <h3>Получен новый ответ на форму "${form.title}"</h3>
+                <p>Всего ответов: ${await Response.countDocuments({ form: form._id })}</p>
+                <p><a href="${dashboardLink}">Посмотреть детали ответа</a></p>
+                `
+            );
+        }
+
         res.status(200).json({ msg: form.postSubmitMessage });
     } catch (err) {
         console.error(err.message);

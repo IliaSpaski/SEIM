@@ -4,7 +4,8 @@ const bcrypt = require('bcryptjs');
 const UserSettingsSchema = new mongoose.Schema({
     theme: { type: String, default: 'light' },
     language: { type: String, default: 'ru' },
-    twoFactorAuthEnabled: { type: Boolean, default: false }
+    twoFactorAuthEnabled: { type: Boolean, default: false },
+    sendEmailNotifications: { type: Boolean, default: true }
 });
 
 const UserSchema = new mongoose.Schema({
@@ -32,7 +33,10 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: null
     },
-    settings: UserSettingsSchema,
+    settings: {
+        type: UserSettingsSchema,
+        default: () => ({})
+    },
     loginAttempts: {
         type: Number,
         required: true,

@@ -71,6 +71,7 @@ const ru = {
         company: "Компания", 
         locale: "ru-RU", 
         copyFailed: "Не удалось скопировать текст.", 
+        next: "Далее"
     },
     auth: {
         login: "Вход",
@@ -157,20 +158,20 @@ const ru = {
         downloadEmployeeList: "Скачать список пользователей", 
         searchByEmailOrName: "Поиск по email и ФИО", 
         noEmployeesFound: "Сотрудники не найдены." ,
-        status: "Статус", // НОВОЕ
-        statusActive: "Активен", // НОВОЕ
-        statusDeactivated: "Деактивирован", // НОВОЕ
-        confirmDeactivateEmployee: "Вы уверены, что хотите деактивировать сотрудника? Он не сможет войти в систему.", // НОВОЕ
-        confirmActivateEmployee: "Вы уверены, что хотите активировать сотрудника '{{employeeEmail}}'?", // НОВОЕ
-        employeeDeactivatedSuccess: "Сотрудник деактивирован.", // НОВОЕ
-        employeeActivatedSuccess: "Сотрудник активирован.", // НОВОЕ
-        deactivateEmployee: "Деактивировать", // НОВОЕ
-        activateEmployee: "Активировать", // НОВОЕ
-        leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", // НОВОЕ
-        isActiveHelp: "Если снято, сотрудник не сможет войти в систему.", // НОВОЕ
-        employeeListFor: "Список сотрудников для компании", // НОВОЕ
-        reportGeneratedOn: "Отчет сгенерирован", // НОВОЕ
-        employeeListFileName: "Список_сотрудников" // НОВОЕ
+        status: "Статус", 
+        statusActive: "Активен", 
+        statusDeactivated: "Деактивирован", 
+        confirmDeactivateEmployee: "Вы уверены, что хотите деактивировать сотрудника? Он не сможет войти в систему.", 
+        confirmActivateEmployee: "Вы уверены, что хотите активировать сотрудника '{{employeeEmail}}'?", 
+        employeeDeactivatedSuccess: "Сотрудник деактивирован.", 
+        employeeActivatedSuccess: "Сотрудник активирован.", 
+        deactivateEmployee: "Деактивировать", 
+        activateEmployee: "Активировать", 
+        leaveBlankForNoPasswordChange: "Оставьте пустым, если не хотите менять пароль.", 
+        isActiveHelp: "Если снято, сотрудник не сможет войти в систему.", 
+        employeeListFor: "Список сотрудников для компании", 
+        reportGeneratedOn: "Отчет сгенерирован", 
+        employeeListFileName: "Список_сотрудников" 
 
     },
     project: {
@@ -254,6 +255,8 @@ const ru = {
         operatorNotEquals: "не равно",
         selectValue: "Выберите значение...",
         enterValue: "Введите значение",
+        questionTextRequired: "Текст вопроса не может быть пустым",
+
     },
     formSettings: {
         formSettings: "Настройки формы",
@@ -306,7 +309,8 @@ const ru = {
         piiConsentCheckbox: "Я соглашаюсь на обработку персональных данных.",
         piiConsentPrefix: "Я соглашаюсь с ",
         piiConsentSuffix: " сервиса.",
-        currentScaleValue: "Текущее значение: {{value}}" 
+        currentScaleValue: "Текущее значение: {{value}}",
+        requiredField: "Это поле обязательно для заполнения"
     },
     publishForm: {
         publishAndDistribute: "Публикация и распространение",
@@ -428,9 +432,9 @@ const ru = {
         noAnswer: "Нет ответа",
         responseNotFound: "Ответ не найден или более недоступен.",
         noAnswerableQuestions: "На этой форме нет вопросов, требующих ответов.",
-        csvExportSuccess: "Ответы успешно экспортированы в CSV!", // НОВОЕ
-        csvExportError: "Ошибка при экспорте ответов в CSV.", // НОВОЕ
-        exportCsv: "Экспорт в CSV", // НОВОЕ
+        csvExportSuccess: "Ответы успешно экспортированы в CSV!", 
+        csvExportError: "Ошибка при экспорте ответов в CSV.", 
+        exportCsv: "Экспорт в CSV", 
     },
     footer: {
         companyName: "SEIM",

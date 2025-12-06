@@ -18,7 +18,6 @@ export const userService = {
         const res = await API.put('/users/me/settings', { settings });
         return res.data;
     },
-    // Методы для компании (управление сотрудниками)
     getCompanyEmployees: async (companyId: string) => {
         const res = await API.get<IUser[]>(`/users/company/${companyId}`);
         return res.data;
@@ -32,11 +31,9 @@ export const userService = {
         return res.data;
     },
     toggleEmployeeStatus: async (companyId: string, userId: string, isActive: boolean) => {
-        // Используем PUT для обновления статуса
         const res = await API.put(`/users/company/${companyId}/${userId}`, { isActive });
         return res.data;
     },
-    // Профиль компании
     updateCompanyProfile: async (data: any) => {
         const res = await API.put('/users/company-profile', data);
         return res.data;

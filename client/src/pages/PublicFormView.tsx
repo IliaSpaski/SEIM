@@ -7,6 +7,7 @@ import utilStyles from '../styles/Utils.module.css';
 import publicFormStyles from '../styles/PublicFormView.module.css';
 import PublicQuestionBlock from '../components/PublicForm/PublicQuestionBlock'; // Use new Component
 import { QUESTION_TYPES } from '../constants';
+import { useAuth } from '../context/AuthContext'; 
 
 const PublicFormView: FC = () => {
     const { shareSlug } = useParams<{ shareSlug: string }>();
@@ -17,6 +18,7 @@ const PublicFormView: FC = () => {
     const [error, setError] = useState<string>('');
     const [submitMessage, setSubmitMessage] = useState<string>('');
     const [agreedToPii, setAgreedToPii] = useState<boolean>(false);
+    const { authEntityType, toggleGuestTheme } = useAuth(); 
     const { t } = useI18n();
 
     const isQuestionVisible = useCallback((question: IQuestion) => {
@@ -146,6 +148,16 @@ const PublicFormView: FC = () => {
 
     return (
         <div className={publicFormStyles.publicFormContainer}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+                <button 
+                    type="button" 
+                    onClick={toggleGuestTheme}
+                    className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}
+                    title="Переключить тему"
+                >
+                    <i className="fas fa-adjust"></i> Theme
+                </button>
+            </div>
             <h1 className={publicFormStyles.publicFormTitle}>{form.title}</h1>
             {form.description && <p className={publicFormStyles.publicFormDescription}>{form.description}</p>}
             {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}

@@ -54,8 +54,6 @@ const be = {
         goToDashboard: "Перайсці на панэль кіравання",
         sending: "Адпраўка...",
         you: "Вы",
-        
-        // Исправленные ключи (camelCase)
         singleChoiceLabel: "Адзін варыянт адказу",
         multipleChoiceLabel: "Некалькі варыянтаў адказу",
         dropdownLabel: "Выпадаючы спіс",
@@ -68,12 +66,12 @@ const be = {
         sectionLabel: "Раздзел",
         descriptionLabel: "Апісанне",
         imageVideoLabel: "Выява/Відэа",
-
         openAiAssistant: "Адкрыць AI-памочнік", 
         openAnalytics: "Адкрыць Аналітыку",
         company: "Кампанія",
         locale: "be-BY",
         copyFailed: "Не ўдалося скапіяваць тэкст.",
+        next: "Далей"
     },
     auth: {
         login: "Уваход",
@@ -157,7 +155,6 @@ const be = {
         updateEmployeeError: "Памылка пры абнаўленні даных супрацоўніка.",
         backToCompanyDashboard: "Вярнуцца на панэль кіравання кампаніі",
         companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі.",
-        // Исправленные переводы
         status: "Статус", 
         statusActive: "Актыўны", 
         statusDeactivated: "Дэактываваны", 
@@ -257,6 +254,8 @@ const be = {
         operatorNotEquals: "не роўна",
         selectValue: "Выберыце значэнне...",
         enterValue: "Увядзіце значэнне",
+        questionTextRequired: "Тэкст пытання не можа быць пустым",
+
     },
     formSettings: {
         formSettings: "Налады формы",
@@ -309,7 +308,8 @@ const be = {
         piiConsentCheckbox: "Я згодны на апрацоўку персанальных даных.",
         piiConsentPrefix: "Я згодны з ",
         piiConsentSuffix: " сэрвісу.",
-        currentScaleValue: "Бягучае значэнне: {{value}}" 
+        currentScaleValue: "Бягучае значэнне: {{value}}",
+        requiredField: "Гэта поле абавязковае для запаўнення"
     },
     publishForm: {
         publishAndDistribute: "Публікацыя і распаўсюджванне",

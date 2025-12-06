@@ -8,6 +8,23 @@ const mongoose = require('mongoose');
 const { checkUserProjectAccess } = require("../utils/permissions"); 
 const { validate, projectRules } = require('../middleware/validation'); 
 
+/**
+ * @swagger
+ * tags:
+ *   name: Projects
+ *   description: Project management API
+ */
+
+/**
+ * @swagger
+ * /projects:
+ *   get:
+ *     summary: Get all projects for current user/company
+ *     tags: [Projects]
+ *     responses:
+ *       200:
+ *         description: List of projects
+ */
 router.get("/", auth, async (req, res) => {
   try {
     let projects;
@@ -57,7 +74,6 @@ router.get("/:id", auth, async (req, res) => {
       if (!req.user.isActive) {
         return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
       }
-      // Use shared utility
       project = await checkUserProjectAccess(id, req.user._id, req.user.company._id);
       if(project) {
           await project.populate("formsCount");
@@ -77,6 +93,29 @@ router.get("/:id", auth, async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /projects:
+ *   post:
+ *     summary: Create a new project
+ *     tags: [Projects]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Project created
+ */
 router.post("/", auth, projectRules, validate, async (req, res) => {
   if (req.authEntityType !== 'user') {
     return res.status(403).json({ msg: 'Access denied: Only employees can create projects' });
@@ -104,8 +143,6 @@ router.post("/", auth, projectRules, validate, async (req, res) => {
   }
 });
 
-// @route   PUT /api/projects/:id
-// @desc    Update a project
 router.put("/:id", auth, projectRules, validate, async (req, res) => {
   const { name, description, collaborators } = req.body;
   const { id } = req.params;
@@ -127,7 +164,6 @@ router.put("/:id", auth, projectRules, validate, async (req, res) => {
             return res.status(404).json({ msg: "Project not found or unauthorized for this company" });
         }
         if (collaborators !== undefined) {
-             // Validate collaborators exist and belong to company
              const validCollaborators = await User.find({_id: {$in: collaborators}, company: req.company._id, isActive: true}).select('_id');
              projectFields.collaborators = validCollaborators.map(u => u._id);
         }

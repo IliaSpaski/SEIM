@@ -22,7 +22,6 @@ export const I18nProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         let text: string | ITranslation = translations[lang];
 
         const processedKeys = keys.map((k, index) => {
-            // Обработка динамических ключей для Placeholder и Label
             if (index === keys.length - 1) {
                 if (k.endsWith('Placeholder')) {
                     const baseKey = k.replace('Placeholder', '');
@@ -40,7 +39,6 @@ export const I18nProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
             if (typeof text === 'object' && text !== null && k in text) {
                 text = (text as ITranslation)[k];
             } else {
-                // Если ключ не найден, пытаемся вернуть ключ или fallback
                 text = (ruTranslations as ITranslation)[k] || key;
                 break;
             }

@@ -32,17 +32,17 @@ const Header: FC = () => {
         let newCount;
 
         if (currentTime - lastClickTime.current < 500) {
-            newCount = logoClickCount + 1; 
+            newCount = logoClickCount + 1;
         } else {
             newCount = 1;
         }
 
-        setLogoClickCount(newCount); 
-        lastClickTime.current = currentTime; 
+        setLogoClickCount(newCount);
+        lastClickTime.current = currentTime;
 
         if (newCount >= 5) {
             e.preventDefault();
-            navigate('/about-developer'); 
+            navigate('/about-developer');
             setLogoClickCount(0);
         }
     };

@@ -1,5 +1,5 @@
 import API from '../api/api';
-import { IForm } from '../types';
+import { IForm, IResponse, IPaginatedResponse } from '../types'; 
 
 export const formService = {
     getById: async (id: string) => {
@@ -35,6 +35,13 @@ export const formService = {
             responseType: 'blob'
         });
     },
+    getResponses: async (formId: string, page: number = 1, limit: number = 10) => {
+        const res = await API.get<IPaginatedResponse<IResponse>>(`/forms/${formId}/responses`, {
+            params: { page, limit }
+        });
+        return res.data;
+    },
+
     uploadFile: async (file: File) => {
         const formData = new FormData();
         formData.append('file', file);

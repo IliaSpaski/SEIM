@@ -1,6 +1,4 @@
 import React, { FC } from 'react';
-// import Header from '../components/Layout/Header';
-// import Sidebar from '../components/Layout/Sidebar'; 
 import { useI18n } from '../i18n/i18nContext';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';

@@ -24,7 +24,7 @@
 .chatHeader {
     padding: var(--spacing-md);
     border-bottom: 1px solid var(--color-border);
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     border-top-left-radius: var(--border-radius-md);
     border-top-right-radius: var(--border-radius-md);
 }
@@ -62,13 +62,13 @@
 .userMessage {
     align-self: flex-end;
     background-color: var(--color-primary);
-    color: var(--color-white);
+    color: var(--color-bg-input);
     border-bottom-right-radius: var(--border-radius-sm);
 }
 
 .aiMessage {
     align-self: flex-start;
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     color: var(--color-text-dark);
     border: 1px solid var(--color-border);
     border-bottom-left-radius: var(--border-radius-sm);
@@ -98,7 +98,7 @@
     height: 24px;
     border-radius: 50%;
     background-color: var(--color-tertiary);
-    color: var(--color-white);
+    color: var(--color-bg-input);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -145,7 +145,7 @@
     gap: var(--spacing-md);
     padding: var(--spacing-md);
     border-top: 1px solid var(--color-border);
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     border-bottom-left-radius: var(--border-radius-md);
     border-bottom-right-radius: var(--border-radius-md);
 }

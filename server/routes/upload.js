@@ -23,8 +23,8 @@ const fileFilter = (req, file, cb) => {
     const allowedTypes = [
         'image/jpeg', 'image/png', 'image/gif', 'image/webp',
         'application/pdf', 
-        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // doc, docx
-        'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // xls, xlsx
+        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 
+        'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 
         'text/plain'
     ];
     
@@ -41,9 +41,6 @@ const upload = multer({
     limits: { fileSize: 1024 * 1024 * 10 } 
 });
 
-// @route   POST /api/upload/response
-// @desc    Upload a file for a form response
-// @access  Public (так как форму заполняют гости)
 router.post('/response', upload.single('file'), (req, res) => {
     try {
         if (!req.file) {

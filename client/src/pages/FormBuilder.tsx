@@ -5,10 +5,9 @@ import Sidebar from '../components/Layout/Sidebar';
 import QuestionTypePanel from '../components/FormBuilder/QuestionTypePanel';
 import QuestionEditor from '../components/FormBuilder/QuestionEditor';
 import FormSettingsModal from '../components/FormBuilder/FormSettingsModal';
-import FormBuilderHeader from '../components/FormBuilder/FormBuilderHeader'; // Import new component
-
-import { formService } from '../services/formService'; // Import Service
-import { aiService } from '../services/aiService'; // Import Service
+import FormBuilderHeader from '../components/FormBuilder/FormBuilderHeader'; 
+import { formService } from '../services/formService'; 
+import { aiService } from '../services/aiService'; 
 
 import { IForm, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
@@ -18,7 +17,7 @@ import formBuilderStyles from '../styles/FormBuilder.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import questionEditorStyles from '../styles/QuestionEditor.module.css';
 import { useAuth } from '../context/AuthContext';
-import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants'; // Import Constants
+import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants'; 
 
 const FormBuilder: FC = () => {
     const { id, projectId } = useParams<{ id: string; projectId?: string }>();

@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, FC, useCallback, useRef } from 'react';
-import API from '../api/api'; // Нужен только для установки заголовка
+import API from '../api/api';
 import { useNavigate } from 'react-router-dom';
 import { IUser, ICompany, IAuthContext } from '../types';
 import { useI18n } from '../i18n/i18nContext';
@@ -18,6 +18,31 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     const { t, setLang, lang: currentAppLang } = useI18n();
 
     const initialLoadRef = useRef(true);
+    useEffect(() => {
+        const theme = user?.settings?.theme || company?.settings?.theme || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+    }, [user?.settings?.theme, company?.settings?.theme]);
+
+        useEffect(() => {
+        let theme = 'light';
+
+        if (user?.settings?.theme) {
+            theme = user.settings.theme;
+        } else if (company?.settings?.theme) {
+            theme = company.settings.theme;
+        } else {
+            theme = localStorage.getItem('guestTheme') || 'light';
+        }
+
+        document.documentElement.setAttribute('data-theme', theme);
+    }, [user?.settings?.theme, company?.settings?.theme]);
+    
+    const toggleGuestTheme = () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('guestTheme', newTheme);
+    };
 
     const logout = useCallback(() => {
         setToken(null);
@@ -76,6 +101,7 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         fetchAuthEntity();
     }, [fetchAuthEntity]);
 
+
     const login = async (email: string, password: string) => {
         try {
             const data = await authService.login(email, password);
@@ -84,7 +110,6 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
             localStorage.setItem('token', data.token);
             localStorage.setItem('authEntityType', data.authEntityType);
             
-            // Сразу устанавливаем заголовок для последующих запросов
             API.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
             
             initialLoadRef.current = true;
@@ -120,7 +145,11 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         }
     };
 
-    const authContextValue: IAuthContext = { token, user, company, authEntityType, loading, login, registerCompany, logout, fetchAuthEntity };
+    const authContextValue: IAuthContext = { 
+        token, user, company, authEntityType, loading, 
+        login, registerCompany, logout, fetchAuthEntity,
+        toggleGuestTheme 
+    };
 
     return (
         <AuthContext.Provider value={authContextValue}>

@@ -11,7 +11,6 @@ export const authService = {
         return res.data;
     },
     fetchMe: async (authEntityType: string) => {
-        // ИСПРАВЛЕНИЕ: Теперь мы возвращаем res.data, а не весь res
         if (authEntityType === AUTH_ROLES.USER) {
             const res = await API.get('/users/me');
             return res.data;
@@ -20,5 +19,13 @@ export const authService = {
             return res.data;
         }
         throw new Error('Invalid auth entity type');
+    },
+    forgotPassword: async (email: string) => {
+        const res = await API.post('/auth/forgot-password', { email });
+        return res.data;
+    },
+    resetPassword: async (token: string, password: string) => {
+        const res = await API.post('/auth/reset-password', { token, password });
+        return res.data;
     }
 };

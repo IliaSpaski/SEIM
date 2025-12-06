@@ -1,14 +1,27 @@
 .questionEditorWrapper {
-    margin-bottom: var(--spacing-sm);
-    cursor: grab;
+    margin-bottom: var(--spacing-md);
+    cursor: default; 
     border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    transition: all 0.2s ease;
-    background-color: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-bg-card);
     box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
     display: flex;
     position: relative;
+    overflow: hidden; 
+    border-left: 6px solid transparent; 
 }
+
+.questionEditorWrapper:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.questionEditorSelected {
+    border-left-color: var(--color-primary);
+    box-shadow: var(--shadow-lg);
+    background-color: var(--color-bg-card);
+}
+
 .questionEditorWrapper.dragging {
     opacity: 0.5;
     border: 2px dashed var(--color-secondary);
@@ -16,332 +29,180 @@
 }
 .questionEditorWrapper.dragOver {
     border: 2px dashed var(--color-primary);
-    background-color: var(--color-bg-light);
-}
-
-.questionEditorWrapper:hover {
-    background-color: var(--color-bg-light);
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-}
-.questionEditorSelected {
-    background-color: #ebf8ff;
-    border-color: var(--color-secondary);
-    box-shadow: 0 0 0 2px var(--color-secondary);
-    transform: translateY(-2px);
-    cursor: grabbing;
+    transform: translateY(4px);
 }
 
 .dragHandle {
-    width: 24px;
-    height: 100%;
-    background-color: var(--color-bg-medium);
-    border-right: 1px solid var(--color-border);
-    border-top-left-radius: var(--border-radius-md);
-    border-bottom-left-radius: var(--border-radius-md);
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 20px;
+    cursor: grab;
+    color: var(--color-text-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: grab;
-    color: var(--color-text-light);
-    flex-shrink: 0;
+    opacity: 0; 
+    transition: opacity 0.2s;
+    z-index: 10;
 }
+
+.questionEditorWrapper:hover .dragHandle,
+.questionEditorSelected .dragHandle {
+    opacity: 1;
+}
+
 .dragHandle i {
-    font-size: 1.1em;
+    font-size: 1.2em;
+    transform: rotate(90deg); 
 }
 
 .questionEditor {
     flex-grow: 1;
-    padding: var(--spacing-lg);
-    border-radius: var(--border-radius-md);
-    position: relative;
+    padding: var(--spacing-lg) var(--spacing-xl);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
-}
-.questionEditorPreview {
-    background-color: var(--color-bg-light);
-    border: 1px solid var(--color-border);
-    box-shadow: none;
-    padding: var(--spacing-lg);
+    gap: var(--spacing-md);
+    width: 100%; 
 }
 
-.questionEditorLabel {
-    display: block;
-    margin-bottom: var(--spacing-xs);
-    font-size: 0.9em;
-    color: var(--color-text-light);
+.questionInputMain {
+    font-size: 1.2em;
     font-weight: 500;
-}
-
-.questionEditorInput {
     padding: var(--spacing-sm);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
-    box-sizing: border-box;
-    font-size: 1em;
-    color: var(--color-text-dark);
-    background-color: var(--color-white);
-}
-.questionEditorInput::placeholder,
-.questionEditorDescriptionTextarea::placeholder,
-.questionEditorSectionInput::placeholder,
-.questionEditorSectionTextarea::placeholder {
-    color: var(--color-text-light);
-    opacity: 0.7;
+    border: 1px solid transparent; 
+    border-bottom: 1px solid var(--color-border); 
+    border-radius: 2px;
+    background-color: transparent; 
+    color: var(--color-text-main);
+    transition: border-color 0.2s;
+    width: 100%;
+    resize: none;
+    line-height: 1.4;
 }
 
+.questionInputMain:focus {
+    outline: none;
+    border-bottom: 2px solid var(--color-primary);
+    background-color: var(--color-bg-medium); 
+}
+
+.questionInputMain::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.6;
+}
 
 .questionEditorOptionContainer {
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
 }
+
 .questionEditorOptionInput {
     flex-grow: 1;
-    padding: var(--spacing-sm);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
-    background-color: var(--color-bg-light);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--color-border); 
+    background-color: transparent;
+    font-size: 1em;
+    color: var(--color-text-main);
 }
+
+.questionEditorOptionInput:focus {
+    border-bottom: 1px solid var(--color-primary);
+    outline: none;
+}
+
 .questionEditorRemoveOptionButton {
-    background-color: var(--color-danger);
-    color: var(--color-white);
-    padding: 6px 10px;
-    border-radius: var(--border-radius-sm);
-    font-size: 0.8em;
-    transition: background-color 0.2s ease;
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 0 5px;
+    transition: color 0.2s;
 }
 .questionEditorRemoveOptionButton:hover {
-    background-color: #c53030;
+    color: var(--color-danger);
 }
+
 .questionEditorAddOptionButton {
-    background-color: var(--color-success);
-    color: var(--color-white);
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--border-radius-sm);
-    font-size: 0.9em;
-    transition: background-color 0.2s ease;
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    font-size: 0.95em;
+    cursor: pointer;
+    padding: var(--spacing-xs) 0;
+    font-weight: 500;
+    display: inline-block;
+    margin-top: var(--spacing-xs);
 }
 .questionEditorAddOptionButton:hover {
-    background-color: #38a169;
+    text-decoration: underline;
 }
 
 .questionEditorDeleteButton {
     position: absolute;
-    top: var(--spacing-xs);
-    right: var(--spacing-xs);
-    background-color: var(--color-danger);
-    color: var(--color-white);
+    bottom: var(--spacing-md);
+    right: var(--spacing-md);
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
     border-radius: 50%;
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1em;
-    line-height: 1;
-    padding: 0;
-    transition: background-color 0.2s ease;
+    font-size: 1.1em;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    z-index: 5;
 }
 .questionEditorDeleteButton:hover {
-    background-color: #c53030;
-}
-
-.questionEditorPrivacyWarning {
-    background-color: #fffbeb;
-    color: var(--color-warning);
-    border: 1px solid #fcd34d;
-    padding: var(--spacing-sm);
-    border-radius: var(--border-radius-sm);
-    font-size: 0.9em;
-    margin-top: var(--spacing-sm);
-}
-
-.questionEditorSectionHeader {
-    background-color: var(--color-bg-medium);
-    padding: var(--spacing-md);
-    border-radius: var(--border-radius-md);
-    margin-bottom: var(--spacing-md);
-    border: 1px solid var(--color-border);
-}
-.questionEditorSectionHeader .questionEditorSectionInput {
-    background-color: transparent;
-    border: none;
-    font-size: 1.5em;
-    font-weight: 600;
-    padding: 0;
-    color: var(--color-primary);
-    width: 100%;
-    margin-bottom: var(--spacing-xs);
-}
-
-.questionEditorSectionTextarea {
-    background-color: var(--color-white);
-    border: 1px solid var(--color-border);
-    padding: var(--spacing-xs);
-    border-radius: var(--border-radius-sm);
-    resize: vertical;
-    font-size: 1em;
-    width: 100%;
-}
-
-.questionEditorDescriptionBlock {
-    background-color: var(--color-bg-light);
-    padding: var(--spacing-md);
-    border-radius: var(--border-radius-md);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-}
-.questionEditorDescriptionTextarea {
-    border: none;
-    background-color: transparent;
-    resize: vertical;
-    padding: 0;
-    font-size: 1.1em;
-    color: var(--color-text-light);
-    width: 100%;
+    background-color: #fee2e2;
+    color: var(--color-danger);
+    border-color: var(--color-danger);
 }
 
 .questionEditorMediaPreview {
     text-align: center;
-    margin-top: var(--spacing-md);
-    padding: var(--spacing-md);
-    background-color: var(--color-bg-light);
+    padding: var(--spacing-sm);
+    border: 1px dashed var(--color-border);
     border-radius: var(--border-radius-md);
-    border: 1px solid var(--color-border);
+    margin-top: var(--spacing-sm);
 }
 .questionEditorMediaPreview img,
 .questionEditorMediaPreview video {
     max-width: 100%;
-    height: auto;
-    display: block;
-    margin: var(--spacing-sm) auto;
-    border-radius: var(--border-radius-md);
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--color-border);
-}
-.mediaCaption {
-    font-size: 0.9em;
-    color: var(--color-text-light);
-    margin-top: var(--spacing-sm);
-}
-
-.questionEditorPreviewOptions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    margin-top: var(--spacing-md);
-    padding: var(--spacing-sm);
-    background-color: var(--color-bg-medium);
+    max-height: 300px;
     border-radius: var(--border-radius-sm);
-    border: 1px solid var(--color-border);
-}
-.questionEditorPreviewOptionItem {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    font-size: 1em;
-    color: var(--color-text-dark);
-    cursor: default;
-}
-.questionEditorPreviewOptionItem input[type="radio"],
-.questionEditorPreviewOptionItem input[type="checkbox"] {
-    transform: scale(1.1);
-    accent-color: var(--color-primary);
-    cursor: default; 
-}
-
-
-.questionEditorScaleOptions {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-    margin-top: var(--spacing-md);
-    background-color: var(--color-bg-light);
-    padding: var(--spacing-sm);
-    border-radius: var(--border-radius-md);
-    border: 1px solid var(--color-border);
-}
-.questionEditorScaleLabel { 
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
-    background-color: var(--color-white);
-    font-weight: 500;
-    color: var(--color-text-dark);
-    min-width: 30px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: default;
-    user-select: none; 
-}
-.questionEditorScaleLabel input[type="radio"] {
-    margin-bottom: var(--spacing-xs);
-    transform: scale(1.1);
-    accent-color: var(--color-primary);
-    cursor: default;
 }
 
 .questionEditorScaleRangePreview {
-    width: 100%;
-    margin-top: var(--spacing-md);
-    padding: var(--spacing-sm);
-    background-color: var(--color-bg-light);
-    border-radius: var(--border-radius-md);
-    border: 1px solid var(--color-border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.scaleRangeInput { 
-    width: 90%;
-    -webkit-appearance: none;
-    appearance: none;
-    height: 8px;
-    background: var(--color-primary);
-    outline: none;
-    border-radius: 4px;
-    opacity: 0.7;
-    transition: opacity .2s;
-    cursor: pointer;
-}
-.scaleRangeInput:hover {
-    opacity: 1;
-}
-.scaleRangeInput::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--color-secondary);
-    cursor: pointer;
-    border: 2px solid var(--color-white);
-    box-shadow: var(--shadow-sm);
-}
-.scaleRangeInput::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--color-secondary);
-    cursor: pointer;
-    border: 2px solid var(--color-white);
-    box-shadow: var(--shadow-sm);
-}
-
-.scaleRangeLabels { 
     display: flex;
     justify-content: space-between;
-    width: 90%;
-    margin-top: var(--spacing-xs);
+    align-items: center;
+    padding: var(--spacing-md);
+    background-color: var(--color-bg-medium);
+    border-radius: var(--border-radius-md);
+    margin-top: var(--spacing-sm);
+}
+
+.questionEditorLabel {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.questionEditorPrivacyWarning {
+    margin-bottom: var(--spacing-sm);
     font-size: 0.9em;
-    color: var(--color-text-dark);
 }

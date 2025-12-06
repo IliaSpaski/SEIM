@@ -19,6 +19,8 @@ import SingleResponseView from './pages/SingleResponseView';
 import AIAssistant from './pages/AIAssistant';
 import Analytics from './pages/Analytics';
 import Footer from './components/Layout/Footer';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 import AboutDeveloper from './pages/AboutDeveloper';
 
@@ -80,11 +82,12 @@ const AppContent: FC = () => {
         <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register-company" element={<CompanyRegister />} />
+            <Route path="/about-developer" element={<AboutDeveloper />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/public-form/:shareSlug" element={<PublicFormView />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
-            <Route path="/about-developer" element={<AboutDeveloper />} />
-
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route
                 path="/dashboard"
                 element={

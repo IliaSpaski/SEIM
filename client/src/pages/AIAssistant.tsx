@@ -85,12 +85,10 @@ const AIAssistant: FC = () => {
         }
     }, [t]);
 
-    // Initial load
     useEffect(() => {
         fetchProjects();
     }, [fetchProjects]);
 
-    // Load forms when project changes
     useEffect(() => {
         if (selectedProject?._id) {
             fetchForms(selectedProject._id);
@@ -100,7 +98,6 @@ const AIAssistant: FC = () => {
         }
     }, [selectedProject, fetchForms]);
 
-    // Load history when form changes
     useEffect(() => {
         if (selectedForm?._id) {
             fetchChatHistory(selectedForm._id);
@@ -109,12 +106,11 @@ const AIAssistant: FC = () => {
         }
     }, [selectedForm, fetchChatHistory]);
 
-    // Auto-scroll
     useEffect(() => {
         if (chatContainerRef.current) {
             chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
         }
-    }, [chatMessages, loadingAI]); // Add loadingAI to dependency to scroll when "Thinking..." appears
+    }, [chatMessages, loadingAI]); 
 
     const handleProjectChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const projId = e.target.value;
@@ -162,7 +158,6 @@ const AIAssistant: FC = () => {
             setChatMessages(prev => [...prev, aiResponse]);
         } catch (err: any) {
             setError(err.response?.data?.msg || t('aiAssistant.chatError'));
-            // Опционально: можно не удалять сообщение пользователя, а помечать как "ошибка"
         } finally {
             setLoadingAI(false);
         }

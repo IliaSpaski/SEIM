@@ -2,9 +2,13 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const User = require('../models/User');
 const Company = require('../models/Company');
-const { validate, registerCompanyRules, loginRules } = require('../middleware/validation'); // Импорт валидации
+const PasswordResetToken = require('../models/PasswordResetToken');
+const { validate, registerCompanyRules, loginRules } = require('../middleware/validation');
+const { sendEmail } = require('../utils/emailService');
+const { body } = require('express-validator');
 
 const USER_MAX_LOGIN_ATTEMPTS = 5;
 const USER_LOCK_TIME = 10 * 60 * 1000;
@@ -12,8 +16,43 @@ const USER_LOCK_TIME = 10 * 60 * 1000;
 const COMPANY_MAX_LOGIN_ATTEMPTS = 7;
 const COMPANY_LOCK_TIME = 15 * 60 * 1000;
 
-// @route   POST /api/auth/register-company
-// @desc    Register a company
+/**
+ * @swagger
+ * tags:
+ *   name: Auth
+ *   description: Authentication endpoints
+ */
+
+/**
+ * @swagger
+ * /auth/register-company:
+ *   post:
+ *     summary: Register a new company
+ *     tags: [Auth]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - password
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Company registered successfully
+ *       400:
+ *         description: Validation error or company exists
+ */
 router.post('/register-company', registerCompanyRules, validate, async (req, res) => {
     const { email, password, name } = req.body;
 
@@ -58,13 +97,37 @@ router.post('/register-company', registerCompanyRules, validate, async (req, res
     }
 });
 
-// @route   POST /api/auth/login
-// @desc    Authenticate user/company & get token
+/**
+ * @swagger
+ * /auth/login:
+ *   post:
+ *     summary: Login user or company
+ *     tags: [Auth]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful, returns JWT
+ *       400:
+ *         description: Invalid credentials
+ */
 router.post('/login', loginRules, validate, async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        // --- Логика входа компании ---
         let entity = await Company.findOne({ email });
         let entityType = 'company';
         
@@ -88,7 +151,6 @@ router.post('/login', loginRules, validate, async (req, res) => {
                 return res.status(400).json({ msg: 'Invalid Credentials' });
             }
 
-            // Успешный вход - сброс счетчиков
             entity.loginAttempts = 0;
             entity.lockUntil = null;
             await entity.save();
@@ -102,8 +164,6 @@ router.post('/login', loginRules, validate, async (req, res) => {
             });
             return;
         }
-
-        // --- Логика входа сотрудника ---
         entity = await User.findOne({ email });
         entityType = 'user';
         
@@ -151,5 +211,96 @@ router.post('/login', loginRules, validate, async (req, res) => {
         res.status(500).send('Server error');
     }
 });
+
+router.post('/forgot-password', [
+    body('email').trim().isEmail().withMessage('Please include a valid email').toLowerCase(),
+    validate
+], async (req, res) => {
+    const { email } = req.body;
+
+    try {
+        let entity = await User.findOne({ email });
+        let type = 'User';
+        
+        if (!entity) {
+            entity = await Company.findOne({ email });
+            type = 'Company';
+        }
+
+        if (!entity) {
+            return res.json({ msg: 'If an account with that email exists, a reset link has been sent.' });
+        }
+        const token = crypto.randomBytes(32).toString('hex');
+
+        await PasswordResetToken.deleteMany({ email });
+        
+        await new PasswordResetToken({
+            email,
+            token
+        }).save();
+
+        const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password/${token}`;
+
+        await sendEmail(
+            email,
+            'Сброс пароля SEIM',
+            `
+            <h3>Запрос на сброс пароля</h3>
+            <p>Вы (или кто-то другой) запросили сброс пароля для аккаунта ${email}.</p>
+            <p>Нажмите на ссылку ниже, чтобы задать новый пароль:</p>
+            <a href="${resetUrl}">${resetUrl}</a>
+            <p>Ссылка действительна 1 час.</p>
+            <p>Если вы не запрашивали сброс, просто проигнорируйте это письмо.</p>
+            `
+        );
+
+        res.json({ msg: 'If an account with that email exists, a reset link has been sent.' });
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server error');
+    }
+});
+
+router.post('/reset-password', [
+    body('token').notEmpty().withMessage('Token is required'),
+    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
+    validate
+], async (req, res) => {
+    const { token, password } = req.body;
+
+    try {
+        const resetRecord = await PasswordResetToken.findOne({ token });
+        if (!resetRecord) {
+            return res.status(400).json({ msg: 'Invalid or expired token' });
+        }
+
+        let entity = await User.findOne({ email: resetRecord.email });
+        
+        if (!entity) {
+            entity = await Company.findOne({ email: resetRecord.email });
+        }
+
+        if (!entity) {
+            return res.status(400).json({ msg: 'User not found' });
+        }
+
+        entity.password = password;
+        entity.loginAttempts = 0;
+        entity.lockUntil = null;
+        
+        await entity.save();
+
+        await PasswordResetToken.deleteOne({ _id: resetRecord._id });
+
+        res.json({ msg: 'Password has been reset successfully' });
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server error');
+    }
+});
+
+
 
 module.exports = router;

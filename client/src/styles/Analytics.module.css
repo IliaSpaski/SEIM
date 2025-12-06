@@ -6,7 +6,7 @@
 }
 
 .chartBlock {
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     padding: var(--spacing-lg);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-md);

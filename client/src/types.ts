@@ -94,6 +94,7 @@ export interface IUserSettings {
     theme: 'light' | 'dark';
     language: 'ru' | 'be';
     twoFactorAuthEnabled: boolean;
+    sendEmailNotifications?: boolean;
 }
 
 export interface IUser { 
@@ -134,6 +135,7 @@ export interface IAuthContext {
     registerCompany: (email: string, password: string, name: string) => Promise<void>;
     logout: () => void;
     fetchAuthEntity: () => Promise<void>;
+    toggleGuestTheme?: () => void;
 }
 
 export type Lang = 'ru' | 'be';
@@ -186,4 +188,14 @@ export interface IFormResponsesBreakdown {
     totalResponses: number;
     questions: { [questionId: string]: IQuestionDistribution };
     responsesOverTime: { [date: string]: number }; 
+}
+
+export interface IPaginatedResponse<T> {
+    data: T[];
+    pagination: {
+        total: number;
+        page: number;
+        limit: number;
+        pages: number;
+    };
 }

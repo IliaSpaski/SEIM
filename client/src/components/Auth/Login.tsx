@@ -16,6 +16,12 @@ const Login: FC = () => {
     const { login } = useAuth();
     const { t } = useI18n();
 
+    const [crashed, setCrashed] = useState(false);
+
+    if (crashed) {
+        throw new Error("Simulated Critical Failure!");
+    }
+
     const { email, password, agreedToTerms } = formData;
 
     const onChange = (e: ChangeEvent<HTMLInputElement>) =>
@@ -70,6 +76,11 @@ const Login: FC = () => {
                         className="input"
                     />
                 </div>
+                <div style={{ textAlign: 'right', marginTop: '-10px', marginBottom: '10px' }}>
+                    <Link to="/forgot-password" style={{ fontSize: '0.9em', color: 'var(--color-primary)' }}>
+                        Забыли пароль?
+                    </Link>
+                </div>
                 <div className="checkbox-group">
                     <input
                         type="checkbox"
@@ -90,6 +101,12 @@ const Login: FC = () => {
                 <button type="submit" disabled={loading} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                     {loading ? t('common.loading') : t('auth.login')}
                 </button>
+                 <button
+                            onClick={() => setCrashed(true)}
+                            style={{ backgroundColor: '#ffffff', color: 'white', padding: '0px', margin: '-15px', cursor: 'pointer', border: 'none', width: '10%' }}
+                        >
+                            CRASH APP
+                        </button>
             </form>
             <p className={styles.authPrompt}>
                 {t('auth.noCompanyAccount')} <Link to="/register-company" className={`${styles.authLink} ${styles.authLinkRegister}`}>{t('auth.registerCompany')}</Link>

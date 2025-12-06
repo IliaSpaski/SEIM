@@ -156,7 +156,6 @@ router.get('/forms/:formId/responses-breakdown', auth, async (req, res) => {
             if (!req.user.isActive) {
                 return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
             }
-            // Use shared utility
             project = await checkUserProjectAccess(form.project, req.user._id, req.user.company._id);
         } else {
             return res.status(403).json({ msg: 'Access denied: Invalid authentication type' });

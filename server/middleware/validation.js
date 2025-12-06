@@ -1,6 +1,5 @@
 const { body, validationResult } = require('express-validator');
 
-// Функция-обертка для проверки результатов валидации
 const validate = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -23,21 +22,17 @@ const loginRules = [
     body('password').exists().withMessage('Password is required')
 ];
 
-// Правила для проектов
 const projectRules = [
     body('name').trim().notEmpty().withMessage('Project name is required').isLength({ max: 100 }).withMessage('Project name too long'),
     body('description').optional().trim().isLength({ max: 500 }).withMessage('Description too long')
 ];
 
-// Правила для добавления сотрудника
 const addEmployeeRules = [
-    // Убрали normalizeEmail()
     body('email').trim().isEmail().withMessage('Please include a valid email').toLowerCase(),
     body('name').optional().trim().isLength({ max: 50 }).withMessage('Name too long'),
     body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long')
 ];
 
-// Правила для создания/обновления формы
 const formRules = [
     body('title').trim().notEmpty().withMessage('Form title is required').isLength({ max: 200 }).withMessage('Title too long'),
     body('description').optional().trim(),

@@ -2,7 +2,7 @@
     max-width: 720px;
     margin: var(--spacing-xxl) auto;
     padding: var(--spacing-xxl);
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-lg);
 }
@@ -163,7 +163,7 @@
     border: 1px solid var(--color-border);
     padding: var(--spacing-md);
     border-radius: var(--border-radius-sm);
-    background-color: var(--color-white);
+    background-color: var(--color-bg-card);
     margin-bottom: var(--spacing-md);
 }
 
@@ -298,7 +298,7 @@
     border-radius: 50%;
     background: var(--color-secondary);
     cursor: grab; 
-    border: 2px solid var(--color-white);
+    border: 2px solid var(--color-bg-input);
     box-shadow: var(--shadow-sm);
 }
 .scaleRangeInput::-moz-range-thumb {
@@ -307,7 +307,7 @@
     border-radius: 50%;
     background: var(--color-secondary);
     cursor: grab;
-    border: 2px solid var(--color-white);
+    border: 2px solid var(--color-bg-input);
     box-shadow: var(--shadow-sm);
 }
 

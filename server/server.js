@@ -4,11 +4,16 @@ const connectDB = require('./config/db');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpecs = require('./config/swagger');
+
 
 dotenv.config();
 connectDB();
 
 const app = express();
+
+app.set('trust proxy', true);
 
 const CLIENT_URL = process.env.CLIENT_URL || '*';
 app.use(cors({
@@ -17,6 +22,9 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
+
 
 app.get('/uploads/*', (req, res) => {
     const safePath = path.normalize(decodeURIComponent(req.path)).replace(/^(\.\.[\/\\])+/, '');

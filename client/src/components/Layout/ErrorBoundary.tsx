@@ -33,7 +33,7 @@ class ErrorBoundary extends Component<Props, State> {
             return (
                 <div className={styles.container}>
                     <div className={styles.glitchWrapper}>
-                        <h1 className={styles.title} data-text="SYSTEM FAILURE">SYSTEM FAILURE</h1>
+                        <h1 className={styles.title} data-text="VOLLZERSTÖREN">VOLLZERSTÖREN</h1>
                     </div>
                     <p className={styles.subtitle}>
                         Критическая ошибка системы. Работа остановлена.

@@ -35,10 +35,6 @@ function getAIChatEndpoint(aiServiceUrl) {
 const AI_AXIOS_OPTIONS = {
     timeout: 15000, 
 };
-
-// @route   POST /api/ai/generate-form
-// @desc    Generate a form structure using AI
-// @access  Public (or protected if needed, currently public in original code but logically should be protected)
 router.post('/generate-form', async (req, res) => {
     console.log('AI generate form request received:', req.body);
     const { goal } = req.body;
@@ -86,10 +82,6 @@ router.post('/generate-form', async (req, res) => {
         return res.status(500).send('Server error when generating form with AI');
     }
 });
-
-// @route   GET /api/ai/chat-history/:formId
-// @desc    Get chat history for a specific form
-// @access  Private
 router.get('/chat-history/:formId', authMiddleware, async (req, res) => {
     const { formId } = req.params;
     const authEntityId = req.authEntityType === 'user' ? req.user.id : req.company.id;
@@ -109,9 +101,6 @@ router.get('/chat-history/:formId', authMiddleware, async (req, res) => {
     }
 });
 
-// @route   POST /api/ai/chat
-// @desc    Chat with AI context
-// @access  Private
 router.post('/chat', authMiddleware, async (req, res) => {
     console.log('AI chat request received:', req.body);
     const { formId, userMessage } = req.body;

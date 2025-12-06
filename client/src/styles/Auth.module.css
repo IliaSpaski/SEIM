@@ -1,37 +1,33 @@
 .authContainer {
-        background-color: var(--color-white);
-        padding: var(--spacing-xxl);
-        border-radius: var(--border-radius-lg);
-        box-shadow: var(--shadow-lg);
-        max-width: 480px;
-        margin: var(--spacing-xxl) auto;
-    }
-
-    .authTitle {
-        text-align: center;
-        margin-bottom: var(--spacing-xl);
-        font-size: 2em;
-    }
-
-    .authForm {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-md);
-    }
-
-    .authLink {
-        font-weight: 500;
-        color: var(--color-primary); 
-    }
-    .authLinkRegister { 
-        color: var(--color-success);
-    }
-    .authLinkRegister:hover {
-        color: #38a169;
-    }
-
-    .authPrompt {
-        text-align: center;
-        margin-top: var(--spacing-lg);
-        color: var(--color-text-light);
-    }
+    background-color: var(--color-bg-card);
+    padding: var(--spacing-xxl);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 480px;
+    margin: var(--spacing-xxl) auto;
+}
+.authTitle {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    font-size: 2em;
+}
+.authForm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+.authLink {
+    font-weight: 500;
+    color: var(--color-primary); 
+}
+.authLinkRegister { 
+    color: var(--color-success);
+}
+.authLinkRegister:hover {
+    color: #38a169;
+}
+.authPrompt {
+    text-align: center;
+    margin-top: var(--spacing-lg);
+    color: var(--color-text-light);
+}

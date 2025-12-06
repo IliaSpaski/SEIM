@@ -1,4 +1,4 @@
-# === Node ===
+
 node_modules/
 npm-debug.log*
 yarn-debug.log*
@@ -8,7 +8,6 @@ package-lock.json
 .yarn-integrity
 .pnpm-store/
 
-# === Build ===
 dist/
 build/
 .cache/
@@ -17,20 +16,17 @@ build/
 .vite/
 vite.config.ts.timestamp-*
 
-# === Environment ===
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 
-# === Logs ===
 logs
 *.log
 *.log.*
 log.txt
 
-# === Editor & OS ===
 .DS_Store
 Thumbs.db
 .idea/
@@ -38,28 +34,22 @@ Thumbs.db
 *.swp
 *.swo
 
-# === Coverage & Tests ===
 coverage/
 *.lcov
 jest-cache/
 jest-test-results.json
 
-# === Misc ===
 *.tmp
 *.temp
 *.bak
 *.orig
 
-# === Local configuration ===
 *.local.js
 *.local.json
 
-# === Optional: if using TypeScript ===
 *.tsbuildinfo
 
-# === Optional: if using ESLint or Prettier cache ===
 .eslintcache
 .prettier-cache/
 
-# === Optional: if using Tailwind JIT cache ===
 .tailwind-cache/

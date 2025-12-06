@@ -14,25 +14,43 @@ interface PublicQuestionBlockProps {
 
 const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, onChange }) => {
     const { t } = useI18n();
-    const [uploading, setUploading] = useState(false); 
+    const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState('');
+    const [localError, setLocalError] = useState('');
+
+    const validate = (val: any) => {
+        if (question.required) {
+            if (val === undefined || val === '' || val === null || (Array.isArray(val) && val.length === 0)) {
+                setLocalError(t('publicForm.requiredField'));
+                return false;
+            }
+        }
+        setLocalError('');
+        return true;
+    };
+
+    const handleBlur = () => {
+        validate(answer);
+    };
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        onChange(question.id, e.target.value, question.type);
+        const val = e.target.value;
+        onChange(question.id, val, question.type);
+        if (localError) validate(val);
     };
 
     const handleMultiChoiceChange = (option: string) => {
-        onChange(question.id, option, question.type); 
+        onChange(question.id, option, question.type);
     };
 
     const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             setUploading(true);
             setUploadError('');
+            setLocalError('');
             try {
                 const file = e.target.files[0];
                 const response = await formService.uploadFile(file);
-                // Сохраняем полный URL как ответ
                 onChange(question.id, response.url, question.type);
             } catch (err: any) {
                 console.error(err);
@@ -43,12 +61,9 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
         }
     };
 
-
     const isImageUrl = (url: string) => /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
     const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
 
-    
-    
     if (question.type === QUESTION_TYPES.SECTION) {
         return (
             <div className={publicFormStyles.publicFormSectionDivider}>
@@ -77,7 +92,7 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
         );
     }
 
-    
+    const inputClassName = `input ${localError ? utilStyles.inputError : ''}`;
 
     return (
         <div className={publicFormStyles.publicFormQuestionBlock}>
@@ -86,23 +101,31 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
             </h4>
             
             {question.type === QUESTION_TYPES.SHORT_TEXT && (
-                <input
-                    type="text"
-                    className="input"
-                    value={(answer as string) || ''}
-                    onChange={handleChange}
-                    required={question.required}
-                />
+                <>
+                    <input
+                        type="text"
+                        className={inputClassName}
+                        value={(answer as string) || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required={question.required}
+                    />
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
+                </>
             )}
 
             {question.type === QUESTION_TYPES.LONG_TEXT && (
-                <textarea
-                    className="textarea"
-                    value={(answer as string) || ''}
-                    onChange={handleChange}
-                    rows={4}
-                    required={question.required}
-                />
+                <>
+                    <textarea
+                        className={`textarea ${localError ? utilStyles.inputError : ''}`}
+                        value={(answer as string) || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        rows={4}
+                        required={question.required}
+                    />
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
+                </>
             )}
 
             {question.type === QUESTION_TYPES.SINGLE_CHOICE && (
@@ -143,37 +166,49 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
             )}
 
             {question.type === QUESTION_TYPES.DROPDOWN && (
-                <select
-                    className="input"
-                    value={(answer as string) || ''}
-                    onChange={handleChange}
-                    required={question.required}
-                >
-                    <option value="">{t('common.select')}</option>
-                    {question.options?.map((option, index) => (
-                        <option key={index} value={option}>{option}</option>
-                    ))}
-                </select>
+                <>
+                    <select
+                        className={inputClassName}
+                        value={(answer as string) || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required={question.required}
+                    >
+                        <option value="">{t('common.select')}</option>
+                        {question.options?.map((option, index) => (
+                            <option key={index} value={option}>{option}</option>
+                        ))}
+                    </select>
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
+                </>
             )}
 
             {question.type === QUESTION_TYPES.DATE && (
-                <input
-                    type="date"
-                    className="input"
-                    value={(answer as string) || ''}
-                    onChange={handleChange}
-                    required={question.required}
-                />
+                <>
+                    <input
+                        type="date"
+                        className={inputClassName}
+                        value={(answer as string) || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required={question.required}
+                    />
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
+                </>
             )}
 
             {question.type === QUESTION_TYPES.TIME && (
-                <input
-                    type="time"
-                    className="input"
-                    value={(answer as string) || ''}
-                    onChange={handleChange}
-                    required={question.required}
-                />
+                <>
+                    <input
+                        type="time"
+                        className={inputClassName}
+                        value={(answer as string) || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required={question.required}
+                    />
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
+                </>
             )}
 
             {question.type === QUESTION_TYPES.SCALE && (
@@ -201,13 +236,14 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
                 <div>
                     <input 
                         type="file" 
-                        className="input" 
+                        className={`input ${localError ? utilStyles.inputError : ''}`}
                         onChange={handleFileUpload} 
                         disabled={uploading}
-                        required={question.required && !answer}
+                        required={question.required && !answer} 
                     />
                     {uploading && <p className={utilStyles.textSecondary}>{t('common.loading')}</p>}
                     {uploadError && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{uploadError}</p>}
+                    {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
                     
                     {answer && typeof answer === 'string' && (
                         <div style={{ marginTop: '10px' }}>

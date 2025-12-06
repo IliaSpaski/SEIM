@@ -8,7 +8,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import { IUserSettings } from '../types';
 import { useAuth } from '../context/AuthContext';
-import API from '../api/api';
+import { userService } from '../services/userService'; 
 
 const EmployeeSettings: FC = () => {
     const { t, lang, setLang } = useI18n();
@@ -17,6 +17,7 @@ const EmployeeSettings: FC = () => {
         theme: 'light',
         language: lang,
         twoFactorAuthEnabled: false,
+        sendEmailNotifications: true 
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -24,24 +25,25 @@ const EmployeeSettings: FC = () => {
 
     useEffect(() => {
         if (user?.settings) {
-            setSettings(user.settings);
-        } else {
             setSettings({
-                theme: 'light',
-                language: lang,
-                twoFactorAuthEnabled: false,
+                theme: user.settings.theme || 'light',
+                language: user.settings.language || 'ru',
+                twoFactorAuthEnabled: user.settings.twoFactorAuthEnabled || false,
+                sendEmailNotifications: user.settings.sendEmailNotifications ?? true 
             });
         }
     }, [user, lang]);
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
-        const checked = type === 'checkbox' ? (e.target as HTMLInputElement).checked : undefined;
+        // @ts-ignore
+        const checked = type === 'checkbox' ? e.target.checked : undefined;
 
         if (type === 'checkbox') {
             setSettings(prev => ({ ...prev, [name]: checked }));
         } else {
-            setSettings(prev => ({ ...prev, [name]: value as 'light' | 'dark' | 'ru' | 'be' }));
+            // @ts-ignore
+            setSettings(prev => ({ ...prev, [name]: value }));
         }
     };
 
@@ -52,7 +54,7 @@ const EmployeeSettings: FC = () => {
         setSuccess('');
 
         try {
-            await API.put('/users/me/settings', { settings });
+            await userService.updateSettings(settings);
             await fetchAuthEntity();
             setLang(settings.language);
             setSuccess(t('settings.settingSaved'));
@@ -101,6 +103,17 @@ const EmployeeSettings: FC = () => {
                                     <option value="light">{t('settings.lightMode')}</option>
                                     <option value="dark">{t('settings.darkMode')}</option>
                                 </select>
+                            </div>
+                            
+                            <div className="form-group checkbox-group">
+                                <input
+                                    type="checkbox"
+                                    id="sendEmailNotifications"
+                                    name="sendEmailNotifications"
+                                    checked={settings.sendEmailNotifications}
+                                    onChange={handleChange}
+                                />
+                                <label htmlFor="sendEmailNotifications">{t('settings.sendEmailNotifications')}</label>
                             </div>
                         </section>
 
