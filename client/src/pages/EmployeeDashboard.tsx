@@ -11,6 +11,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Layout/Loader';
 
 const EmployeeDashboard: FC = () => {
     const [projects, setProjects] = useState<IProject[]>([]);
@@ -77,7 +78,7 @@ const EmployeeDashboard: FC = () => {
         }
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingProjects')}</p>;
+    if (loading) return <Loader />;
     if (error && !projects.length) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
 
     return (

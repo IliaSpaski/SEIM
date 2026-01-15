@@ -10,10 +10,15 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import employeesStyles from '../styles/CompanyEmployees.module.css';
+import { useAuth } from '../context/AuthContext';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { fontBase64 } from '../fonts/Roboto-Regular';
 
 const CompanyEmployees: FC = () => {
     const { companyId } = useParams<{ companyId: string }>();
     const { t } = useI18n();
+    const { company } = useAuth();
 
     const [employees, setEmployees] = useState<IUser[]>([]);
     const [filteredEmployees, setFilteredEmployees] = useState<IUser[]>([]);
@@ -21,7 +26,7 @@ const CompanyEmployees: FC = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
-    
+
     const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState<boolean>(false);
     const [newEmployeeData, setNewEmployeeData] = useState({
         name: '',
@@ -93,7 +98,7 @@ const CompanyEmployees: FC = () => {
             name: employee.name || '',
             email: employee.email,
             password: '',
-            isActive: employee.isActive 
+            isActive: employee.isActive
         });
         setIsEditEmployeeModalOpen(true);
     };
@@ -149,6 +154,74 @@ const CompanyEmployees: FC = () => {
             }
         }
     };
+    const handleDownloadPDF = () => {
+        const doc = new jsPDF();
+        const companyName = company?.name || "Company";
+
+        const fontName = "Roboto-Regular";
+        const fontFile = "Roboto-Regular.ttf";
+
+        doc.addFileToVFS(fontFile, fontBase64);
+        doc.addFont(fontFile, fontName, "normal");
+        doc.setFont(fontName); 
+
+        doc.setFontSize(18);
+        doc.text(`${t('company.employeeListFor')}: ${companyName}`, 14, 22);
+
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text(`${t('company.reportGeneratedOn')}: ${new Date().toLocaleDateString()}`, 14, 30);
+
+        const tableColumn = ["Email", "Name", "Status"];
+        const tableRows: any[] = [];
+
+        employees.forEach(emp => {
+            const status = emp.isActive ? t('company.statusActive') : t('company.statusDeactivated');
+            const employeeData = [
+                emp.email,
+                emp.name || "N/A",
+                status
+            ];
+            tableRows.push(employeeData);
+        });
+
+        autoTable(doc, {
+            head: [tableColumn],
+            body: tableRows,
+            startY: 40,
+            theme: 'grid',
+            styles: {
+                font: fontName, 
+                fontSize: 10
+            },
+            headStyles: { fillColor: [90, 103, 216] }, 
+
+            didDrawPage: (data) => {
+                const doc = data.doc;
+                const pageSize = doc.internal.pageSize;
+                const pageWidth = pageSize.width ? pageSize.width : pageSize.getWidth();
+                const pageHeight = pageSize.height ? pageSize.height : pageSize.getHeight();
+
+                doc.saveGraphicsState();
+                doc.setGState(new doc.GState({ opacity: 0.1 }));
+                doc.setFontSize(40);
+                doc.setTextColor(150);
+                doc.setFont(fontName);
+
+                const text = companyName.toUpperCase();
+
+                doc.text(text, pageWidth / 2, pageHeight / 2, {
+                    align: 'center',
+                    angle: 45,
+                    renderingMode: 'fill'
+                });
+
+                doc.restoreGraphicsState();
+            }
+        });
+
+        doc.save(`${t('company.employeeListFileName')}_${companyName}.pdf`);
+    };
 
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
 
@@ -161,8 +234,11 @@ const CompanyEmployees: FC = () => {
                     <div className={employeesStyles.employeesHeader}>
                         <h1 className={dashboardStyles.mainTitle}>{t('company.employees')}</h1>
                         <div className={employeesStyles.headerActions}>
-                            <button className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${employeesStyles.downloadButton}`}>
-                                <i className="fas fa-download"></i> {t('company.downloadEmployeeList')}
+                            <button
+                                onClick={handleDownloadPDF}
+                                className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${employeesStyles.downloadButton}`}
+                            >
+                                <i className="fas fa-file-pdf"></i> PDF
                             </button>
                             <button onClick={() => setIsAddEmployeeModalOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                                 <i className="fas fa-user-plus"></i> {t('company.addEmployee')}
@@ -196,7 +272,7 @@ const CompanyEmployees: FC = () => {
                                         <tr>
                                             <th>{t('auth.email')}</th>
                                             <th>{t('profile.name')}</th>
-                                            <th>{t('company.status')}</th> 
+                                            <th>{t('company.status')}</th>
                                             <th className={employeesStyles.actionsHeader}>{t('common.actions')}</th>
                                         </tr>
                                     </thead>
@@ -209,7 +285,7 @@ const CompanyEmployees: FC = () => {
                                                     <span className={`${utilStyles.tag} ${employee.isActive ? utilStyles.tagActive : utilStyles.tagCompleted}`}>
                                                         {employee.isActive ? t('company.statusActive') : t('company.statusDeactivated')}
                                                     </span>
-                                                </td> 
+                                                </td>
                                                 <td className={employeesStyles.actionsCell}>
                                                     <div className={employeesStyles.dropdown}>
                                                         <button className={employeesStyles.dropdownToggle}>
@@ -326,9 +402,9 @@ const CompanyEmployees: FC = () => {
                                             onChange={handleEditedEmployeeChange}
                                             placeholder={t('profile.enterNewPassword')}
                                         />
-                                        <small className="help-text">{t('company.leaveBlankForNoPasswordChange')}</small> 
+                                        <small className="help-text">{t('company.leaveBlankForNoPasswordChange')}</small>
                                     </div>
-                                    <div className="form-group checkbox-group"> 
+                                    <div className="form-group checkbox-group">
                                         <input
                                             type="checkbox"
                                             id="editedEmployeeIsActive"

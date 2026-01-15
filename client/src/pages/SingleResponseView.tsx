@@ -9,6 +9,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import singleResponseViewStyles from '../styles/SingleResponseView.module.css';
+import Loader from '../components/Layout/Loader';
 import { QUESTION_TYPES } from '../constants'; 
 
 const SingleResponseView: FC = () => {
@@ -66,7 +67,7 @@ const SingleResponseView: FC = () => {
         return String(answer);
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading) return <Loader />;
     if (error && (!form || !response)) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form || !response) return <p className={utilStyles.emptyState}>{t('responses.responseNotFound')}</p>;
 

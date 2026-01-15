@@ -18,7 +18,7 @@ import modalStyles from '../styles/Modals.module.css';
 import questionEditorStyles from '../styles/QuestionEditor.module.css';
 import { useAuth } from '../context/AuthContext';
 import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants'; 
-
+import Loader from '../components/Layout/Loader';
 
 const FormBuilder: FC = () => {
     const { id, projectId } = useParams<{ id: string; projectId?: string }>();
@@ -91,8 +91,6 @@ const FormBuilder: FC = () => {
                 return;
             }
             
-            // ЛОГИКА РАНДОМНОГО ВЫБОРА УБРАНА.
-            // Используем дефолтное значение или даем бэкенду решить.
             setForm(prevForm => ({ 
                 ...prevForm, 
                 title: t('formBuilder.newFormTitle'), 
@@ -188,7 +186,7 @@ const FormBuilder: FC = () => {
         handleDrop(e); 
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingFormBuilder')}</p>;
+    if (loading) return <Loader />;
     if (error && (!form._id && id && id !== 'new')) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (id === 'new' && authEntityType !== AUTH_ROLES.USER) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noPermissionToCreateForm')}</p>;
     if (id === 'new' && !form.project) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('formBuilder.noProjectToCreateForm')}</p>;

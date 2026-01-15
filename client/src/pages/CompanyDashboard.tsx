@@ -10,6 +10,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Layout/Loader';
 
 const CompanyDashboard: FC = () => {
     const [projects, setProjects] = useState<IProject[]>([]);
@@ -51,7 +52,7 @@ const CompanyDashboard: FC = () => {
         }
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingProjects')}</p>;
+    if (loading) return <Loader />;
     if (error && !projects.length) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (authEntityType !== 'company' || !company) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('company.accessDenied')}</p>;
 

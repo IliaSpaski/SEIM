@@ -11,6 +11,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import projectFormsStyles from '../styles/ProjectFormsDashboard.module.css';
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Layout/Loader';
 
 const ProjectFormsDashboard: FC = () => {
     const { projectId } = useParams<{ projectId: string }>();
@@ -69,7 +70,7 @@ const ProjectFormsDashboard: FC = () => {
         navigate(`/ai-assistant/${projectId}/${formId}`);
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading) return <Loader />;
     if (error && (!project || !forms.length)) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!project) return <p className={utilStyles.emptyState}>{t('dashboard.projectNotFound')}</p>;
 

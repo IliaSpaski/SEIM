@@ -138,6 +138,19 @@ const AdminPage = () => {
         );
     }
 
+    const handleDeleteSponsor = async (id: string) => {
+        if (!window.confirm('Are you sure you want to delete this sponsor?')) return;
+
+        try {
+            await API.delete(`/admin/sponsors/${id}`, { headers: { 'x-admin-key': adminKey } });
+            setSuccessMsg('Sponsor deleted');
+            setTimeout(() => setSuccessMsg(''), 3000);
+            fetchData();
+        } catch (err) {
+            alert('Failed to delete sponsor');
+        }
+    };
+
     return (
         <div className={layoutStyles.appContainer}>
             <Header />
@@ -230,6 +243,13 @@ const AdminPage = () => {
                                 {sponsors.map(sponsor => (
                                     <div key={sponsor._id} className={utilStyles.card}>
                                         <h4>{sponsor.name}</h4>
+                                        <button
+                                            onClick={() => handleDeleteSponsor(sponsor._id)}
+                                            style={{ background: 'none', border: 'none', color: 'red', cursor: 'pointer' }}
+                                            title="Delete Sponsor"
+                                        >
+                                            <i className="fas fa-trash"></i>
+                                        </button>
                                         <p style={{ fontSize: '0.9em', color: '#666' }}>{sponsor.adIndicator}</p>
                                         <div style={{ margin: '10px 0' }}>
                                             <label style={{ display: 'block' }}>

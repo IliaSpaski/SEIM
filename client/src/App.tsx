@@ -29,6 +29,7 @@ import ContactPage from './pages/ContactPage';
 import utilStyles from './styles/Utils.module.css';
 import layoutStyles from './styles/Layout.module.css';
 import AdminPage from './pages/AdminPage'; 
+import Loader from './components/Layout/Loader';
 import './index.css';
 
 interface PrivateRouteProps {
@@ -39,7 +40,7 @@ const PrivateRoute: FC<PrivateRouteProps> = ({ children, allowedRoles }) => {
 const { token, authEntityType, loading } = useAuth();
 const { t } = useI18n();
 if (loading) {
-    return <p className={utilStyles.loadingMessage}>{t('common.loadingAuth')}</p>;
+    return <Loader />;
 }
 
 if (!token) {

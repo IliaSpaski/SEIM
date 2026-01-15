@@ -9,6 +9,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import publishFormStyles from '../styles/PublishForm.module.css';
+import Loader from '../components/Layout/Loader';
 
 const PublishForm: FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -48,7 +49,7 @@ const PublishForm: FC = () => {
         }
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading) return <Loader />;
     if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
 

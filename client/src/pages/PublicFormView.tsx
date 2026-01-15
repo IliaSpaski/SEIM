@@ -8,6 +8,7 @@ import publicFormStyles from '../styles/PublicFormView.module.css';
 import PublicQuestionBlock from '../components/PublicForm/PublicQuestionBlock';
 import { QUESTION_TYPES } from '../constants';
 import { useAuth } from '../context/AuthContext'; 
+import Loader from '../components/Layout/Loader';
 
 const PublicFormView: FC = () => {
     const { shareSlug } = useParams<{ shareSlug: string }>();
@@ -113,7 +114,7 @@ const PublicFormView: FC = () => {
         );
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingForm')}</p>;
+    if (loading) return <Loader />;
     if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (submitMessage) return <div className={`${utilStyles.alert} ${utilStyles.alertSuccess} ${publicFormStyles.publicFormSuccessMessage}`} dangerouslySetInnerHTML={{ __html: submitMessage }}></div>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
