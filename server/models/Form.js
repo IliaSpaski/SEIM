@@ -29,10 +29,8 @@ const QuestionSchema = new mongoose.Schema({
     maxLength: Number,
     regex: String,
   },
-  // --- ДОБАВЛЕНЫ ПОЛЯ ДЛЯ ШКАЛЫ ---
   scaleMin: { type: Number, default: 1 },
   scaleMax: { type: Number, default: 5 },
-  // -------------------------------
   conditionalLogic: { type: mongoose.Schema.Types.Mixed },
   mediaUrl: String,
   mediaAltText: String,
