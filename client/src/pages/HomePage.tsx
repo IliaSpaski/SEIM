@@ -92,7 +92,6 @@ const HomePage: FC = () => {
                 </section>
 
             </main>
-            <Footer />
         </div>
     );
 };
