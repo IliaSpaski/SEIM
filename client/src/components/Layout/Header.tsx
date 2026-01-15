@@ -1,10 +1,9 @@
-import React, { FC, useState, useEffect, useCallback, useRef } from 'react';
+import React, { FC, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/Layout.module.css';
 import LanguageSwitcher from './LanguageSwitcher';
-
 const Header: FC = () => {
     const { logout, user, company, authEntityType } = useAuth();
     const { t } = useI18n();
@@ -15,7 +14,7 @@ const Header: FC = () => {
 
     let displayName = t('common.guest');
     let avatarSrc = '';
-    let dashboardLink = '/';
+    let dashboardLink = '/'; // Ведет на главную
 
     if (authEntityType === 'user' && user) {
         displayName = user.name || user.email;
@@ -47,16 +46,20 @@ const Header: FC = () => {
         }
     };
 
-
     return (
         <header className={styles.header}>
             <div>
-                <Link to={dashboardLink} className={styles.headerLogo} onClick={handleLogoClick}>
-                    SEIM
+                <Link to={dashboardLink} className={styles.headerLogoContainer} onClick={handleLogoClick}>
+                    <img
+                        src="/buffalo.gif"
+                        alt="Buffalo Logo"
+                        className={styles.headerAnimatedLogo}
+                    />
+                    <span className={styles.headerLogo}>BelForms</span> {/* Замена SEIM на BelForms */}
                 </Link>
             </div>
             <div className={styles.headerRightSection}>
-                {(user || company) && (
+                {(user || company) ? (
                     <div className={styles.headerUserInfoWrapper}>
                         <div className={styles.headerUserInfo}>
                             {avatarSrc ? (
@@ -69,11 +72,18 @@ const Header: FC = () => {
                             <span className={styles.headerUsername}>{displayName}</span>
                         </div>
                         <LanguageSwitcher />
+                        <button onClick={logout} className={styles.headerLogoutButton}>
+                            {t('common.logout')}
+                        </button>
+                    </div>
+                ) : (
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                        <LanguageSwitcher />
+                        <Link to="/login" className={styles.headerLogoutButton} style={{ backgroundColor: 'var(--color-primary)', textDecoration: 'none' }}>
+                            {t('auth.login')}
+                        </Link>
                     </div>
                 )}
-                <button onClick={logout} className={styles.headerLogoutButton}>
-                    {t('common.logout')}
-                </button>
             </div>
         </header>
     );

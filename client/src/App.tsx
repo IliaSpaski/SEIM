@@ -21,34 +21,22 @@ import Analytics from './pages/Analytics';
 import Footer from './components/Layout/Footer';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-
 import AboutDeveloper from './pages/AboutDeveloper';
-
 import PrivacyPolicyPage from './pages/PrivacyPolicy';
 import TermsOfServicePage from './pages/TermsOfService';
-
+import HomePage from './pages/HomePage';
+import ContactPage from './pages/ContactPage';
 import utilStyles from './styles/Utils.module.css';
-import layoutStyles from './styles/Layout.module.css'; 
+import layoutStyles from './styles/Layout.module.css';
 import './index.css';
-
-const AIAssistantPlaceholder: FC = () => {
-    const { t } = useI18n();
-    return <div className={utilStyles.pagePlaceholder}><h2>{t('formBuilder.aiAssistant')}</h2><p>{t('aiAssistant.exploreCapabilities')}</p></div>;
-};
-const AnalyticsPlaceholder: FC = () => {
-    const { t } = useI18n();
-    return <div className={utilStyles.pagePlaceholder}><h2>{t('dashboard.analytics')}</h2><p>{t('analytics.dataInsights')}</p></div>;
-};
-
-
 interface PrivateRouteProps {
     children: React.ReactNode;
     allowedRoles?: ('user' | 'company')[];
 }
-
 const PrivateRoute: FC<PrivateRouteProps> = ({ children, allowedRoles }) => {
     const { token, authEntityType, loading } = useAuth();
     const { t } = useI18n();
+
 
     if (loading) {
         return <p className={utilStyles.loadingMessage}>{t('common.loadingAuth')}</p>;
@@ -69,17 +57,20 @@ const AppContent: FC = () => {
     const { authEntityType, loading } = useAuth();
     const { t } = useI18n();
 
-    let initialRedirectPath = "/login";
-    if (!loading) {
-        if (authEntityType === 'user') {
-            initialRedirectPath = "/dashboard";
-        } else if (authEntityType === 'company') {
-            initialRedirectPath = "/company-dashboard";
-        }
-    }
+    // let initialRedirectPath = "/login";
+    // if (!loading) {
+    //     if (authEntityType === 'user') {
+    //         initialRedirectPath = "/dashboard";
+    //     } else if (authEntityType === 'company') {
+    //         initialRedirectPath = "/company-dashboard";
+    //     }
+    // }
 
     return (
         <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/contacts" element={<ContactPage />} />
+
             <Route path="/login" element={<Login />} />
             <Route path="/register-company" element={<CompanyRegister />} />
             <Route path="/about-developer" element={<AboutDeveloper />} />
@@ -88,6 +79,7 @@ const AppContent: FC = () => {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
+
             <Route
                 path="/dashboard"
                 element={
@@ -96,7 +88,7 @@ const AppContent: FC = () => {
                     </PrivateRoute>
                 }
             />
-             <Route
+            <Route
                 path="/projects/:projectId/forms"
                 element={
                     <PrivateRoute allowedRoles={['user', 'company']}>
@@ -188,7 +180,6 @@ const AppContent: FC = () => {
                 }
             />
 
-            <Route path="/" element={<Navigate to={initialRedirectPath} replace />} />
             <Route path="*" element={<div className={utilStyles.pagePlaceholder}><h2>{t('notFound.title')}</h2><p>{t('notFound.message')}</p></div>} />
         </Routes>
     );

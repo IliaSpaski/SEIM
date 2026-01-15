@@ -4,6 +4,7 @@ import styles from '../../styles/QuestionEditor.module.css';
 import utilStyles from '../../styles/Utils.module.css';
 import { useI18n } from '../../i18n/i18nContext';
 import { QUESTION_TYPES } from '../../constants';
+import { detectPII } from '../../utils/piiDetector';
 
 interface QuestionEditorProps {
     question: IQuestion;
@@ -195,22 +196,36 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
         }
     };
 
-    const isPIIField = ([QUESTION_TYPES.SHORT_TEXT, QUESTION_TYPES.LONG_TEXT] as QuestionType[]).includes(question.type) &&
-                      (question.text.toLowerCase().includes(t('profile.name').toLowerCase()) ||
-                       question.text.toLowerCase().includes(t('auth.email').toLowerCase()) ||
-                       question.text.toLowerCase().includes(t('profile.phone').toLowerCase()) ||
-                       question.text.toLowerCase().includes(t('profile.address').toLowerCase()));
+    const piiResult = ([QUESTION_TYPES.SHORT_TEXT, QUESTION_TYPES.LONG_TEXT, QUESTION_TYPES.DATE, QUESTION_TYPES.FILE_UPLOAD] as QuestionType[]).includes(question.type) 
+        ? detectPII(question.text) 
+        : { detected: false, type: null };
+
+    const getPiiTypeLabel = (type: string | null) => {
+        switch (type) {
+            case 'contact': return t('formBuilder.piiTypeContact');
+            case 'identity': return t('formBuilder.piiTypeIdentity');
+            case 'financial': return t('formBuilder.piiTypeFinancial');
+            case 'demographic': return t('formBuilder.piiTypeDemographic');
+            default: return '';
+        }
+    };
 
     const triggerQuestion = allQuestions.find(q => q.id === logic.triggerQuestionId);
 
     if (isPreview) {
         return (
-            <div className={styles.questionEditor}>
-                {isPIIField && (
-                    <div className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`} style={{padding: '5px'}}>
-                        <i className="fas fa-exclamation-triangle"></i> {t('formBuilder.piiWarning')}
+            <div className={`${styles.questionEditor} ${isPreview ? styles.questionEditorPreview : ''}`}>
+                {piiResult.detected && !isPreview && (
+                <div 
+                    className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`}
+                    style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                >
+                    <i className="fas fa-user-shield" style={{ fontSize: '1.2em' }}></i>
+                    <div>
+                        <strong>{getPiiTypeLabel(piiResult.type)}:</strong> {t('formBuilder.piiWarning')}
                     </div>
-                )}
+                </div>
+            )}
 
                 {question.type !== QUESTION_TYPES.DESCRIPTION && renderTitleInput()}
                 

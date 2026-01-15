@@ -1,565 +1,573 @@
 const be = {
-    common: {
-        save: "Захаваць",
-        cancel: "Адмена",
-        saveSettings: "Захаваць налады",
-        actions: "Дзеянні",
-        create: "Стварыць",
-        edit: "Рэдагаваць",
-        delete: "Выдаліць",
-        preview: "Папярэдні прагляд",
-        share: "Падзяліцца",
-        settings: "Налады",
-        loading: "Загрузка...",
-        error: "Памылка",
-        formTitle: "Назва формы",
-        formDescription: "Апісанне формы",
-        requiredField: "Абавязковае поле",
-        yes: "Так",
-        no: "Не",
-        submit: "Адправіць",
-        back: "Назад",
-        close: "Зачыніць",
-        select: "Выберыце...",
-        guest: "Госць",
-        logout: "Выйсці",
-        status: "Статус",
-        saving: "Захаванне...",
-        generating: "Генерацыя...",
-        submitting: "Адпраўка...",
-        updating: "Абнаўленне...",
-        notImplemented: "Не рэалізавана",
-        image: "выява",
-        na: "Н/Д",
-        backToProjects: "Вярнуцца да праектаў",
-        backToBuilder: "Вярнуцца ў канструктар",
-        errorLoadingProjects: "Не ўдалося загрузіць праекты.",
-        errorLoadingForms: "Не ўдалося загрузіць формы.",
-        errorLoadingForm: "Не ўдалося загрузіць форму.",
-        errorLoadingData: "Не ўдалося загрузіць даныя.",
-        confirmDeleteProject: "Вы ўпэўнены, што хочаце выдаліць праект '{{projectName}}' і ўсе звязаныя з ім формы?",
-        confirmDeleteForm: "Вы ўпэўнены, што хочаце выдаліць форму '{{formTitle}}'?",
-        loadingProjects: "Загрузка праектаў...",
-        loadingFormBuilder: "Загрузка канструктара...",
-        loadingForm: "Загрузка формы...",
-        loadingProfile: "Загрузка профілю...",
-        loadingAuth: "Загрузка аўтэнтыфікацыі...",
-        option: "Варыянт {{number}}",
-        unknownQuestionType: "Невядомае пытанне",
-        respondentNamePlaceholder: "Імя рэспандэнта",
-        backToAllResponses: "Вярнуцца да ўсіх адказаў",
-        type: "Тып",
-        accessDenied: "Доступ забаронены",
-        unauthorizedAccess: "У вас няма правоў для доступу да гэтай старонкі.",
-        goToDashboard: "Перайсці на панэль кіравання",
-        sending: "Адпраўка...",
-        you: "Вы",
-        singleChoiceLabel: "Адзін варыянт адказу",
-        multipleChoiceLabel: "Некалькі варыянтаў адказу",
-        dropdownLabel: "Выпадаючы спіс",
-        scaleLabel: "Шкала",
-        shortTextLabel: "Кароткі тэкст",
-        longTextLabel: "Доўгі тэкст",
-        dateLabel: "Дата",
-        timeLabel: "Час",
-        fileUploadLabel: "Загрузка файла",
-        sectionLabel: "Раздзел",
-        descriptionLabel: "Апісанне",
-        imageVideoLabel: "Выява/Відэа",
-        openAiAssistant: "Адкрыць AI-памочнік", 
-        openAnalytics: "Адкрыць Аналітыку",
-        company: "Кампанія",
-        locale: "be-BY",
-        copyFailed: "Не ўдалося скапіяваць тэкст.",
-        next: "Далей"
-    },
-    auth: {
-        login: "Уваход",
-        register: "Рэгістрацыя",
-        email: "Электронная пошта",
-        password: "Пароль",
-        confirmPassword: "Пацверджанне пароля",
-        agreeTermsPrefix: "Я згодны з ",
-        agreeTermsAnd: " і ",
-        agreeTermsSuffix: " сэрвісу.",
-        privacyPolicy: "Палітыка прыватнасці",
-        termsOfService: "Умовы выкарыстання ",
-        passwordMismatch: "Паролі не супадаюць",
-        agreeTermsRequired: "Вы павінны пагадзіцца з Палітыкай прыватнасці і Умовамі выкарыстання.",
-        userExists: "Карыстальнік з такім Email ужо існуе",
-        companyExists: "Кампанія з такім Email ужо існуе",
-        invalidCredentials: "Няправільныя ўліковыя даныя",
-        noAccount: "Яшчэ няма акаўнта?",
-        alreadyHaveAccount: "Ужо ёсць рахунак?",
-        accountLocked: "Акаўнт заблакаваны. Паўтарыце спробу праз {{timeLeft}} хвілін.",
-        noCompanyAccount: "Яшчэ няма акаўнта кампаніі?",
-        registerCompany: "Зарэгістраваць кампанію",
-        companyName: "Назва кампаніі",
-        accountDeactivated: "Ваш акаўнт дэактываваны. Калі ласка, звяжыцеся з адміністратарам вашай кампаніі." 
-    },
-    dashboard: {
-        dashboard: "Панэль кіравання",
-        myProjects: "Мае праекты",
-        createProject: "Стварыць новы праект",
-        projectName: "Назва праекта",
-        projectNamePlaceholder: "Увядзіце назву праекта",
-        projectDescription: "Апісанне праекта",
-        projectDescriptionPlaceholder: "Увядзіце апісанне праекта",
-        formsCount: "Формаў: {{count}}",
-        viewForms: "Прагледзець формы",
-        noProjects: "У вас пакуль няма праектаў. Націсніце 'Стварыць новы праект', каб пачаць!",
-        projectForms: "Формы праекта",
-        createForm: "Стварыць новую форму",
-        noFormsInProject: "У гэтым праекце пакуль няма формаў. Націсніце 'Стварыць новую форму', каб пачаць!",
-        formStatusDraft: "Чарнавік",
-        formStatusActive: "Актыўная",
-        formStatusCompleted: "Завершана",
-        responses: "Адказы",
-        lastResponse: "Апошні адказ",
-        viewResponses: "Прагледзець адказы",
-        editForm: "Рэдагаваць",
-        deleteForm: "Выдаліць",
-        forms: "Формы",
-        projectNotFound: "Праект не знойдзены.",
-        projectNameRequired: "Назва праекта абавязковая.",
-        projectCreatedSuccess: "Праект паспяхова створаны!",
-        projectCreateError: "Не ўдалося стварыць праект.",
-        projectDeletedSuccess: "Праект паспяхова выдалены!",
-        projectDeleteError: "Не ўдалося выдаліць праект.",
-        analytics: "Аналітыка"
-    },
-    company: {
-        companyDashboard: "Панэль кіравання кампаніі",
-        allCompanyProjects: "Усе праекты кампаніі",
-        manageEmployees: "Кіраванне супрацоўнікамі",
-        noProjectsYet: "У вашай кампаніі пакуль няма праектаў. Супрацоўнікі могуць ствараць праекты.",
-        accessDenied: "Доступ забаронены: Вы не з'яўляецеся кампаніяй.",
-        companyNotFound: "Кампанія не знойдзена.",
-        companyDetails: "Дэталі кампаніі",
-        companyName: "Назва кампаніі",
-        companyEmail: "Email кампаніі",
-        enterCompanyName: "Увядзіце назву кампаніі",
-        profile: "Профіль кампаніі",
-        employees: "Супрацоўнікі",
-        companyEmployees: "Супрацоўнікі кампаніі",
-        addEmployee: "Дадаць супрацоўніка",
-        errorLoadingEmployees: "Не ўдалося загрузіць спіс супрацоўнікаў.",
-        employeeAddedSuccess: "Супрацоўнік паспяхова дададзены!",
-        addEmployeeError: "Памылка пры даданні супрацоўніка.",
-        noEmployeesYet: "У вашай кампаніі пакуль няма супрацоўнікаў.",
-        confirmDeleteEmployee: "Вы ўпэўнены, што хочаце выдаліць супрацоўніка '{{employeeEmail}}'?",
-        employeeDeletedSuccess: "Супрацоўнік паспяхова выдалены!",
-        deleteEmployeeError: "Памылка пры выдаленні супрацоўніка.",
-        editEmployee: "Рэдагаваць супрацоўніка: {{employeeName}}",
-        employeeUpdatedSuccess: "Даныя супрацоўніка паспяхова абноўлены!",
-        updateEmployeeError: "Памылка пры абнаўленні даных супрацоўніка.",
-        backToCompanyDashboard: "Вярнуцца на панэль кіравання кампаніі",
-        companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі.",
-        status: "Статус", 
-        statusActive: "Актыўны", 
-        statusDeactivated: "Дэактываваны", 
-        confirmDeactivateEmployee: "Вы ўпэўнены, што хочаце дэактываваць супрацоўніка? Ён не зможа ўвайсці ў сістэму.", 
-        confirmActivateEmployee: "Вы ўпэўнены, што хочаце актываваць супрацоўніка '{{employeeEmail}}'?", 
-        employeeDeactivatedSuccess: "Супрацоўнік дэактываваны.", 
-        employeeActivatedSuccess: "Супрацоўнік актываваны.", 
-        deactivateEmployee: "Дэактываваць", 
-        activateEmployee: "Актываваць", 
-        leaveBlankForNoPasswordChange: "Пакіньце пустым, калі не хочаце мяняць пароль.", 
-        isActiveHelp: "Калі знята, супрацоўнік не зможа ўвайсці ў сістэму.", 
-        downloadEmployeeList: "Спампаваць спіс карыстальнікаў", 
-        searchByEmailOrName: "Пошук па email і ПІБ", 
-        noEmployeesFound: "Супрацоўнікі не знойдзены.",
-        employeeListFor: "Спіс супрацоўнікаў для кампаніі",
-        reportGeneratedOn: "Справаздача згенеравана",
-        employeeListFileName: "Спіс_супрацоўнікаў"
-    },
-    project: {
-        createdBy: "Створана",
-        manageCollaborators: "Кіраванне супрацоўнікамі",
-        selectEmployeesForProject: "Выберыце супрацоўнікаў, якія будуць працаваць над гэтым праектам:",
-        collaboratorsUpdatedSuccess: "Спіс супрацоўнікаў праекта абноўлены!",
-        collaboratorsUpdateError: "Памылка пры абнаўленні спісу супрацоўнікаў праекта."
-    },
-    form: {
-        createdBy: "Створана",
-        aiAssistButton: "AI Асістэнт"
-    },
-    formBuilder: {
-        formBuilder: "Канструктар форм",
-        questionTypes: "Тыпы пытанняў",
-        shortText: "Кароткі тэкст",
-        shortTextPlaceholder: "Тэкст пытання (напрыклад: Ваша імя?)",
-        singleChoicePlaceholder: "Тэкст пытання (напрыклад: Ваш любімы колер?)",
-        multipleChoicePlaceholder: "Тэкст пытання (напрыклад: Што вам цікава?)",
-        dropdownPlaceholder: "Тэкст пытання (напрыклад: Выберыце катэгорыю)",
-        datePlaceholder: "Тэкст пытання (напрыклад: Дата падзеі)",
-        timePlaceholder: "Тэкст пытання (напрыклад: Час сустрэчы)",
-        fileUploadPlaceholder: "Тэкст пытання (напрыклад: Прымацуйце дакумент)",
-        longText: "Доўгі тэкст (абзац)",
-        longTextPlaceholder: "Тэкст пытання (напрыклад: Вашы каментарыі?)",
-        singleChoice: "Адзін варыянт адказу",
-        multipleChoice: "Некалькі варыянтаў адказу (сцяжкі)",
-        dropdown: "Выпадаючы спіс",
-        scale: "Шкала",
-        date: "Дата",
-        time: "Час",
-        fileUpload: "Загрузка файла",
-        mediaDescriptionPlaceholder: "Подпіс да выявы/відэа",
-        mediaUrlPlaceholder: "https://example.com/image.jpg",
-        scalePlaceholder: "Тэкст пытання (напрыклад: 'Наколькі вы задаволены?')",
-        section: "Раздзел",
-        sectionPlaceholder: "Назва раздзела",
-        sectionDescriptionPlaceholder: "Апісанне раздзела (неабавязкова)",
-        description: "Апісанне",
-        descriptionPlaceholder: "Увядзіце тэкст апісання",
-        imageVideo: "Выява/Відэа",
-        aiAssistant: "AI-памочнік",
-        aiAssistantGenerate: "AI-памочнік: Стварыць форму",
-        aiDescriptionPrompt: "Апішыце мэту формы, аўдыторыю і прыкладную тэматыку",
-        aiDescriptionPromptRequired: "Калі ласка, апішыце мэту формы для AI-памочніка.",
-        aiDescriptionExample: "Напрыклад: 'Апытанне задаволенасці кліентаў пасля пакупкі смартфона'",
-        generateForm: "Стварыць форму",
-        aiFormGenerated: "AI-памочнік згенераваў чарнавік формы! Націсніце 'Захаваць' для стварэння формы.",
-        aiGeneratedFormDefaultTitle: "Згенераваная форма",
-        aiGeneratedFormDefaultDescription: "Апісанне згенераванай формы ад AI",
-        aiGenerationError: "Памылка пры генерацыі формы AI-памочнікам.",
-        questionSettings: "Налады элемента",
-        selectQuestionToConfigure: "Выберыце пытанне ў працоўнай вобласці, каб наладзіць яго.",
-        requiredQuestion: "Абавязковае пытанне",
-        options: "Варыянты адказаў:",
-        addOption: "Дадаць варыянт",
-        optionPlaceholder: "Варыянт {{number}}",
-        scaleStart: "Пачатак шкалы (напрыклад, 1):",
-        scaleEnd: "Канец шкалы (напрыклад, 5):",
-        mediaDescription: "Апісанне медыя:",
-        mediaUrl: "URL Выявы/Відэа:",
-        piiWarning: "Гэта поле можа збіраць персанальныя даныя. Пераканайцеся, што рэспандэнты праінфармаваныя і далі згоду.",
-        emptyWorkspace: "Пачніце з дадання пытанняў з левай панэлі або выкарыстоўвайце AI-памочніка.",
-        formSavedSuccess: "Форма паспяхова створана!",
-        formUpdatedSuccess: "Форма паспяхова абноўлена!",
-        formSaveError: "Не ўдалося захаваць форму.",
-        formUpdateError: "Не ўдалося абнавіць форму.",
-        formDeletedSuccess: "Форма паспяхова выдалена!",
-        formDeleteError: "Не ўдалося выдаліць форму.",
-        newFormTitle: "Новая форма",
-        noProjectProvided: "Праект для формы не пазначаны.",
-        noProjectToSave: "Немагчыма захаваць форму без прывязкі да праекта.",
-        noProjectToCreateForm: "Для стварэння формы неабходна выбраць праект.",
-        noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць новыя формы.",
-        unsupportedMediaFormat: "Непадтрымліваемы фармат медыя-файла.",
-        enableLogic: "Уключыць логіку галінавання",
-        showIf: "Паказваць гэта пытанне, калі:",
-        selectQuestion: "Выберыце пытанне...",
-        operatorEquals: "роўна",
-        operatorNotEquals: "не роўна",
-        selectValue: "Выберыце значэнне...",
-        enterValue: "Увядзіце значэнне",
-        questionTextRequired: "Тэкст пытання не можа быць пустым",
+common: {
+save: "Захаваць",
+cancel: "Адмена",
+saveSettings: "Захаваць налады",
+actions: "Дзеянні",
+create: "Стварыць",
+edit: "Рэдагаваць",
+delete: "Выдаліць",
+preview: "Папярэдні прагляд",
+share: "Падзяліцца",
+settings: "Налады",
+loading: "Загрузка...",
+error: "Памылка",
+formTitle: "Назва формы",
+formDescription: "Апісанне формы",
+requiredField: "Абавязковае поле",
+yes: "Так",
+no: "Не",
+submit: "Адправіць",
+back: "Назад",
+close: "Зачыніць",
+select: "Выберыце...",
+guest: "Госць",
+logout: "Выйсці",
+status: "Статус",
+saving: "Захаванне...",
+generating: "Генерацыя...",
+submitting: "Адпраўка...",
+updating: "Абнаўленне...",
+notImplemented: "Не рэалізавана",
+image: "выява",
+na: "Н/Д",
+backToProjects: "Вярнуцца да праектаў",
+backToBuilder: "Вярнуцца ў канструктар",
+errorLoadingProjects: "Не ўдалося загрузіць праекты.",
+errorLoadingForms: "Не ўдалося загрузіць формы.",
+errorLoadingForm: "Не ўдалося загрузіць форму.",
+errorLoadingData: "Не ўдалося загрузіць даныя.",
+confirmDeleteProject: "Вы ўпэўнены, што хочаце выдаліць праект '{{projectName}}' і ўсе звязаныя з ім формы?",
+confirmDeleteForm: "Вы ўпэўнены, што хочаце выдаліць форму '{{formTitle}}'?",
+loadingProjects: "Загрузка праектаў...",
+loadingFormBuilder: "Загрузка канструктара...",
+loadingForm: "Загрузка формы...",
+loadingProfile: "Загрузка профілю...",
+loadingAuth: "Загрузка аўтэнтыфікацыі...",
+option: "Варыянт {{number}}",
+unknownQuestionType: "Невядомае пытанне",
+respondentNamePlaceholder: "Імя рэспандэнта",
+backToAllResponses: "Вярнуцца да ўсіх адказаў",
+type: "Тып",
+accessDenied: "Доступ забаронены",
+unauthorizedAccess: "У вас няма правоў для доступу да гэтай старонкі.",
+goToDashboard: "Перайсці на панэль кіравання",
+sending: "Адпраўка...",
+you: "Вы",
+singleChoiceLabel: "Адзін варыянт адказу",
+multipleChoiceLabel: "Некалькі варыянтаў адказу",
+dropdownLabel: "Выпадаючы спіс",
+scaleLabel: "Шкала",
+shortTextLabel: "Кароткі тэкст",
+longTextLabel: "Доўгі тэкст",
+dateLabel: "Дата",
+timeLabel: "Час",
+fileUploadLabel: "Загрузка файла",
+sectionLabel: "Раздзел",
+descriptionLabel: "Апісанне",
+imageVideoLabel: "Выява/Відэа",
+openAiAssistant: "Адкрыць AI-памочнік",
+openAnalytics: "Адкрыць Аналітыку",
+company: "Кампанія",
+locale: "be-BY",
+copyFailed: "Не ўдалося скапіяваць тэкст.",
+next: "Далей"
+},
+auth: {
+login: "Уваход",
+register: "Рэгістрацыя",
+email: "Электронная пошта",
+password: "Пароль",
+confirmPassword: "Пацверджанне пароля",
+agreeTermsPrefix: "Я згодны з ",
+agreeTermsAnd: " і ",
+agreeTermsSuffix: " сэрвісу.",
+privacyPolicy: "Палітыка прыватнасці",
+termsOfService: "Умовы выкарыстання ",
+passwordMismatch: "Паролі не супадаюць",
+agreeTermsRequired: "Вы павінны пагадзіцца з Палітыкай прыватнасці і Умовамі выкарыстання.",
+userExists: "Карыстальнік з такім Email ужо існуе",
+companyExists: "Кампанія з такім Email ужо існуе",
+invalidCredentials: "Няправільныя ўліковыя даныя",
+noAccount: "Яшчэ няма акаўнта?",
+alreadyHaveAccount: "Ужо ёсць рахунак?",
+accountLocked: "Акаўнт заблакаваны. Паўтарыце спробу праз {{timeLeft}} хвілін.",
+noCompanyAccount: "Яшчэ няма акаўнта кампаніі?",
+registerCompany: "Зарэгістраваць кампанію",
+companyName: "Назва кампаніі",
+accountDeactivated: "Ваш акаўнт дэактываваны. Калі ласка, звяжыцеся з адміністратарам вашай кампаніі."
+},
+dashboard: {
+dashboard: "Панэль кіравання",
+myProjects: "Мае праекты",
+createProject: "Стварыць новы праект",
+projectName: "Назва праекта",
+projectNamePlaceholder: "Увядзіце назву праекта",
+projectDescription: "Апісанне праекта",
+projectDescriptionPlaceholder: "Увядзіце апісанне праекта",
+formsCount: "Формаў: {{count}}",
+viewForms: "Прагледзець формы",
+noProjects: "У вас пакуль няма праектаў. Націсніце 'Стварыць новы праект', каб пачаць!",
+projectForms: "Формы праекта",
+createForm: "Стварыць новую форму",
+noFormsInProject: "У гэтым праекце пакуль няма формаў. Націсніце 'Стварыць новую форму', каб пачаць!",
+formStatusDraft: "Чарнавік",
+formStatusActive: "Актыўная",
+formStatusCompleted: "Завершана",
+responses: "Адказы",
+lastResponse: "Апошні адказ",
+viewResponses: "Прагледзець адказы",
+editForm: "Рэдагаваць",
+deleteForm: "Выдаліць",
+forms: "Формы",
+projectNotFound: "Праект не знойдзены.",
+projectNameRequired: "Назва праекта абавязковая.",
+projectCreatedSuccess: "Праект паспяхова створаны!",
+projectCreateError: "Не ўдалося стварыць праект.",
+projectDeletedSuccess: "Праект паспяхова выдалены!",
+projectDeleteError: "Не ўдалося выдаліць праект.",
+analytics: "Аналітыка"
+},
+company: {
+companyDashboard: "Панэль кіравання кампаніі",
+allCompanyProjects: "Усе праекты кампаніі",
+manageEmployees: "Кіраванне супрацоўнікамі",
+noProjectsYet: "У вашай кампаніі пакуль няма праектаў. Супрацоўнікі могуць ствараць праекты.",
+accessDenied: "Доступ забаронены: Вы не з'яўляецеся кампаніяй.",
+companyNotFound: "Кампанія не знойдзена.",
+companyDetails: "Дэталі кампаніі",
+companyName: "Назва кампаніі",
+companyEmail: "Email кампаніі",
+enterCompanyName: "Увядзіце назву кампаніі",
+profile: "Профіль кампаніі",
+employees: "Супрацоўнікі",
+companyEmployees: "Супрацоўнікі кампаніі",
+addEmployee: "Дадаць супрацоўніка",
+errorLoadingEmployees: "Не ўдалося загрузіць спіс супрацоўнікаў.",
+employeeAddedSuccess: "Супрацоўнік паспяхова дададзены!",
+addEmployeeError: "Памылка пры даданні супрацоўніка.",
+noEmployeesYet: "У вашай кампаніі пакуль няма супрацоўнікаў.",
+confirmDeleteEmployee: "Вы ўпэўнены, што хочаце выдаліць супрацоўніка '{{employeeEmail}}'?",
+employeeDeletedSuccess: "Супрацоўнік паспяхова выдалены!",
+deleteEmployeeError: "Памылка пры выдаленні супрацоўніка.",
+editEmployee: "Рэдагаваць супрацоўніка: {{employeeName}}",
+employeeUpdatedSuccess: "Даныя супрацоўніка паспяхова абноўлены!",
+updateEmployeeError: "Памылка пры абнаўленні даных супрацоўніка.",
+backToCompanyDashboard: "Вярнуцца на панэль кіравання кампаніі",
+companyRegisterDescription: "Зарэгіструйце сваю кампанію, каб пачаць ствараць праекты і формы, а таксама кіраваць супрацоўнікамі.",
+status: "Статус",
+statusActive: "Актыўны",
+statusDeactivated: "Дэактываваны",
+confirmDeactivateEmployee: "Вы ўпэўнены, што хочаце дэактываваць супрацоўніка? Ён не зможа ўвайсці ў сістэму.",
+confirmActivateEmployee: "Вы ўпэўнены, што хочаце актываваць супрацоўніка '{{employeeEmail}}'?",
+employeeDeactivatedSuccess: "Супрацоўнік дэактываваны.",
+employeeActivatedSuccess: "Супрацоўнік актываваны.",
+deactivateEmployee: "Дэактываваць",
+activateEmployee: "Актываваць",
+leaveBlankForNoPasswordChange: "Пакіньце пустым, калі не хочаце мяняць пароль.",
+isActiveHelp: "Калі знята, супрацоўнік не зможа ўвайсці ў сістэму.",
+downloadEmployeeList: "Спампаваць спіс карыстальнікаў",
+searchByEmailOrName: "Пошук па email і ПІБ",
+noEmployeesFound: "Супрацоўнікі не знойдзены.",
+employeeListFor: "Спіс супрацоўнікаў для кампаніі",
+reportGeneratedOn: "Справаздача згенеравана",
+employeeListFileName: "Спіс_супрацоўнікаў"
+},
+project: {
+createdBy: "Створана",
+manageCollaborators: "Кіраванне супрацоўнікамі",
+selectEmployeesForProject: "Выберыце супрацоўнікаў, якія будуць працаваць над гэтым праектам:",
+collaboratorsUpdatedSuccess: "Спіс супрацоўнікаў праекта абноўлены!",
+collaboratorsUpdateError: "Памылка пры абнаўленні спісу супрацоўнікаў праекта."
+},
+form: {
+createdBy: "Створана",
+aiAssistButton: "AI Асістэнт"
+},
+formBuilder: {
+formBuilder: "Канструктар форм",
+questionTypes: "Тыпы пытанняў",
+shortText: "Кароткі тэкст",
+shortTextPlaceholder: "Тэкст пытання (напрыклад: Ваша імя?)",
+singleChoicePlaceholder: "Тэкст пытання (напрыклад: Ваш любімы колер?)",
+multipleChoicePlaceholder: "Тэкст пытання (напрыклад: Што вам цікава?)",
+dropdownPlaceholder: "Тэкст пытання (напрыклад: Выберыце катэгорыю)",
+datePlaceholder: "Тэкст пытання (напрыклад: Дата падзеі)",
+timePlaceholder: "Тэкст пытання (напрыклад: Час сустрэчы)",
+fileUploadPlaceholder: "Тэкст пытання (напрыклад: Прымацуйце дакумент)",
+longText: "Доўгі тэкст (абзац)",
+longTextPlaceholder: "Тэкст пытання (напрыклад: Вашы каментарыі?)",
+singleChoice: "Адзін варыянт адказу",
+multipleChoice: "Некалькі варыянтаў адказу (сцяжкі)",
+dropdown: "Выпадаючы спіс",
+scale: "Шкала",
+date: "Дата",
+time: "Час",
+fileUpload: "Загрузка файла",
+mediaDescriptionPlaceholder: "Подпіс да выявы/відэа",
+mediaUrlPlaceholder: "https://example.com/image.jpg",
+scalePlaceholder: "Тэкст пытання (напрыклад: 'Наколькі вы задаволены?')",
+section: "Раздзел",
+sectionPlaceholder: "Назва раздзела",
+sectionDescriptionPlaceholder: "Апісанне раздзела (неабавязкова)",
+description: "Апісанне",
+descriptionPlaceholder: "Увядзіце тэкст апісання",
+imageVideo: "Выява/Відэа",
+aiAssistant: "AI-памочнік",
+aiAssistantGenerate: "AI-памочнік: Стварыць форму",
+aiDescriptionPrompt: "Апішыце мэту формы, аўдыторыю і прыкладную тэматыку",
+aiDescriptionPromptRequired: "Калі ласка, апішыце мэту формы для AI-памочніка.",
+aiDescriptionExample: "Напрыклад: 'Апытанне задаволенасці кліентаў пасля пакупкі смартфона'",
+generateForm: "Стварыць форму",
+aiFormGenerated: "AI-памочнік згенераваў чарнавік формы! Націсніце 'Захаваць' для стварэння формы.",
+aiGeneratedFormDefaultTitle: "Згенераваная форма",
+aiGeneratedFormDefaultDescription: "Апісанне згенераванай формы ад AI",
+aiGenerationError: "Памылка пры генерацыі формы AI-памочнікам.",
+questionSettings: "Налады элемента",
+selectQuestionToConfigure: "Выберыце пытанне ў працоўнай вобласці, каб наладзіць яго.",
+requiredQuestion: "Абавязковае пытанне",
+options: "Варыянты адказаў:",
+addOption: "Дадаць варыянт",
+optionPlaceholder: "Варыянт {{number}}",
+scaleStart: "Пачатак шкалы (напрыклад, 1):",
+scaleEnd: "Канец шкалы (напрыклад, 5):",
+mediaDescription: "Апісанне медыя:",
+mediaUrl: "URL Выявы/Відэа:",
+piiWarning: "Гэта поле можа збіраць персанальныя даныя. Пераканайцеся, што рэспандэнты праінфармаваныя і далі згоду.",
+emptyWorkspace: "Пачніце з дадання пытанняў з левай панэлі або выкарыстоўвайце AI-памочніка.",
+formSavedSuccess: "Форма паспяхова створана!",
+formUpdatedSuccess: "Форма паспяхова абноўлена!",
+formSaveError: "Не ўдалося захаваць форму.",
+formUpdateError: "Не ўдалося абнавіць форму.",
+formDeletedSuccess: "Форма паспяхова выдалена!",
+formDeleteError: "Не ўдалося выдаліць форму.",
+newFormTitle: "Новая форма",
+noProjectProvided: "Праект для формы не пазначаны.",
+noProjectToSave: "Немагчыма захаваць форму без прывязкі да праекта.",
+noProjectToCreateForm: "Для стварэння формы неабходна выбраць праект.",
+noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць новыя формы.",
+unsupportedMediaFormat: "Непадтрымліваемы фармат медыя-файла.",
+enableLogic: "Уключыць логіку галінавання",
+showIf: "Паказваць гэта пытанне, калі:",
+selectQuestion: "Выберыце пытанне...",
+operatorEquals: "роўна",
+operatorNotEquals: "не роўна",
+selectValue: "Выберыце значэнне...",
+enterValue: "Увядзіце значэнне",
+questionTextRequired: "Тэкст пытання не можа быць пустым",
+piiDetectedGeneric: "Выяўлены збор персанальных даных ({{type}}).",
+piiTypeContact: "Кантактныя даныя",
+piiTypeIdentity: "Асоба / Дакументы",
+piiTypeFinancial: "Фінансавыя даныя",
+piiTypeDemographic: "Дэмаграфічныя даныя",
+globalPiiWarningTitle: "Увага! Збор персанальных даных",
+globalPiiWarningText: "Мы знайшлі ў вашай форме пытанні, звязаныя з персанальнымі данымі. Рэкамендуем уключыць блок 'Згода на апрацоўку'.",
+enableConsentBlock: "Уключыць блок згоды",
+},
+formSettings: {
+    formSettings: "Налады формы",
+    formTitle: "Назва формы",
+    formTitlePlaceholder: "Увядзіце назву формы",
+    formDescription: "Апісанне формы",
+    formDescriptionPlaceholder: "Увядзіце апісанне формы",
+    responseLimit: "Абмежаванне па адказах",
+    maxResponses: "Максімальная колькасць адказаў",
+    allowOneResponse: "Дазволіць адзін адказ на карыстальніка",
+    allowOneResponseHelp: "Усталюйце 1 для абмежавання да аднаго адказу на форму.",
+    noLimit: "Без абмежаванняў",
+    startDate: "Дата пачатку",
+    endDate: "Дата заканчэння",
+    postSubmitMessage: "Паведамленне пасля адпраўкі формы",
+    message: "Паведамленне",
+    defaultThankYou: "Дзякуй за ваш адказ!",
+    privacySettings: "Налады прыватнасці",
+    collectIpAddresses: "Збіраць IP-адрасы",
+    collectIpAddressesHelp: "Уключэнне гэтай опцыі можа запатрабаваць дадатковай згоды рэспандэнтаў.",
+    displayPiiConsent: "Паказваць згоду на апрацоўку персанальных даных",
+    displayPiiConsentHelp: "Устаўляе шаблон згоды на апрацоўку ПД непасрэдна ў форму. Тэкст ніжэй:",
+    piiConsentDocumentTitle: "Згода на апрацоўку персанальных даных",
+    piiConsentDocumentText: `
+        Гэтым я, даю сваю згоду на апрацоўку маіх персанальных даных (імя, адрас электроннай пошты, IP-адрасы і іншыя даныя, прадастаўленыя ў гэтай форме) у адпаведнасці з Законам Рэспублікі Беларусь "Аб абароне персанальных даных" № 99-З ад 7 мая 2021 г.
+        <br/><br/>
+        Мэтай апрацоўкі персанальных даных з'яўляецца: збор і аналіз адказаў на гэтую форму для паляпшэння якасці паслуг і прадуктаў, а таксама для правядзення статыстычных даследаванняў.
+        <br/><br/>
+        Я азнаёмлены(а) са сваімі правамі, якія датычацца апрацоўкі персанальных даных, у тым ліку права на адкліканне згоды, атрыманне інфармацыі, змяненне і выдаленне персанальных даных.
+        <br/><br/>
+        Тэрмін захоўвання персанальных даных: да дасягнення мэт апрацоўкі або да адклікання згоды.
+        <br/><br/>
+        Я пацвярджаю, што прадастаўленыя даныя з'яўляюцца дакладнымі і поўнымі.
+    `,
+    saveSettings: "Захаваць налады",
+    titleRequired: "Назва формы абавязковая.",
+    settingsUpdatedPrompt: "Налады формы абноўлены!",
+    dates: "Даты актыўнасці"
+},
+publicForm: {
+    fillRequired: "Калі ласка, адкажыце на абавязковае пытанне: \"{{questionText}}\"",
+    submitError: "Памылка пры адпраўцы адказаў.",
+    formNotFound: "Форма не знойдзена або больш недаступная.",
+    notPublished: "Гэтая форма яшчэ не апублікавана.",
+    notActiveYet: "Гэтая форма яшчэ не актыўная.",
+    formClosed: "Гэтая форма зачынена.",
+    responseLimitReached: "Гэтая форма дасягнула ліміту па адказах.",
+    thankYouMessage: "Дзякуй за ваш адказ!",
+    piiConsentRequired: "Вы павінны пагадзіцца на апрацоўку персанальных даных.",
+    piiConsentCheckbox: "Я згодны на апрацоўку персанальных даных.",
+    piiConsentPrefix: "Я згодны з ",
+    piiConsentSuffix: " сэрвісу.",
+    currentScaleValue: "Бягучае значэнне: {{value}}",
+    requiredField: "Гэта поле абавязковае для запаўнення"
+},
+publishForm: {
+    publishAndDistribute: "Публікацыя і распаўсюджванне",
+    formLink: "Спасылка на форму",
+    copyLink: "Скапіяваць спасылку",
+    linkCopied: "Спасылка скапіявана!",
+    embedCode: "Код для ўбудавання",
+    copyEmbedCode: "Скапіяваць код",
+    embedCopied: "Код для ўбудавання скапіяваны!",
+    shareOnSocial: "Падзяліцца ў сацыяльных сетках:",
+    shareByEmail: "Адправіць па электроннай пошце",
+    sendEmail: "Адправіць па электроннай пошце",
+    checkOutMyForm: "Ацаніце маю форму: {{formTitle}}",
+    fillOutForm: "Прывітанне! Запоўні маю форму: {{formLink}}",
+},
+profile: {
+    profile: "Профіль",
+    yourDetails: "Вашыя даныя",
+    yourEmail: "Ваш Email:",
+    name: "Імя",
+    yourName: "Ваша імя:",
+    enterYourName: "Увядзіце ваша імя",
+    changePassword: "Змяніць пароль",
+    newPassword: "Новы пароль",
+    enterNewPassword: "Увядзіце новы пароль",
+    confirmNewPassword: "Пацвердзіце новы пароль",
+    confirmYourNewPassword: "Пацвердзіце ваш новы пароль",
+    updateProfile: "Абнавіць профіль",
+    profileUpdated: "Профіль паспяхова абноўлены!",
+    emailTaken: "Email ужо заняты.",
+    passwordsDoNotMatch: "Новыя паролі не супадаюць.",
+    noChangesDetected: "Змены не знойдзены.",
+    updateProfileError: "Памылка пры абнаўленні профілю.",
+    userNotFound: "Карыстальнік не знойдзены.",
+    uploadAvatar: "Загрузіць аватар",
+    avatarUploadSuccess: "Аватар паспяхова загружаны!",
+    avatarUploadError: "Памылка пры загрузцы аватара.",
+    phone: "Тэлефон",
+    address: "Адрас"
+},
+aiAssistant: {
+    exploreCapabilities: "Вывучыце магчымасці AI-памочніка для генерацыі форм і аналізу даных.",
+    selectProjectForm: "Выберыце праект і форму для ўзаемадзеяння з ІІ.",
+    project: "Праект",
+    form: "Форма",
+    startChat: "Пачніце дыялог з ІІ, задаўшы пытанне пра форму.",
+    sendMessage: "Адправіць",
+    yourMessage: "Ваша паведамленне...",
+    loadingResponse: "ІІ генеруе адказ...",
+    chatPlaceholder: "Спытайце што-небудзь пра гэтую форму...",
+    chatError: "Памылка пры ўзаемадзеянні з ІІ-асістэнтам.",
+    chatWithAI: "Чат з AI-асістэнтам",
+    aiName: "AI-асістэнт",
+    noFormSelected: "Калі ласка, выберыце праект і форму, каб пачаць чат.",
+    projectNotFound: "Праект не знойдзены.",
+    formNotFound: "Форма не знойдзена.",
+    errorLoadingHistory: "Не ўдалося загрузіць гісторыю чата."
+},
+analytics: {
+    dataInsights: "Тут будуць прадстаўлены аналітычныя даныя па формах.",
+    analytics: "Аналітыка",
+    selectContext: "Выберыце кантэкст аналітыкі:",
+    project: "Праект",
+    form: "Форма",
+    allProjects: "Усе праекты",
+    allFormsInProject: "Усе формы ў праекце",
+    projectOverview: "Агляд праектаў (Колькасць форм і адказаў)",
+    formsInProject: "Формы ў праекце '{{projectName}}'",
+    responsesForForm: "Адказы для формы '{{formTitle}}'",
+    formsCount: "Колькасць форм",
+    totalResponses: "Усяго адказаў",
+    responsesCount: "Колькасць адказаў",
+    responsesOverTime: "Адказы па часе",
+    scaleValue: "Значэнне шкалы",
+    noDataAvailable: "Даныя для аналітыкі адсутнічаюць.",
+    projectNotFound: "Праект не знойдзены.",
+    formNotFound: "Форма не знойдзена.",
+    errorLoadingResponsesBreakdown: "Не ўдалося загрузіць дэталі адказаў.",
+    noResponsesYet: "На гэтую форму пакуль няма адказаў."
+},
+settings: {
+    generalSettings: "Агульныя налады аккаунта і сэрвісу.",
+    stub: "Заглушка",
+    theme: "Тэма афармлення (У распрацоўцы)",
+    language: "Мова",
+    notifications: "Апавяшчэнні",
+    accountSecurity: "Бяспека акаўнта (У распрацоўцы)",
+    darkMode: "Цёмны рэжым",
+    lightMode: "Светлы рэжым",
+    russian: "Руская",
+    belarusian: "Беларуская",
+    sendEmailNotifications: "Адпраўляць апавяшчэнні на Email",
+    twoFactorAuth: "Двухфактарная аўтэнтыфікацыя",
+    twoFactorAuthEnabledHelp: "Двухфактарная аўтэнтыфікацыя ўключана. Для змены звярніцеся ў падтрымку.",
+    twoFactorAuthDisabledHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта.",
+    twoFactorAuthEmployeeHelp: "Двухфактарная аўтэнтыфікацыя даступная толькі для акаўнтаў кампаній.",
+    twoFactorAuthCompanyHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта кампаніі.",
+    enable: "Уключыць",
+    disable: "Адключыць",
+    settingSaved: "Налады захаваны!"
+},
+notFound: {
+    title: "Старонка не знойдзена",
+    message: "На жаль, запытаная вамі старонка не існуе."
+},
+responses: {
+    responsesForForm: "Адказы для формы",
+    backToProjectForms: "Вярнуцца да форм праекта",
+    allResponses: "Усе адказы",
+    noResponsesYet: "Пакуль няма адказаў на гэтую форму.",
+    submittedAt: "Адпраўлена",
+    ipNotCollected: "IP не сабраны",
+    viewDetails: "Прагледзець дэталі",
+    singleResponse: "Асобны адказ",
+    backToAllResponses: "Вярнуцца да ўсіх адказаў",
+    responseDetails: "Дэталі адказу",
+    answers: "Адказы",
+    unknownQuestion: "Невядомае пытанне",
+    noAnswer: "Няма адказу",
+    noAnswerableQuestions: "На гэтай форме няма пытанняў, якія патрабуюць адказаў.",
+    responseNotFound: "Адказ не знойдзены або больш недаступны.",
+    csvExportSuccess: "Адказы паспяхова экспартаваны ў CSV!",
+    csvExportError: "Памылка пры экспарце адказаў у CSV.",
+    exportCsv: "Экспарт у CSV",
+},
+footer: {
+    companyName: "BelForms",
+    allRightsReserved: "Усе правы абаронены",
+},
+aboutDeveloper: {
+    title: "Пра распрацоўшчыка",
+    infoSectionTitle: "Інфармацыя пра распрацоўшчыка",
+    developerName: "Імя распрацоўшчыка",
+    nameValue: "Ілья",
+    projectCreated: "Праект створаны",
+    projectDate: "Лістапад 2025",
+    contactEmail: "Кантактны Email",
+    emailValue: "spaskyilya@gmail.com",
+    techStack: "Тэхналогіі",
+    projectDescriptionTitle: "Удзельнічалі ў распрацоўцы",
+    projectDescriptionText: "Леанід (праца над ІІ) і Уладзіслаў (кібербяспека)."
+},
+privacyPolicy: {
+    fullText: `
+        <h3>Палітыка прыватнасці сэрвісу BelForms</h3>
+        <p>Дата ўступлення ў сілу: 10 лютага 2026 г.</p>
+        <p>Гэтая Палітыка прыватнасці апісвае, як ТАА «СЕЙМ-ТЭХ» (далей «Кампанія», «мы», «нас» або «наш») збірае, выкарыстоўвае і раскрывае інфармацыю пра вас праз наш вэб-сайт bellforms.tech і звязаныя з ім паслугі (сумесна званыя «Сэрвіс»).</p>
 
-    },
-    formSettings: {
-        formSettings: "Налады формы",
-        formTitle: "Назва формы",
-        formTitlePlaceholder: "Увядзіце назву формы",
-        formDescription: "Апісанне формы",
-        formDescriptionPlaceholder: "Увядзіце апісанне формы",
-        responseLimit: "Абмежаванне па адказах",
-        maxResponses: "Максімальная колькасць адказаў",
-        allowOneResponse: "Дазволіць адзін адказ на карыстальніка",
-        allowOneResponseHelp: "Усталюйце 1 для абмежавання да аднаго адказу на форму.",
-        noLimit: "Без абмежаванняў",
-        startDate: "Дата пачатку",
-        endDate: "Дата заканчэння",
-        postSubmitMessage: "Паведамленне пасля адпраўкі формы",
-        message: "Паведамленне",
-        defaultThankYou: "Дзякуй за ваш адказ!",
-        privacySettings: "Налады прыватнасці",
-        collectIpAddresses: "Збіраць IP-адрасы",
-        collectIpAddressesHelp: "Уключэнне гэтай опцыі можа запатрабаваць дадатковай згоды рэспандэнтаў.",
-        displayPiiConsent: "Паказваць згоду на апрацоўку персанальных даных",
-        displayPiiConsentHelp: "Устаўляе шаблон згоды на апрацоўку ПД непасрэдна ў форму. Тэкст ніжэй:",
-        piiConsentDocumentTitle: "Згода на апрацоўку персанальных даных",
-        piiConsentDocumentText: `
-            Гэтым я, даю сваю згоду на апрацоўку маіх персанальных даных (імя, адрас электроннай пошты, IP-адрас і іншыя даныя, прадастаўленыя ў гэтай форме) у адпаведнасці з Законам Рэспублікі Беларусь "Аб абароне персанальных даных" № 99-З ад 7 мая 2021 г.
-            <br/><br/>
-            Мэтай апрацоўкі персанальных даных з'яўляецца: збор і аналіз адказаў на гэтую форму для паляпшэння якасці паслуг і прадуктаў, а таксама для правядзення статыстычных даследаванняў.
-            <br/><br/>
-            Я азнаёмлены(а) са сваімі правамі, якія датычацца апрацоўкі персанальных даных, у тым ліку права на адкліканне згоды, атрыманне інфармацыі, змяненне і выдаленне персанальных даных.
-            <br/><br/>
-            Тэрмін захоўвання персанальных даных: да дасягнення мэт апрацоўкі або да адклікання згоды.
-            <br/><br/>
-            Я пацвярджаю, што прадастаўленыя даныя з'яўляюцца дакладнымі і поўнымі.
-        `,
-        saveSettings: "Захаваць налады",
-        titleRequired: "Назва формы абавязковая.",
-        settingsUpdatedPrompt: "Налады формы абноўлены!",
-        dates: "Даты актыўнасці"
-    },
-    publicForm: {
-        fillRequired: "Калі ласка, адкажыце на абавязковае пытанне: \"{{questionText}}\"",
-        submitError: "Памылка пры адпраўцы адказаў.",
-        formNotFound: "Форма не знойдзена або больш недаступная.",
-        notPublished: "Гэтая форма яшчэ не апублікавана.",
-        notActiveYet: "Гэтая форма яшчэ не актыўная.",
-        formClosed: "Гэтая форма зачынена.",
-        responseLimitReached: "Гэтая форма дасягнула ліміту па адказах.",
-        thankYouMessage: "Дзякуй за ваш адказ!",
-        piiConsentRequired: "Вы павінны пагадзіцца на апрацоўку персанальных даных.",
-        piiConsentCheckbox: "Я згодны на апрацоўку персанальных даных.",
-        piiConsentPrefix: "Я згодны з ",
-        piiConsentSuffix: " сэрвісу.",
-        currentScaleValue: "Бягучае значэнне: {{value}}",
-        requiredField: "Гэта поле абавязковае для запаўнення"
-    },
-    publishForm: {
-        publishAndDistribute: "Публікацыя і распаўсюджванне",
-        formLink: "Спасылка на форму",
-        copyLink: "Скапіяваць спасылку",
-        linkCopied: "Спасылка скапіявана!",
-        embedCode: "Код для ўбудавання",
-        copyEmbedCode: "Скапіяваць код",
-        embedCopied: "Код для ўбудавання скапіяваны!",
-        shareOnSocial: "Падзяліцца ў сацыяльных сетках:",
-        shareByEmail: "Адправіць па электроннай пошце",
-        sendEmail: "Адправіць па электроннай пошце",
-        checkOutMyForm: "Ацаніце маю форму: {{formTitle}}",
-        fillOutForm: "Прывітанне! Запоўні маю форму: {{formLink}}",
-    },
-    profile: {
-        profile: "Профіль",
-        yourDetails: "Вашыя даныя",
-        yourEmail: "Ваш Email:",
-        name: "Імя",
-        yourName: "Ваша імя:",
-        enterYourName: "Увядзіце ваша імя",
-        changePassword: "Змяніць пароль",
-        newPassword: "Новы пароль",
-        enterNewPassword: "Увядзіце новы пароль",
-        confirmNewPassword: "Пацвердзіце новы пароль",
-        confirmYourNewPassword: "Пацвердзіце ваш новы пароль",
-        updateProfile: "Абнавіць профіль",
-        profileUpdated: "Профіль паспяхова абноўлены!",
-        emailTaken: "Email ужо заняты.",
-        passwordsDoNotMatch: "Новыя паролі не супадаюць.",
-        noChangesDetected: "Змены не знойдзены.",
-        updateProfileError: "Памылка пры абнаўленні профілю.",
-        userNotFound: "Карыстальнік не знойдзены.",
-        uploadAvatar: "Загрузіць аватар",
-        avatarUploadSuccess: "Аватар паспяхова загружаны!",
-        avatarUploadError: "Памылка пры загрузцы аватара.",
-        phone: "Тэлефон",
-        address: "Адрас"
-    },
-    aiAssistant: {
-        exploreCapabilities: "Вывучыце магчымасці AI-памочніка для генерацыі форм і аналізу даных.",
-        selectProjectForm: "Выберыце праект і форму для ўзаемадзеяння з ІІ.",
-        project: "Праект",
-        form: "Форма",
-        startChat: "Пачніце дыялог з ІІ, задаўшы пытанне пра форму.",
-        sendMessage: "Адправіць",
-        yourMessage: "Ваша паведамленне...",
-        loadingResponse: "ІІ генеруе адказ...",
-        chatPlaceholder: "Спытайце што-небудзь пра гэтую форму...",
-        chatError: "Памылка пры ўзаемадзеянні з ІІ-асістэнтам.",
-        chatWithAI: "Чат з AI-асістэнтам",
-        aiName: "AI-асістэнт",
-        noFormSelected: "Калі ласка, выберыце праект і форму, каб пачаць чат.",
-        projectNotFound: "Праект не знойдзены.",
-        formNotFound: "Форма не знойдзена.",
-        errorLoadingHistory: "Не ўдалося загрузіць гісторыю чата."
-    },
-    analytics: {
-        dataInsights: "Тут будуць прадстаўлены аналітычныя даныя па формах.",
-        analytics: "Аналітыка",
-        selectContext: "Выберыце кантэкст аналітыкі:",
-        project: "Праект",
-        form: "Форма",
-        allProjects: "Усе праекты",
-        allFormsInProject: "Усе формы ў праекце",
-        projectOverview: "Агляд праектаў (Колькасць форм і адказаў)",
-        formsInProject: "Формы ў праекце '{{projectName}}'",
-        responsesForForm: "Адказы для формы '{{formTitle}}'",
-        formsCount: "Колькасць форм",
-        totalResponses: "Усяго адказаў",
-        responsesCount: "Колькасць адказаў",
-        responsesOverTime: "Адказы па часе",
-        scaleValue: "Значэнне шкалы",
-        noDataAvailable: "Даныя для аналітыкі адсутнічаюць.",
-        projectNotFound: "Праект не знойдзены.",
-        formNotFound: "Форма не знойдзена.",
-        errorLoadingResponsesBreakdown: "Не ўдалося загрузіць дэталі адказаў.",
-        noResponsesYet: "На гэтую форму пакуль няма адказаў."
-    },
-    settings: {
-        generalSettings: "Агульныя налады аккаунта і сэрвісу.",
-        stub: "Заглушка",
-        theme: "Тэма афармлення (У распрацоўцы)",
-        language: "Мова",
-        notifications: "Апавяшчэнні",
-        accountSecurity: "Бяспека акаўнта (У распрацоўцы)",
-        darkMode: "Цёмны рэжым",
-        lightMode: "Светлы рэжым",
-        russian: "Руская",
-        belarusian: "Беларуская",
-        sendEmailNotifications: "Адпраўляць апавяшчэнні на Email",
-        twoFactorAuth: "Двухфактарная аўтэнтыфікацыя",
-        twoFactorAuthEnabledHelp: "Двухфактарная аўтэнтыфікацыя ўключана. Для змены звярніцеся ў падтрымку.",
-        twoFactorAuthDisabledHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта.",
-        twoFactorAuthEmployeeHelp: "Двухфактарная аўтэнтыфікацыя даступная толькі для акаўнтаў кампаній.",
-        twoFactorAuthCompanyHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта кампаніі.",
-        enable: "Уключыць",
-        disable: "Адключыць",
-        settingSaved: "Налады захаваны!"
-    },
-    notFound: {
-        title: "Старонка не знойдзена",
-        message: "На жаль, запытаная вамі старонка не існуе."
-    },
-    responses: {
-        responsesForForm: "Адказы для формы",
-        backToProjectForms: "Вярнуцца да форм праекта",
-        allResponses: "Усе адказы",
-        noResponsesYet: "Пакуль няма адказаў на гэтую форму.",
-        submittedAt: "Адпраўлена",
-        ipNotCollected: "IP не сабраны",
-        viewDetails: "Прагледзець дэталі",
-        singleResponse: "Асобны адказ",
-        backToAllResponses: "Вярнуцца да ўсіх адказаў",
-        responseDetails: "Дэталі адказу",
-        answers: "Адказы",
-        unknownQuestion: "Невядомае пытанне",
-        noAnswer: "Няма адказу",
-        noAnswerableQuestions: "На гэтай форме няма пытанняў, якія патрабуюць адказаў.",
-        responseNotFound: "Адказ не знойдзены або больш недаступны.",
-        csvExportSuccess: "Адказы паспяхова экспартаваны ў CSV!",
-        csvExportError: "Памылка пры экспарце адказаў у CSV.",
-        exportCsv: "Экспарт у CSV",
-    },
-    footer: {
-        companyName: "SEIM",
-        allRightsReserved: "Усе правы абаронены",
-    },
-    aboutDeveloper: {
-        title: "Пра распрацоўшчыка",
-        infoSectionTitle: "Інфармацыя пра распрацоўшчыка",
-        developerName: "Імя распрацоўшчыка",
-        nameValue: "Ілья",
-        projectCreated: "Праект створаны",
-        projectDate: "Лістапад 2025",
-        contactEmail: "Кантактны Email",
-        emailValue: "spaskyilya@gmail.com",
-        techStack: "Тэхналогіі",
-        projectDescriptionTitle: "Удзельнічалі ў распрацоўцы",
-        projectDescriptionText: "Леанід (праца над ІІ) і Уладзіслаў (кібербяспека)."
-    },
-    privacyPolicy: {
-        fullText: `
-            <h3>Палітыка прыватнасці SEIM</h3>
-            <p>Дата ўступлення ў сілу: 24 лістапада 2025 г.</p>
-            <p>Гэтая Палітыка прыватнасці апісвае, як [Назва вашай кампаніі] (далей «Кампанія», «мы», «нас» або «наш») збірае, выкарыстоўвае і раскрывае інфармацыю пра вас праз наш вэб-сайт [ваш_дамен.com] і звязаныя з ім паслугі (сумесна званыя «Сэрвіс»).</p>
+        <h4>1. Інфармацыя, якую мы збіраем</h4>
+        <p>Мы збіраем інфармацыю, якую вы прадастаўляеце нам наўпрост, калі вы:</p>
+        <ul>
+            <li>Рэгіструецеся для выкарыстання Сэрвісу (імя кампаніі, адрас электроннай пошты, пароль).</li>
+            <li>Ствараеце і кіруеце праектамі і формамі (назвы праектаў, апісанні, структура форм, пытанні).</li>
+            <li>Дадаеце супрацоўнікаў у вашу кампанію (імя, адрас электроннай пошты супрацоўнікаў).</li>
+            <li>Узаемадзейнічаеце з AI-памочнікам (вашыя запыты і кантэкст формы).</li>
+            <li>Адпраўляеце адказы на формы (адказы на пытанні формы, IP-адрас, калі ўключаны збор).</li>
+            <li>Загружаеце аватары або іншыя файлы (выявы).</li>
+        </ul>
+        <p>Мы таксама можам збіраць некаторую інфармацыю аўтаматычна, калі вы выкарыстоўваеце Сэрвіс, такую як:</p>
+        <ul>
+            <li>Даныя пра прыладу і выкарыстанне (тып прылады, аперацыйная сістэма, браўзер, IP-адрас, даты і час доступу, наведаныя старонкі, час, праведзены ў Сэрвісе).</li>
+            <li>Інфармацыя пра месцазнаходжанне (агульная інфармацыя пра месцазнаходжанне, атрыманая з вашага IP-адрасу).</li>
+        </ul>
 
-            <h4>1. Інфармацыя, якую мы збіраем</h4>
-            <p>Мы збіраем інфармацыю, якую вы прадастаўляеце нам наўпрост, калі вы:</p>
-            <ul>
-                <li>Рэгіструецеся для выкарыстання Сэрвісу (імя, адрас электроннай пошты, пароль).</li>
-                <li>Ствараеце і кіруеце праектамі і формамі (назвы праектаў, апісанні, структура форм, пытанні).</li>
-                <li>Дадаеце супрацоўнікаў у вашу кампанію (імя, адрас электроннай пошты супрацоўнікаў).</li>
-                <li>Узаемадзейнічаеце з AI-памочнікам (вашыя запыты і кантэкст формы).</li>
-                <li>Адпраўляеце адказы на формы (адказы на пытанні формы, IP-адрас, калі ўключаны збор).</li>
-                <li>Загружаеце аватары або іншыя файлы (выявы).</li>
-            </ul>
-            <p>Мы таксама можам збіраць некаторую інфармацыю аўтаматычна, калі вы выкарыстоўваеце Сэрвіс, такую як:</p>
-            <ul>
-                <li>Даныя пра прыладу і выкарыстанне (тып прылады, аперацыйная сістэма, браўзер, IP-адрас, даты і час доступу, наведаныя старонкі, час, праведзены ў Сэрвісе).</li>
-                <li>Інфармацыя пра месцазнаходжанне (агульная інфармацыя пра месцазнаходжанне, атрыманая з вашага IP-адрасу).</li>
-            </ul>
+        <h4>2. Як мы выкарыстоўваем вашу інфармацыю</h4>
+        <p>Мы выкарыстоўваем інфармацыю, якую збіраем, для розных мэт, у тым ліку для:</p>
+        <ul>
+            <li>Прадастаўлення, падтрымання і паляпшэння нашага Сэрвісу.</li>
+            <li>Кіравання вашым уліковым запісам і прадастаўлення вам доступу да функцый Сэрвісу.</li>
+            <li>Персаналізацыі вашага вопыту ў Сэрвісе.</li>
+            <li>Адпраўкі вам апавяшчэнняў, тэхнічных паведамленняў, абнаўленняў, папярэджанняў аб бяспецы і адміністрацыйных паведамленняў.</li>
+            <li>Адказу на вашыя каментарыі, пытанні і запыты падтрымкі.</li>
+            <li>Маніторынгу і аналізу тэндэнцый, выкарыстання і актыўнасці ў сувязі з нашым Сэрвісам.</li>
+            <li>Выяўлення, расследавання і прадухілення махлярскіх, несанкцыянаваных або незаконных дзеянняў.</li>
+        </ul>
 
-            <h4>2. Як мы выкарыстоўваем вашу інфармацыю</h4>
-            <p>Мы выкарыстоўваем інфармацыю, якую збіраем, для розных мэт, у тым ліку для:</p>
-            <ul>
-                <li>Прадастаўлення, падтрымання і паляпшэння нашага Сэрвісу.</li>
-                <li>Кіравання вашым уліковым запісам і прадастаўлення вам доступу да функцый Сэрвісу.</li>
-                <li>Персаналізацыі вашага вопыту ў Сэрвісе.</li>
-                <li>Адпраўкі вам апавяшчэнняў, тэхнічных паведамленняў, абнаўленняў, папярэджанняў аб бяспецы і адміністрацыйных паведамленняў.</li>
-                <li>Адказу на вашыя каментарыі, пытанні і запыты падтрымкі.</li>
-                <li>Маніторынгу і аналізу тэндэнцый, выкарыстання і актыўнасці ў сувязі з нашым Сэрвісам.</li>
-                <li>Выяўлення, расследавання і прадухілення махлярскіх, несанкцыянаваных або незаконных дзеянняў.</li>
-            </ul>
+        <h4>3. Абмен інфармацыяй</h4>
+        <p>Мы можам перадаваць інфармацыю пра вас у наступных выпадках:</p>
+        <ul>
+            <li><strong>З пастаўшчыкамі паслуг:</strong> Мы можам дзяліцца вашай інфармацыяй з трэцімі пастаўшчыкамі паслуг, якія выконваюць паслугі ад нашага імя, такія як хостынг, аналіз даных, апрацоўка плацяжоў і падтрымка кліентаў.</li>
+            <li><strong>У сувязі з дзелавымі аперацыямі:</strong> Калі мы ўдзельнічаем у зліцці, набыцці, фінансаванні, продажы актываў або пераходзе Сэрвісу да іншага пастаўшчыка, ваша інфармацыя можа быць раскрыта або перададзена ў рамках гэтай здзелкі.</li>
+            <li><strong>Для захавання закона:</strong> Мы можам раскрываць вашу інфармацыю, калі таго патрабуе закон, напрыклад, у адказ на позвы ў суд, пастановы суда або запыты ўрада.</li>
+            <li><strong>З вашай згоды:</strong> Мы можам перадаваць вашу інфармацыю з вашай згоды або па вашым указанні.</li>
+        </ul>
 
-            <h4>3. Абмен інфармацыяй</h4>
-            <p>Мы можам перадаваць інфармацыю пра вас у наступных выпадках:</p>
-            <ul>
-                <li><strong>З пастаўшчыкамі паслуг:</strong> Мы можам дзяліцца вашай інфармацыяй з трэцімі пастаўшчыкамі паслуг, якія выконваюць паслугі ад нашага імя, такія як хостынг, аналіз даных, апрацоўка плацяжоў і падтрымка кліентаў.</li>
-                <li><strong>У рамках групы кампаній:</strong> Мы можам абменьвацца вашай інфармацыяй з нашымі афіляванымі асобамі і даччынымі кампаніямі.</li>
-                <li><strong>У сувязі з дзелавымі аперацыямі:</strong> Калі мы ўдзельнічаем у зліцці, набыцці, фінансаванні, продажы актываў або пераходзе Сэрвісу да іншага пастаўшчыка, ваша інфармацыя можа быць раскрыта або перададзена ў рамках гэтай здзелкі.</li>
-                <li><strong>Для захавання закона:</strong> Мы можам раскрываць вашу інфармацыю, калі таго патрабуе закон, напрыклад, у адказ на позвы ў суд, пастановы суда або запыты ўрада.</li>
-                <li><strong>З вашай згоды:</strong> Мы можам перадаваць вашу інфармацыю з вашай згоды або па вашым указанні.</li>
-            </ul>
+        <h4>4. Вашыя правы</h4>
+        <p>Вы маеце наступныя правы ў дачыненні да вашай персанальнай інфармацыі:</p>
+        <ul>
+            <li>Доступ да вашай інфармацыі, яе выпраўленне або абнаўленне.</li>
+            <li>Выдаленне вашага ўліковага запісу.</li>
+            <li>Супярэчнасць апрацоўцы вашай інфармацыі.</li>
+            <li>Запыт на абмежаванне апрацоўкі вашай інфармацыі.</li>
+            <li>Запыт на пераноснасць вашай інфармацыі.</li>
+            <li>Адкліканне вашай згоды ў любы час, калі мы спадзяемся на вашу згоду для апрацоўкі вашай інфармацыі.</li>
+        </ul>
+        <p>Для ажыццяўлення гэтых правоў, калі ласка, звяжыцеся з намі па адрасе: seimtechby@gmail.com</p>
 
-            <h4>4. Вашыя правы</h4>
-            <p>Вы маеце наступныя правы ў дачыненні да вашай персанальнай інфармацыі:</p>
-            <ul>
-                <li>Доступ да вашай інфармацыі, яе выпраўленне або абнаўленне.</li>
-                <li>Выдаленне вашага ўліковага запісу.</li>
-                <li>Супярэчнасць апрацоўцы вашай інфармацыі.</li>
-                <li>Запыт на абмежаванне апрацоўкі вашай інфармацыі.</li>
-                <li>Запыт на пераноснасць вашай інфармацыі.</li>
-                <li>Адкліканне вашай згоды ў любы час, калі мы спадзяемся на вашу згоду для апрацоўкі вашай інфармацыі.</li>
-            </ul>
-            <p>Для ажыццяўлення гэтых правоў, калі ласка, звяжыцеся з намі па адрасе [ваш_email_падтрымкі].</p>
+        <h4>5. Бяспека даных</h4>
+        <p>Мы прымаем разумныя меры для абароны інфармацыі пра вас ад страты, крадзяжу, няправільнага выкарыстання і несанкцыянаванага доступу, раскрыцця, змены і знішчэння.</p>
+        <p>Аднак ні адна перадача даных праз Інтэрнэт або сістэма электроннага захоўвання не можа быць гарантавана на 100% бяспечнай.</p>
 
-            <h4>5. Бяспека даных</h4>
-            <p>Мы прымаем разумныя меры для абароны інфармацыі пра вас ад страты, крадзяжу, няправільнага выкарыстання і несанкцыянаванага доступу, раскрыцця, змены і знішчэння. Аднак ні адна перадача даных праз Інтэрнэт або сістэма электроннага захоўвання не можа быць гарантавана на 100% бяспечнай.</p>
+        <h4>6. Змены ў Палітыцы прыватнасці</h4>
+        <p>Мы можам час ад часу абнаўляць гэтую Палітыку прыватнасці. Калі мы ўнясем істотныя змены, мы паведамім вам, размясціўшы новую Палітыку прыватнасці на гэтай старонцы і абнавіўшы дату «Дата ўступлення ў сілу».</p>
 
-            <h4>6. Змены ў Палітыцы прыватнасці</h4>
-            <p>Мы можам час ад часу абнаўляць гэтую Палітыку прыватнасці. Калі мы ўнясем істотныя змены, мы паведамім вам, размясціўшы новую Палітыку прыватнасці на гэтай старонцы і абнавіўшы дату «Дата ўступлення ў сілу».</p>
+        <h4>7. Звяжыцеся з намі</h4>
+        <p>Калі ў вас ёсць якія-небудзь пытанні адносна гэтай Палітыкі прыватнасці, калі ласка, звяжыцеся з намі: seimtechby@gmail.com</p>
+    `
+},
+termsOfService: {
+    fullText: `
+        <h3>Умовы выкарыстання сэрвісу BelForms</h3>
+        <p>Дата ўступлення ў сілу: 10 лютага 2026 г.</p>
+        <p>Сардэчна запрашаем у BelForms! Гэтыя Умовы выкарыстання («Умовы») рэгулююць ваш доступ і выкарыстанне вэб-сайта bellforms.tech і звязанага з ім праграмнага забеспячэння, функцый, кантэнту і паслуг (далей «Сэрвіс»), прадастаўленых ТАА «СЕЙМ-ТЭХ» («мы», «нас» або «наш»).</p>
+        <p>Атрымліваючы доступ або выкарыстоўваючы Сэрвіс, вы згаджаецеся выконваць гэтыя Умовы.</p>
+        <p>Калі вы не згаджаецеся з якой-небудзь часткай Умоў, вы не можаце выкарыстоўваць Сэрвіс.</p>
 
-            <h4>7. Звяжыцеся з намі</h4>
-            <p>Калі ў вас ёсць якія-небудзь пытанні адносна гэтай Палітыкі прыватнасці, калі ласка, звяжыцеся з намі:</p>
-            <p>Па электроннай пошце: [ваш_email_падтрымкі]</p>
-            <p>Па адрасе: [Ваш адрас, калі ёсць]</p>
-        `
-    },
-    termsOfService: {
-        fullText: `
-            <h3>Умовы выкарыстання сэрвісу SEIM</h3>
-            <p>Дата ўступлення ў сілу: 24 лістапада 2025 г.</p>
-            <p>Сардэчна запрашаем у SEIM! Гэтыя Умовы выкарыстання («Умовы») рэгулююць ваш доступ і выкарыстанне вэб-сайта [ваш_дамен.com] і звязанага з ім праграмнага забеспячэння, функцый, кантэнту і паслуг (далей «Сэрвіс»), прадастаўленых [Назва вашай кампаніі] («мы», «нас» або «наш»).</p>
-            <p>Атрымліваючы доступ або выкарыстоўваючы Сэрвіс, вы згаджаецеся выконваць гэтыя Умовы. Калі вы не згаджаецеся з якой-небудзь часткай Умоў, вы не можаце выкарыстоўваць Сэрвіс.</p>
+        <h4>1. Выкарыстанне Сэрвісу</h4>
+        <ul>
+            <li><strong>Права на выкарыстанне:</strong> Вы можаце выкарыстоўваць Сэрвіс толькі ў адпаведнасці з гэтымі Умовамі і ўсімі прыдатнымі законамі, правіламі і палажэннямі.</li>
+            <li><strong>Рэгістрацыя ўліковага запісу:</strong> Для доступу да некаторых функцый Сэрвісу можа спатрэбіцца рэгістрацыя ўліковага запісу.
+            <br>Вы згаджаецеся прадастаўляць дакладную, поўную і актуальную інфармацыю для вашага ўліковага запісу і аператыўна абнаўляць такую інфармацыю.
+            <br>Вы нясеце адказнасць за захаванне канфідэнцыйнасці вашай інфармацыі для ўваходу ў сістэму і за ўсе дзеянні, якія адбываюцца пад вашым уліковым запісам.</li>
+            <li><strong>Паводзіны карыстальніка:</strong> Вы згаджаецеся не выкарыстоўваць Сэрвіс для:
+                <ul>
+                    <li>Любых незаконных мэт або для заахвочвання незаконнай дзейнасці.</li>
+                    <li>Парушэння або замаху на правы іншых асоб.</li>
+                    <li>Загрузкі або распаўсюджвання шкоднаснага праграмнага забеспячэння, вірусаў або іншых шкоднасных тэхналогій.</li>
+                    <li>Парушэння бяспекі Сэрвісу або атрымання несанкцыянаванага доступу да любой часткі Сэрвісу.</li>
+                </ul>
+            </li>
+        </ul>
 
-            <h4>1. Выкарыстанне Сэрвісу</h4>
-            <ul>
-                <li><strong>Права на выкарыстанне:</strong> Вы можаце выкарыстоўваць Сэрвіс толькі ў адпаведнасці з гэтымі Умовамі і ўсімі прыдатнымі законамі, правіламі і палажэннямі.</li>
-                <li><strong>Рэгістрацыя ўліковага запісу:</strong> Для доступу да некаторых функцый Сэрвісу можа спатрэбіцца рэгістрацыя ўліковага запісу. Вы згаджаецеся прадастаўляць дакладную, поўную і актуальную інфармацыю для вашага ўліковага запісу і аператыўна абнаўляць такую інфармацыю. Вы нясеце адказнасць за захаванне канфідэнцыйнасці вашай інфармацыі для ўваходу ў сістэму і за ўсе дзеянні, якія адбываюцца пад вашым уліковым запісам.</li>
-                <li><strong>Паводзіны карыстальніка:</strong> Вы згаджаецеся не выкарыстоўваць Сэрвіс для:
-                    <ul>
-                        <li>Любых незаконных мэт або для заахвочвання незаконнай дзейнасці.</li>
-                        <li>Парушэння або замаху на правы іншых асоб.</li>
-                        <li>Загрузкі або распаўсюджвання шкоднаснага праграмнага забеспячэння, вірусаў або іншых шкоднасных тэхналогій.</li>
-                        <li>Парушэння бяспекі Сэрвісу або атрымання несанкцыянаванага доступу да любой часткі Сэрвісу.</li>
-                    </ul>
-                </li>
-            </ul>
+        <h4>2. Інтэлектуальная ўласнасць</h4>
+        <p>Увесь кантэнт, функцыі і функцыянальнасць, уключаючы, апроч іншага, тэкст, графіку, лагатыпы, значкі, выявы, а таксама іх выбар і размяшчэнне, з'яўляюцца ўласнасцю нашай кампаніі або яе ліцэнзіяраў і абаронены законам аб аўтарскім праве, таварных знаках і іншымі законамі аб інтэлектуальнай уласнасці.</p>
+        <p>Вашы праекты і формы, створаныя ў Сэрвісе, застаюцца вашай інтэлектуальнай уласнасцю, аднак вы прадастаўляеце нам ліцэнзію на іх захоўванне і апрацоўку ў рамках прадастаўлення Сэрвісу.</p>
 
-            <h4>2. Інтэлектуальная ўласнасць</h4>
-            <p>Увесь кантэнт, функцыі і функцыянальнасць, уключаючы, апроч іншага, тэкст, графіку, лагатыпы, значкі, выявы, а таксама іх выбар і размяшчэнне, з'яўляюцца ўласнасцю [Назва вашай кампаніі] або яе ліцэнзіяраў і абаронены законам аб аўтарскім праве, таварных знаках і іншымі законамі аб інтэлектуальнай уласнасці.</p>
-            <p>Вашы праекты і формы, створаныя ў Сэрвісе, застаюцца вашай інтэлектуальнай уласнасцю, аднак вы прадастаўляеце нам ліцэнзію на іх захоўванне і апрацоўку ў рамках прадастаўлення Сэрвісу.</p>
+        <h4>3. Абмежаванне адказнасці</h4>
+        <p>Сэрвіс прадастаўляецца па прынцыпе «як ёсць» і «як даступна», без якіх-небудзь гарантый, відавочных або маецца на ўвазе. Мы не гарантуем, што Сэрвіс будзе бесперабойным, бяспечным або безпамылковым.</p>
+        <p>У максімальнай ступені, дазволенай прыдатным заканадаўствам, ТАА «СЕЙМ-ТЭХ» не нясе адказнасці за любыя ўскосныя, выпадковыя, спецыяльныя, пабочныя або штрафныя страты, або любую страту прыбытку або даходаў, прама ці ўскосна.</p>
 
-            <h4>3. Абмежаванне адказнасці</h4>
-            <p>Сэрвіс прадастаўляецца па прынцыпе «як ёсць» і «як даступна», без якіх-небудзь гарантый, відавочных або маецца на ўвазе. Мы не гарантуем, што Сэрвіс будзе бесперабойным, бяспечным або безпамылковым. У максімальнай ступені, дазволенай прыдатным заканадаўствам, [Назва вашай кампаніі] не нясе адказнасці за любыя ўскосныя, выпадковыя, спецыяльныя, пабочныя або штрафныя страты, або любую страту прыбытку або даходаў, прама ці ўскосна.</p>
+        <h4>4. Змены ва Умовах</h4>
+        <p>Мы пакідаем за сабой права па ўласным меркаванні змяняць або замяняць гэтыя Умовы ў любы час.</p>
+        <p>Калі змяненне з'яўляецца істотным, мы прыкладзем разумныя намаганні, каб прадаставіць апавяшчэнне не менш чым за 30 дзён да ўступлення ў сілу любых новых умоў.</p>
+        <p>Працягваючы атрымліваць доступ або выкарыстоўваць наш Сэрвіс пасля ўступлення ў сілу гэтых змяненняў, вы згаджаецеся з перагледжанымі ўмовамі.</p>
 
-            <h4>4. Змены ва Умовах</h4>
-            <p>Мы пакідаем за сабой права па ўласным меркаванні змяняць або замяняць гэтыя Умовы ў любы час. Калі змяненне з'яўляецца істотным, мы прыкладзем разумныя намаганні, каб прадаставіць апавяшчэнне не менш чым за 30 дзён да ўступлення ў сілу любых новых умоў. Працягваючы атрымліваць доступ або выкарыстоўваць наш Сэрвіс пасля ўступлення ў сілу гэтых змяненняў, вы згаджаецеся з перагледжанымі ўмовамі.</p>
+        <h4>5. Прыдатнае права</h4>
+        <p>Гэтыя Умовы рэгулююцца і тлумачацца ў адпаведнасці з заканадаўствам Рэспублікі Беларусь, без уліку яго калізійных нормаў.</p>
 
-            <h4>5. Прыдатнае права</h4>
-            <p>Гэтыя Умовы рэгулююцца і тлумачацца ў адпаведнасці з заканадаўствам [Ваша юрысдыкцыя, напрыклад, Рэспублікі Беларусь], без уліку яго калізійных нормаў.</p>
-
-            <h4>6. Кантактная інфармацыя</h4>
-            <p>Калі ў вас ёсць якія-небудзь пытанні адносна гэтых Умоў, калі ласка, звяжыцеся з намі:</p>
-            <p>Па электроннай пошце: [ваш_email_падтрымкі]</p>
-            <p>Па адрасе: [Ваш адрас, калі ёсць]</p>
-        `
-    }
+        <h4>6. Кантактная інфармацыя</h4>
+        <p>Калі ў вас ёсць якія-небудзь пытанні адносна гэтых Умоў, калі ласка, звяжыцеся з намі: seimtechby@gmail.com</p>
+    `
+}
 };
-
 export default be;

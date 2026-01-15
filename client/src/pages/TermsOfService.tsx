@@ -7,6 +7,7 @@ import utilStyles from '../styles/Utils.module.css';
 const TermsOfService: FC = () => {
     const { t } = useI18n();
     return (
+        
         <div className={layoutStyles.mainContentNoSidebar}>
             <div className={dashboardStyles.dashboardArea}>
                 <h1 className={dashboardStyles.mainTitle}>{t('auth.termsOfService')}</h1>

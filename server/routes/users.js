@@ -1,23 +1,24 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const auth = require('../middleware/auth');
-const User = require('../models/User');
-const Company = require('../models/Company');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const { validate, addEmployeeRules } = require('../middleware/validation');
-const { sendEmail } = require('../utils/emailService');
+const auth = require("../middleware/auth");
+const User = require("../models/User");
+const Company = require("../models/Company");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const { validate, addEmployeeRules } = require("../middleware/validation");
+const { sendEmail } = require("../utils/emailService");
 
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const uploadDir = 'uploads/avatars/';
+    destination: function(req, file, cb) {
+        const uploadDir = path.join(__dirname, "../uploads/avatars/");
+
         if (!fs.existsSync(uploadDir)) {
             fs.mkdirSync(uploadDir, { recursive: true });
         }
         cb(null, uploadDir);
     },
-    filename: function (req, file, cb) {
+    filename: function(req, file, cb) {
         const entityId = req.authEntityType === 'user' ? req.user.id : req.company.id;
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
         const ext = path.extname(file.originalname);
@@ -33,23 +34,32 @@ const fileFilter = (req, file, cb) => {
         cb(new Error('Only .jpeg, .png, .gif, .webp formats are allowed!'), false);
     }
 };
-
-const upload = multer({ 
-    storage: storage, 
-    fileFilter: fileFilter, 
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
     limits: { fileSize: 1024 * 1024 * 5 }
 });
 
-router.get('/me', auth, async (req, res) => {
+
+const getBaseUrl = (req) => {
+    return process.env.NODE_ENV === 'production' && process.env.PUBLIC_DOMAIN ?
+        process.env.PUBLIC_DOMAIN :
+        `${req.protocol}://${req.get('host')}`;
+};
+
+
+router.get('/me', auth, async(req, res) => {
     if (req.authEntityType !== 'user') {
         return res.status(403).json({ msg: 'Access denied: Not an employee account' });
     }
     try {
-        const user = req.user.toObject(); 
-        delete user.password; 
+        const user = req.user.toObject();
+        delete user.password;
 
         if (user.avatarUrl) {
-            user.avatarUrl = `${req.protocol}://${req.get('host')}/${user.avatarUrl.replace(/\\/g, '/')}`;
+            if (!user.avatarUrl.startsWith('http')) {
+                user.avatarUrl = `${getBaseUrl(req)}/${user.avatarUrl.replace(/\\/g, '/')}`;
+            }
         }
         res.json(user);
     } catch (err) {
@@ -58,15 +68,16 @@ router.get('/me', auth, async (req, res) => {
     }
 });
 
-router.put('/me', auth, async (req, res) => {
+
+router.put('/me', auth, async(req, res) => {
     if (req.authEntityType !== 'user') {
         return res.status(403).json({ msg: 'Access denied: Not an employee account' });
     }
     const { name, email, password } = req.body;
 
     try {
-        let user = req.user; 
-        
+        let user = req.user;
+
         if (name !== undefined) user.name = name;
 
         if (email !== undefined && email !== user.email) {
@@ -80,7 +91,7 @@ router.put('/me', auth, async (req, res) => {
         if (password && password.length >= 6) {
             user.password = password;
         } else if (password && password.length < 6) {
-             return res.status(400).json({ msg: 'Password must be at least 6 characters' });
+            return res.status(400).json({ msg: 'Password must be at least 6 characters' });
         }
 
         await user.save();
@@ -94,7 +105,8 @@ router.put('/me', auth, async (req, res) => {
     }
 });
 
-router.put('/me/avatar', auth, upload.single('avatar'), async (req, res) => {
+
+router.put('/me/avatar', auth, upload.single('avatar'), async(req, res) => {
     if (req.authEntityType !== 'user') {
         return res.status(403).json({ msg: 'Access denied: Not an employee account' });
     }
@@ -106,16 +118,25 @@ router.put('/me/avatar', auth, upload.single('avatar'), async (req, res) => {
         let user = req.user;
 
         if (user.avatarUrl) {
-            const oldPath = path.join(__dirname, '..', '..', user.avatarUrl); 
+            let relativePath = user.avatarUrl;
+            if (relativePath.startsWith('http')) {
+                const urlParts = relativePath.split('/uploads/');
+                if (urlParts.length > 1) {
+                    relativePath = 'uploads/' + urlParts[1];
+                }
+            }
+
+            const oldPath = path.join(__dirname, '..', relativePath);
             if (fs.existsSync(oldPath)) {
-                try { fs.unlinkSync(oldPath); } catch(e) {}
+                try { fs.unlinkSync(oldPath); } catch (e) { console.error("Error deleting old avatar:", e); }
             }
         }
 
-        user.avatarUrl = req.file.path.replace(/\\/g, '/');
+        user.avatarUrl = `uploads/avatars/${req.file.filename}`;
+
         await user.save();
 
-        const fullAvatarUrl = `${req.protocol}://${req.get('host')}/${user.avatarUrl}`;
+        const fullAvatarUrl = `${getBaseUrl(req)}/${user.avatarUrl}`;
         res.json({ msg: 'Avatar updated successfully', avatarUrl: fullAvatarUrl });
     } catch (err) {
         console.error(err.message);
@@ -123,12 +144,12 @@ router.put('/me/avatar', auth, upload.single('avatar'), async (req, res) => {
     }
 });
 
-router.put('/me/settings', auth, async (req, res) => {
+
+router.put('/me/settings', auth, async(req, res) => {
     if (req.authEntityType !== 'user') {
         return res.status(403).json({ msg: 'Access denied: Not an employee account' });
     }
     const { settings } = req.body;
-
     try {
         let user = req.user;
         user.settings = settings;
@@ -140,11 +161,11 @@ router.put('/me/settings', auth, async (req, res) => {
     }
 });
 
-router.post('/company/:companyId', auth, addEmployeeRules, validate, async (req, res) => {
+
+router.post('/company/:companyId', auth, addEmployeeRules, validate, async(req, res) => {
     if (req.authEntityType !== 'company' || String(req.company._id) !== String(req.params.companyId)) {
         return res.status(403).json({ msg: 'Access denied: Not authorized to add employees to this company' });
     }
-
     const { email, password, name } = req.body;
 
     try {
@@ -158,11 +179,11 @@ router.post('/company/:companyId', auth, addEmployeeRules, validate, async (req,
             email,
             password,
             name: name || email,
-            settings: { 
-                theme: 'light', 
-                language: 'ru', 
+            settings: {
+                theme: 'light',
+                language: 'ru',
                 twoFactorAuthEnabled: false,
-                sendEmailNotifications: true // По умолчанию включено
+                sendEmailNotifications: true
             },
             isActive: true
         });
@@ -172,18 +193,18 @@ router.post('/company/:companyId', auth, addEmployeeRules, validate, async (req,
         if (company) {
             company.employeesCount = (company.employeesCount || 0) + 1;
             await company.save();
-            
+
             const loginUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/login`;
             await sendEmail(
                 email,
                 `Добро пожаловать в ${company.name || 'SEIM'}`,
                 `
-                <h3>Ваш аккаунт создан</h3>
-                <p>Вы были добавлены в систему компании <b>${company.name}</b>.</p>
-                <p><b>Ваш логин:</b> ${email}</p>
-                <p><b>Ваш пароль:</b> ${password}</p>
-                <p><a href="${loginUrl}">Войти в систему</a></p>
-                `
+            <h3>Ваш аккаунт создан</h3>
+            <p>Вы были добавлены в систему компании <b>${company.name}</b>.</p>
+            <p><b>Ваш логин:</b> ${email}</p>
+            <p><b>Ваш пароль:</b> ${password}</p>
+            <p><a href="${loginUrl}">Войти в систему</a></p>
+            `
             );
         }
 
@@ -198,7 +219,7 @@ router.post('/company/:companyId', auth, addEmployeeRules, validate, async (req,
 });
 
 
-router.get('/company/:companyId', auth, async (req, res) => {
+router.get('/company/:companyId', auth, async(req, res) => {
     if (req.authEntityType !== 'company' || String(req.company._id) !== String(req.params.companyId)) {
         return res.status(403).json({ msg: 'Access denied: Not authorized to view employees of this company' });
     }
@@ -211,12 +232,12 @@ router.get('/company/:companyId', auth, async (req, res) => {
     }
 });
 
-router.put('/company/:companyId/:userId', auth, async (req, res) => {
+
+router.put('/company/:companyId/:userId', auth, async(req, res) => {
     if (req.authEntityType !== 'company' || String(req.company._id) !== String(req.params.companyId)) {
         return res.status(403).json({ msg: 'Access denied: Not authorized to update employees of this company' });
     }
-
-    const { email, name, password, isActive } = req.body; 
+    const { email, name, password, isActive } = req.body;
     const employeeFields = {};
     if (name !== undefined) employeeFields.name = name;
     if (email !== undefined) employeeFields.email = email;
@@ -237,7 +258,7 @@ router.put('/company/:companyId/:userId', auth, async (req, res) => {
         }
 
         const oldIsActive = employee.isActive;
-        
+
         if (password) {
             employee.password = password;
         }
@@ -246,13 +267,13 @@ router.put('/company/:companyId/:userId', auth, async (req, res) => {
         if (isActive !== undefined) employee.isActive = isActive;
 
         await employee.save();
-        
+
         if (isActive !== undefined && oldIsActive !== employee.isActive) {
             const company = await Company.findById(req.params.companyId);
             if (company) {
-                if (employee.isActive) { 
+                if (employee.isActive) {
                     company.employeesCount = (company.employeesCount || 0) + 1;
-                } else { 
+                } else {
                     company.employeesCount = Math.max(0, (company.employeesCount || 0) - 1);
                 }
                 await company.save();
@@ -269,18 +290,18 @@ router.put('/company/:companyId/:userId', auth, async (req, res) => {
     }
 });
 
-router.delete('/company/:companyId/:userId', auth, async (req, res) => {
+
+router.delete('/company/:companyId/:userId', auth, async(req, res) => {
     if (req.authEntityType !== 'company' || String(req.company._id) !== String(req.params.companyId)) {
         return res.status(403).json({ msg: 'Access denied: Not authorized to deactivate employees from this company' });
     }
-
     try {
         const employee = await User.findOne({ _id: req.params.userId, company: req.params.companyId });
         if (!employee) {
             return res.status(404).json({ msg: 'Employee not found in this company' });
         }
-        
-        if (employee.isActive) { 
+
+        if (employee.isActive) {
             employee.isActive = false;
             await employee.save();
 
@@ -293,23 +314,23 @@ router.delete('/company/:companyId/:userId', auth, async (req, res) => {
         } else {
             res.status(400).json({ msg: 'Employee is already deactivated.' });
         }
-        
+
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
     }
 });
 
-router.get('/company-profile', auth, async (req, res) => {
+
+router.get('/company-profile', auth, async(req, res) => {
     if (req.authEntityType !== 'company') {
         return res.status(403).json({ msg: 'Access denied: Not a company account' });
     }
     try {
         const company = req.company.toObject();
         delete company.password;
-
         if (company.avatarUrl) {
-            company.avatarUrl = `${req.protocol}://${req.get('host')}/${company.avatarUrl.replace(/\\/g, '/')}`;
+            company.avatarUrl = `${getBaseUrl(req)}/${company.avatarUrl.replace(/\\/g, '/')}`;
         }
         res.json(company);
     } catch (err) {
@@ -318,15 +339,15 @@ router.get('/company-profile', auth, async (req, res) => {
     }
 });
 
-router.put('/company-profile', auth, async (req, res) => {
+
+router.put('/company-profile', auth, async(req, res) => {
     if (req.authEntityType !== 'company') {
         return res.status(403).json({ msg: 'Access denied: Not a company account' });
     }
     const { name, email, password, settings } = req.body;
-
     try {
         let company = req.company;
-        
+
         if (name !== undefined) company.name = name;
         if (email !== undefined && email !== company.email) {
             const existingCompany = await Company.findOne({ email });
@@ -353,7 +374,7 @@ router.put('/company-profile', auth, async (req, res) => {
     }
 });
 
-router.put('/company-profile/avatar', auth, upload.single('avatar'), async (req, res) => {
+router.put('/company-profile/avatar', auth, upload.single('avatar'), async(req, res) => {
     if (req.authEntityType !== 'company') {
         return res.status(403).json({ msg: 'Access denied: Not a company account' });
     }
@@ -361,25 +382,25 @@ router.put('/company-profile/avatar', auth, upload.single('avatar'), async (req,
         if (!req.file) {
             return res.status(400).json({ msg: 'No avatar file provided' });
         }
-
         let company = req.company;
 
         if (company.avatarUrl) {
-            const oldPath = path.join(__dirname, '..', '..', company.avatarUrl);
+            const oldPath = path.join(__dirname, '..', company.avatarUrl);
             if (fs.existsSync(oldPath)) {
-                try { fs.unlinkSync(oldPath); } catch(e) {}
+                try { fs.unlinkSync(oldPath); } catch (e) {}
             }
         }
 
-        company.avatarUrl = req.file.path.replace(/\\/g, '/');
+        company.avatarUrl = `uploads/avatars/${req.file.filename}`;
         await company.save();
 
-        const fullAvatarUrl = `${req.protocol}://${req.get('host')}/${company.avatarUrl}`;
+        const fullAvatarUrl = `${getBaseUrl(req)}/${company.avatarUrl}`;
         res.json({ msg: 'Company avatar updated successfully', avatarUrl: fullAvatarUrl });
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ msg: 'Server Error during avatar upload', error: err.message });
     }
 });
+
 
 module.exports = router;
