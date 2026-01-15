@@ -17,7 +17,7 @@ interface QuestionEditorProps {
 const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], updateQuestion, deleteQuestion, isPreview = false }) => {
     const { t } = useI18n();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    
+
     useEffect(() => {
         if (textareaRef.current) {
             textareaRef.current.style.height = "auto";
@@ -25,20 +25,10 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
         }
     }, [question.text]);
 
-    const [logic, setLogic] = useState<IConditionalLogic>(question.conditionalLogic || {
-        enabled: false,
-        triggerQuestionId: '',
-        operator: 'eq',
-        value: ''
-    });
+    const [logic, setLogic] = useState<IConditionalLogic>(question.conditionalLogic || { enabled: false, triggerQuestionId: '', operator: 'eq', value: '' });
 
     useEffect(() => {
-        setLogic(question.conditionalLogic || {
-            enabled: false,
-            triggerQuestionId: '',
-            operator: 'eq',
-            value: ''
-        });
+        setLogic(question.conditionalLogic || { enabled: false, triggerQuestionId: '', operator: 'eq', value: '' });
     }, [question.conditionalLogic]);
 
     const handleLogicChange = (field: keyof IConditionalLogic, value: any) => {
@@ -49,8 +39,8 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
 
     const availableTriggerQuestions = allQuestions.filter((q, index) => {
         const currentIndex = allQuestions.findIndex(curr => curr.id === question.id);
-        return index < currentIndex && 
-               [QUESTION_TYPES.SINGLE_CHOICE, QUESTION_TYPES.DROPDOWN].includes(q.type as any); 
+        return index < currentIndex &&
+            [QUESTION_TYPES.SINGLE_CHOICE, QUESTION_TYPES.DROPDOWN].includes(q.type as any);
     }).filter(q => q.type === QUESTION_TYPES.SINGLE_CHOICE || q.type === QUESTION_TYPES.DROPDOWN);
 
     const [touched, setTouched] = useState(false);
@@ -73,18 +63,27 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
         if (type === 'checkbox') {
             updateQuestion({ ...question, [name]: checked });
         } else if (name === 'scaleMin' || name === 'scaleMax') {
-            const numValue = parseInt(value, 10);
-            if (!isNaN(numValue)) {
-                let finalValue = numValue;
-                if (name === 'scaleMax') {
-                    if (finalValue < (question.scaleMin || 1)) finalValue = (question.scaleMin || 1); 
-                    if (finalValue > 15) finalValue = 15;
-                } else if (name === 'scaleMin') {
-                    if (finalValue < 1) finalValue = 1;
-                    if (finalValue > (question.scaleMax || 15)) finalValue = (question.scaleMax || 15); 
-                }
-                updateQuestion({ ...question, [name]: finalValue });
+            if (value === '') {
+                // @ts-ignore
+                updateQuestion({ ...question, [name]: '' });
+                return;
             }
+
+            let numValue = parseInt(value, 10);
+            if (isNaN(numValue)) return;
+
+            if (numValue < 0) numValue = 0;
+            if (numValue > 100) numValue = 100;
+
+            if (name === 'scaleMin') {
+            } else if (name === 'scaleMax') {
+                const currentMin = question.scaleMin || 0;
+                if (numValue < currentMin) {
+                }
+            }
+
+            updateQuestion({ ...question, [name]: numValue });
+
         } else {
             updateQuestion({ ...question, [name]: value });
         }
@@ -134,7 +133,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                 return <div style={{ borderBottom: '1px dotted var(--color-border)', padding: '8px 0', color: 'var(--color-text-secondary)' }}>{t('formBuilder.shortText')}</div>;
             case QUESTION_TYPES.LONG_TEXT:
                 return <div style={{ borderBottom: '1px dotted var(--color-border)', padding: '8px 0', color: 'var(--color-text-secondary)' }}>{t('formBuilder.longText')}</div>;
-            
+
             case QUESTION_TYPES.SINGLE_CHOICE:
             case QUESTION_TYPES.MULTIPLE_CHOICE:
             case QUESTION_TYPES.DROPDOWN:
@@ -145,7 +144,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                                 {question.type === QUESTION_TYPES.SINGLE_CHOICE && <input type="radio" disabled />}
                                 {question.type === QUESTION_TYPES.MULTIPLE_CHOICE && <input type="checkbox" disabled />}
                                 {question.type === QUESTION_TYPES.DROPDOWN && <span>{index + 1}.</span>}
-                                
+
                                 <input
                                     className={styles.questionEditorOptionInput}
                                     type="text"
@@ -163,19 +162,17 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                         </button>
                     </div>
                 );
-            
+
             case QUESTION_TYPES.DATE: return <input type="date" className="input" disabled />;
             case QUESTION_TYPES.TIME: return <input type="time" className="input" disabled />;
             case QUESTION_TYPES.FILE_UPLOAD: return <input type="file" className="input" disabled />;
-            
             case QUESTION_TYPES.SECTION: return null;
-            
-            case QUESTION_TYPES.DESCRIPTION: return null; 
+            case QUESTION_TYPES.DESCRIPTION: return null;
 
-            case QUESTION_TYPES.IMAGE_VIDEO: 
+            case QUESTION_TYPES.IMAGE_VIDEO:
                 return (
                     <>
-                        <input className="input" type="url" name="mediaUrl" value={question.mediaUrl || ''} onChange={handleChange} placeholder={t('formBuilder.mediaUrlPlaceholder')} style={{marginBottom: '10px'}} />
+                        <input className="input" type="url" name="mediaUrl" value={question.mediaUrl || ''} onChange={handleChange} placeholder={t('formBuilder.mediaUrlPlaceholder')} style={{ marginBottom: '10px' }} />
                         {question.mediaUrl && (
                             <div className={styles.questionEditorMediaPreview}>
                                 {isImageUrl(question.mediaUrl) ? <img src={question.mediaUrl} alt="Media" /> : isVideoUrl(question.mediaUrl) ? <video src={question.mediaUrl} controls /> : null}
@@ -183,21 +180,21 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                         )}
                     </>
                 );
-            
-            case QUESTION_TYPES.SCALE: 
+
+            case QUESTION_TYPES.SCALE:
                 return (
                     <div className={styles.questionEditorScaleRangePreview}>
-                        <span>{question.scaleMin || 1}</span>
-                        <div style={{flexGrow: 1, margin: '0 10px', borderBottom: '2px solid var(--color-border)'}}></div>
-                        <span>{question.scaleMax || 5}</span>
+                        <span>{question.scaleMin ?? 1}</span>
+                        <div style={{ flexGrow: 1, margin: '0 10px', borderBottom: '2px solid var(--color-border)' }}></div>
+                        <span>{question.scaleMax ?? 5}</span>
                     </div>
                 );
             default: return null;
         }
     };
 
-    const piiResult = ([QUESTION_TYPES.SHORT_TEXT, QUESTION_TYPES.LONG_TEXT, QUESTION_TYPES.DATE, QUESTION_TYPES.FILE_UPLOAD] as QuestionType[]).includes(question.type) 
-        ? detectPII(question.text) 
+    const piiResult = ([QUESTION_TYPES.SHORT_TEXT, QUESTION_TYPES.LONG_TEXT, QUESTION_TYPES.DATE, QUESTION_TYPES.FILE_UPLOAD] as QuestionType[]).includes(question.type)
+        ? detectPII(question.text)
         : { detected: false, type: null };
 
     const getPiiTypeLabel = (type: string | null) => {
@@ -216,21 +213,21 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
         return (
             <div className={`${styles.questionEditor} ${isPreview ? styles.questionEditorPreview : ''}`}>
                 {piiResult.detected && !isPreview && (
-                <div 
-                    className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`}
-                    style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-                >
-                    <i className="fas fa-user-shield" style={{ fontSize: '1.2em' }}></i>
-                    <div>
-                        <strong>{getPiiTypeLabel(piiResult.type)}:</strong> {t('formBuilder.piiWarning')}
+                    <div
+                        className={`${utilStyles.alert} ${utilStyles.alertWarning} ${styles.questionEditorPrivacyWarning}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                    >
+                        <i className="fas fa-user-shield" style={{ fontSize: '1.2em' }}></i>
+                        <div>
+                            <strong>{getPiiTypeLabel(piiResult.type)}:</strong> {t('formBuilder.piiWarning')}
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
 
                 {question.type !== QUESTION_TYPES.DESCRIPTION && renderTitleInput()}
-                
+
                 {question.type === QUESTION_TYPES.DESCRIPTION && (
-                     <div style={{ marginBottom: '15px' }}>
+                    <div style={{ marginBottom: '15px' }}>
                         <textarea
                             className={`${styles.questionInputMain} ${showError ? utilStyles.inputError : ''}`}
                             name="text"
@@ -246,7 +243,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                 {renderSpecificInputs()}
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--color-border)', paddingTop: '10px', marginTop: '15px' }}>
-                    <button onClick={() => deleteQuestion(question.id)} className={styles.questionEditorDeleteButton} style={{position: 'static', border: 'none', marginLeft: 'auto'}}>
+                    <button onClick={() => deleteQuestion(question.id)} className={styles.questionEditorDeleteButton} style={{ position: 'static', border: 'none', marginLeft: 'auto' }}>
                         <i className="fas fa-trash-alt"></i>
                     </button>
                     <div style={{ display: 'flex', alignItems: 'center', marginLeft: '15px', borderLeft: '1px solid var(--color-border)', paddingLeft: '15px' }}>
@@ -269,14 +266,26 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
     return (
         <div className={styles.questionEditor}>
             <p className={styles.questionEditorLabel}>{t('common.type')}: {getQuestionTypeLabel(question.type)}</p>
-            
-            
+
             {question.type === QUESTION_TYPES.SCALE && (
                 <>
                     <label className={styles.questionEditorLabel}>{t('formBuilder.scaleStart')}</label>
-                    <input className="input" type="number" name="scaleMin" value={question.scaleMin === undefined ? '' : question.scaleMin} onChange={handleChange} min="1" max="14" style={{marginBottom: '10px'}} />
+                    <input
+                        className="input"
+                        type="number"
+                        name="scaleMin"
+                        value={question.scaleMin === undefined ? '' : question.scaleMin}
+                        onChange={handleChange}
+                        style={{ marginBottom: '10px' }}
+                    />
                     <label className={styles.questionEditorLabel}>{t('formBuilder.scaleEnd')}</label>
-                    <input className="input" type="number" name="scaleMax" value={question.scaleMax === undefined ? '' : question.scaleMax} onChange={handleChange} min={(question.scaleMin || 1) + 1} max="15" />
+                    <input
+                        className="input"
+                        type="number"
+                        name="scaleMax"
+                        value={question.scaleMax === undefined ? '' : question.scaleMax}
+                        onChange={handleChange}
+                    />
                 </>
             )}
 
@@ -293,10 +302,10 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
 
                 {logic.enabled && (
                     <div style={{ marginTop: '10px', padding: '10px', backgroundColor: 'var(--color-bg-light)', borderRadius: '4px' }}>
-                        <p style={{fontSize: '0.9em', marginBottom: '5px'}}>{t('formBuilder.showIf')}:</p>
-                        <select 
-                            className="input" 
-                            value={logic.triggerQuestionId} 
+                        <p style={{ fontSize: '0.9em', marginBottom: '5px' }}>{t('formBuilder.showIf')}:</p>
+                        <select
+                            className="input"
+                            value={logic.triggerQuestionId}
                             onChange={(e) => handleLogicChange('triggerQuestionId', e.target.value)}
                             style={{ marginBottom: '5px' }}
                         >
@@ -306,7 +315,7 @@ const QuestionEditor: FC<QuestionEditorProps> = ({ question, allQuestions = [], 
                             ))}
                         </select>
 
-                        <select 
+                        <select
                             className="input"
                             value={logic.operator}
                             onChange={(e) => handleLogicChange('operator', e.target.value)}

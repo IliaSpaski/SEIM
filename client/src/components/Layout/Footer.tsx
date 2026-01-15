@@ -1,44 +1,63 @@
-import React, { FC } from 'react';
+import React, { FC, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/Layout.module.css';
-import sponsorsData from '../../data/sponsors.json';
+import API from '../../api/api';
 
+interface IFooterSponsor {
+    name: string;
+    url: string;
+}
 
 const Footer: FC = () => {
     const { t } = useI18n();
     const currentYear = new Date().getFullYear();
+    const [sponsors, setSponsors] = useState<IFooterSponsor[]>([]);
+
+    useEffect(() => {
+        const fetchSponsors = async () => {
+            try {
+                const res = await API.get('/public/forms/sponsors');
+                setSponsors(res.data);
+            } catch (err) {
+                console.error("Failed to load sponsors", err);
+            }
+        };
+        fetchSponsors();
+    }, []);
 
     return (
         <footer className={styles.footer}>
             <div className={styles.footerContent}>
-
-                <div className={styles.sponsorsBlock}>
-                    <span className={styles.sponsorsTitle}>Sponsors</span>
-                    <div className={styles.sponsorsList}>
-                        {sponsorsData.map((sponsor, index) => (
-                            <a
-                                key={index}
-                                href={sponsor.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={styles.sponsorItem}
-                            >
-                                {sponsor.name}
-                            </a>
-                        ))}
+                
+                {sponsors.length > 0 && (
+                    <div className={styles.sponsorsBlock}>
+                        <span className={styles.sponsorsTitle}>Sponsors</span>
+                        <div className={styles.sponsorsList}>
+                            {sponsors.map((sponsor, index) => (
+                                <a 
+                                    key={index} 
+                                    href={sponsor.url} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className={styles.sponsorItem}
+                                >
+                                    {sponsor.name}
+                                </a>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <div className={styles.footerLinks}>
                     <Link to="/privacy-policy" className={styles.footerLink}>{t('auth.privacyPolicy')}</Link>
                     <span className={styles.footerLinkDivider}>|</span>
                     <Link to="/terms-of-service" className={styles.footerLink}>{t('auth.termsOfService')}</Link>
                     <span className={styles.footerLinkDivider}>|</span>
-                    <Link to="/contacts" className={styles.footerLink}>Обратная связь</Link> {/* Новая ссылка */}
+                    <Link to="/contacts" className={styles.footerLink}>Обратная связь</Link>
                 </div>
 
-                <p>&copy; {currentYear} BelForms. {t('footer.allRightsReserved')}.</p> {/* Замена SEIM на BelForms */}
+                <p>&copy; {currentYear} BelForms. {t('footer.allRightsReserved')}.</p>
             </div>
         </footer>
     );

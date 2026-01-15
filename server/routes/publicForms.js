@@ -3,11 +3,29 @@ const router = express.Router();
 const Form = require('../models/Form');
 const Response = require('../models/Response');
 const User = require('../models/User'); 
+const Sponsor = require('../models/Sponsor');
 const { sendEmail } = require('../utils/emailService');
+
+const getBaseUrl = (req) => {
+    return process.env.NODE_ENV === 'production' && process.env.PUBLIC_DOMAIN
+        ? process.env.PUBLIC_DOMAIN
+        : `${req.protocol}://${req.get('host')}`;
+};
+
+router.get('/sponsors', async (req, res) => {
+    try {
+        const sponsors = await Sponsor.find({ showInFooter: true }).select('name url');
+        res.json(sponsors);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server Error');
+    }
+});
 
 router.get('/:shareSlug', async (req, res) => {
     try {
-        const form = await Form.findOne({ shareSlug: req.params.shareSlug }).select('-owner -status -responseLimit -createdAt -updatedAt');
+        const form = await Form.findOne({ shareSlug: req.params.shareSlug })
+            .select('-owner -status -responseLimit -createdAt -updatedAt');
 
         if (!form) {
             return res.status(404).json({ msg: 'Form not found or not published' });
@@ -25,7 +43,23 @@ router.get('/:shareSlug', async (req, res) => {
             return res.status(403).json({ msg: 'This form has closed.' });
         }
 
-        res.json(form);
+        let sponsorData = null;
+        if (form.adIndicator) {
+            const sponsor = await Sponsor.findOne({ adIndicator: form.adIndicator });
+            
+            if (sponsor && sponsor.isAdActive) {
+                sponsorData = sponsor.toObject();
+                if (sponsorData.smallBannerUrl && !sponsorData.smallBannerUrl.startsWith('http')) {
+                    sponsorData.smallBannerUrl = `${getBaseUrl(req)}/${sponsorData.smallBannerUrl}`;
+                }
+                if (sponsorData.largeBannerUrl && !sponsorData.largeBannerUrl.startsWith('http')) {
+                    sponsorData.largeBannerUrl = `${getBaseUrl(req)}/${sponsorData.largeBannerUrl}`;
+                }
+            }
+        }
+
+        res.json({ ...form.toObject(), sponsor: sponsorData });
+
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
@@ -34,7 +68,7 @@ router.get('/:shareSlug', async (req, res) => {
 
 router.post('/:shareSlug/submit', async (req, res) => {
     const { answers } = req.body;
-    const ipAddress = req.ip;
+    const ipAddress = req.ip; 
 
     try {
         const form = await Form.findOne({ shareSlug: req.params.shareSlug });
@@ -63,8 +97,8 @@ router.post('/:shareSlug/submit', async (req, res) => {
 
         await newResponse.save();
 
-        const owner = await User.findById(form.owner);
         
+        const owner = await User.findById(form.owner);
         if (owner && owner.settings && owner.settings.sendEmailNotifications) {
             const dashboardLink = `${process.env.CLIENT_URL || 'http://localhost:3000'}/forms/${form._id}/responses/${newResponse._id}`;
             await sendEmail(

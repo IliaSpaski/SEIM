@@ -33,9 +33,9 @@ function getAIChatEndpoint(aiServiceUrl) {
 }
 
 const AI_AXIOS_OPTIONS = {
-    timeout: 15000, 
+    timeout: 150000,
 };
-router.post('/generate-form', async (req, res) => {
+router.post('/generate-form', async(req, res) => {
     console.log('AI generate form request received:', req.body);
     const { goal } = req.body;
 
@@ -82,7 +82,7 @@ router.post('/generate-form', async (req, res) => {
         return res.status(500).send('Server error when generating form with AI');
     }
 });
-router.get('/chat-history/:formId', authMiddleware, async (req, res) => {
+router.get('/chat-history/:formId', authMiddleware, async(req, res) => {
     const { formId } = req.params;
     const authEntityId = req.authEntityType === 'user' ? req.user.id : req.company.id;
     const authEntityType = req.authEntityType;
@@ -101,7 +101,7 @@ router.get('/chat-history/:formId', authMiddleware, async (req, res) => {
     }
 });
 
-router.post('/chat', authMiddleware, async (req, res) => {
+router.post('/chat', authMiddleware, async(req, res) => {
     console.log('AI chat request received:', req.body);
     const { formId, userMessage } = req.body;
     const authEntityId = req.authEntityType === 'user' ? req.user.id : req.company.id;

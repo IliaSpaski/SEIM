@@ -1,19 +1,23 @@
 import React, { FC } from 'react';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
+import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/ContactPage.module.css';
-import utilStyles from '../styles/Utils.module.css';
+
 const ContactPage: FC = () => {
+    const { t } = useI18n();
+
     return (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Header />
             <main style={{ flexGrow: 1, backgroundColor: 'var(--color-bg-body)' }}>
                 <div className={styles.container}>
                     <div className={styles.contactCard}>
-                        <h1 className={styles.title}>Свяжитесь с нами</h1>
+                        <h1 className={styles.title}>{t('contacts.title')}</h1>
                         <p className={styles.description}>
-                            Мы всегда рады помочь вам и ответить на ваши вопросы по работе с сервисом BelForms.
+                            {t('contacts.description')}
                         </p>
+                        
                         <div className={styles.contactDetails}>
                             <a href="mailto:seimtechby@gmail.com" className={styles.contactItem}>
                                 <i className={`fas fa-envelope ${styles.icon}`}></i>
@@ -21,11 +25,11 @@ const ContactPage: FC = () => {
                             </a>
                             <a href="tel:+375291234567" className={styles.contactItem}>
                                 <i className={`fas fa-phone ${styles.icon}`}></i>
-                                +375 (--) -------
+                                +375 (44) 519-78-08
                             </a>
                             <div className={styles.contactItem}>
                                 <i className={`fas fa-map-marker-alt ${styles.icon}`}></i>
-                                г. Минск, -----
+                                {t('contacts.address')}
                             </div>
                         </div>
                     </div>
@@ -34,4 +38,5 @@ const ContactPage: FC = () => {
         </div>
     );
 };
+
 export default ContactPage;

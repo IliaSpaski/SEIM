@@ -9,7 +9,7 @@ const mongoose = require('mongoose');
 const { Parser } = require('json2csv');
 const { checkUserProjectAccess } = require("../utils/permissions");
 
-router.get('/project/:projectId', auth, async (req, res) => {
+router.get('/project/:projectId', auth, async(req, res) => {
     try {
         const { projectId } = req.params;
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
@@ -43,7 +43,7 @@ router.get('/project/:projectId', auth, async (req, res) => {
     }
 });
 
-router.get('/:id', auth, async (req, res) => {
+router.get('/:id', auth, async(req, res) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -78,7 +78,7 @@ router.get('/:id', auth, async (req, res) => {
     }
 });
 
-router.get('/:formId/responses', auth, async (req, res) => {
+router.get('/:formId/responses', auth, async(req, res) => {
     try {
         const { formId } = req.params;
         const page = parseInt(req.query.page) || 1;
@@ -133,7 +133,7 @@ router.get('/:formId/responses', auth, async (req, res) => {
 });
 
 
-router.get('/:formId/responses/:responseId', auth, async (req, res) => {
+router.get('/:formId/responses/:responseId', auth, async(req, res) => {
     try {
         const { formId, responseId } = req.params;
         if (!mongoose.Types.ObjectId.isValid(formId) || !mongoose.Types.ObjectId.isValid(responseId)) {
@@ -172,15 +172,14 @@ router.get('/:formId/responses/:responseId', auth, async (req, res) => {
     }
 });
 
-router.post('/project/:projectId', auth, async (req, res) => {
+router.post('/project/:projectId', auth, async(req, res) => {
     if (req.authEntityType !== 'user') {
         return res.status(403).json({ msg: 'Access denied: Only employees can create forms' });
     }
     if (!req.user.isActive) {
         return res.status(403).json({ msg: 'Access denied: Your account is deactivated.' });
     }
-
-    const { title, description, questions, status, displayPiiConsentBlock } = req.body;
+    const { title, description, questions, status, displayPiiConsentBlock, adIndicator } = req.body;
     const { projectId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(projectId)) {
         return res.status(400).json({ msg: 'Invalid Project ID' });
@@ -200,7 +199,8 @@ router.post('/project/:projectId', auth, async (req, res) => {
             questions: questions || [],
             status: status || 'draft',
             shareSlug: shortid.generate(),
-            displayPiiConsentBlock: displayPiiConsentBlock || false
+            displayPiiConsentBlock: displayPiiConsentBlock || false,
+            adIndicator: adIndicator || 'belforms_promo'
         });
 
         const form = await newForm.save();
@@ -211,13 +211,13 @@ router.post('/project/:projectId', auth, async (req, res) => {
     }
 });
 
-router.put('/:id', auth, async (req, res) => {
-    const { title, description, questions, status, responseLimit, startDate, endDate, collectIpAddress, postSubmitMessage, displayPiiConsentBlock } = req.body;
+
+router.put('/:id', auth, async(req, res) => {
+    const { title, description, questions, status, responseLimit, startDate, endDate, collectIpAddress, postSubmitMessage, displayPiiConsentBlock, adIndicator } = req.body;
     const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({ msg: 'Invalid Form ID' });
     }
-
     const formFields = {};
     if (title !== undefined) formFields.title = title;
     if (description !== undefined) formFields.description = description;
@@ -229,6 +229,7 @@ router.put('/:id', auth, async (req, res) => {
     if (collectIpAddress !== undefined) formFields.collectIpAddress = collectIpAddress;
     if (postSubmitMessage !== undefined) formFields.postSubmitMessage = postSubmitMessage;
     if (displayPiiConsentBlock !== undefined) formFields.displayPiiConsentBlock = displayPiiConsentBlock;
+    if (adIndicator !== undefined) formFields.adIndicator = adIndicator;
     formFields.updatedAt = Date.now();
 
     try {
@@ -253,11 +254,7 @@ router.put('/:id', auth, async (req, res) => {
             return res.status(403).json({ msg: 'Access denied: Not authorized to update this form' });
         }
 
-        form = await Form.findOneAndUpdate(
-            { _id: id },
-            { $set: formFields },
-            { new: true }
-        );
+        form = await Form.findOneAndUpdate({ _id: id }, { $set: formFields }, { new: true });
 
         res.json(form);
     } catch (err) {
@@ -266,7 +263,8 @@ router.put('/:id', auth, async (req, res) => {
     }
 });
 
-router.delete('/:id', auth, async (req, res) => {
+
+router.delete('/:id', auth, async(req, res) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -304,7 +302,7 @@ router.delete('/:id', auth, async (req, res) => {
 });
 
 
-router.get('/:formId/responses/export/csv', auth, async (req, res) => {
+router.get('/:formId/responses/export/csv', auth, async(req, res) => {
     const { formId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(formId)) {
         return res.status(400).json({ msg: 'Invalid Form ID' });
@@ -333,7 +331,7 @@ router.get('/:formId/responses/export/csv', auth, async (req, res) => {
         }
 
         const responses = await Response.find({ form: formId }).lean();
-        
+
         if (responses.length === 0) {
             return res.status(404).json({ msg: 'No responses found for this form.' });
         }
@@ -351,7 +349,7 @@ router.get('/:formId/responses/export/csv', auth, async (req, res) => {
                     value: (row) => {
                         const ans = row.answers.find(a => String(a.questionId) === String(q.id));
                         if (!ans || ans.answer === undefined || ans.answer === null) return '';
-                        
+
                         if (Array.isArray(ans.answer)) {
                             return ans.answer.join('; ');
                         } else if (ans.answer instanceof Date) {
@@ -367,7 +365,7 @@ router.get('/:formId/responses/export/csv', auth, async (req, res) => {
         const csv = json2csvParser.parse(responses);
 
         const filename = `${form.title.replace(/[^a-z0-9а-яё]/gi, '_')}_responses.csv`;
-        
+
         res.header('Content-Type', 'text/csv; charset=utf-8');
         res.attachment(filename);
         res.send(csv);

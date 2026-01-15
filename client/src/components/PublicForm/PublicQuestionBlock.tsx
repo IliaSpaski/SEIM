@@ -5,13 +5,11 @@ import utilStyles from '../../styles/Utils.module.css';
 import publicFormStyles from '../../styles/PublicFormView.module.css';
 import { QUESTION_TYPES } from '../../constants';
 import { formService } from '../../services/formService';
-
 interface PublicQuestionBlockProps {
     question: IQuestion;
     answer: string | string[] | number | null | undefined;
     onChange: (questionId: string, value: string | number, type: string) => void;
 }
-
 const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, onChange }) => {
     const { t } = useI18n();
     const [uploading, setUploading] = useState(false);
@@ -84,8 +82,8 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
                     isImageUrl(question.mediaUrl) ?
                         <img src={question.mediaUrl} alt={question.mediaAltText || question.text || t('common.image')} /> :
                         isVideoUrl(question.mediaUrl) ?
-                        <video src={question.mediaUrl} controls /> :
-                        <p className={utilStyles.alertWarning}>{t('formBuilder.unsupportedMediaFormat')}</p>
+                            <video src={question.mediaUrl} controls /> :
+                            <p className={utilStyles.alertWarning}>{t('formBuilder.unsupportedMediaFormat')}</p>
                 )}
                 {question.text && <p className={publicFormStyles.publicFormMediaCaption}>{question.text}</p>}
             </div>
@@ -94,12 +92,44 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
 
     const inputClassName = `input ${localError ? utilStyles.inputError : ''}`;
 
+    if (question.type === QUESTION_TYPES.SCALE) {
+    const min = question.scaleMin ?? 1;
+    const max = question.scaleMax ?? 5; 
+    const currentValue = Number(answer) || min;
+
     return (
         <div className={publicFormStyles.publicFormQuestionBlock}>
             <h4 className={publicFormStyles.publicFormQuestionText}>
                 {question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}
             </h4>
-            
+            <div className={publicFormStyles.publicFormScaleContainer}>
+                <label className={publicFormStyles.scaleRangeLabel}>
+                    <span>{min}</span>
+                    <input
+                        type="range"
+                        min={min}
+                        max={max}
+                        value={currentValue}
+                        onChange={(e) => onChange(question.id, Number(e.target.value), question.type)}
+                        required={question.required}
+                        className={publicFormStyles.scaleRangeInput} 
+                    />
+                    <span>{max}</span> 
+                </label>
+                <div className={publicFormStyles.scaleCurrentValue}>
+                    {t('publicForm.currentScaleValue', { value: currentValue })}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+    return (
+        <div className={publicFormStyles.publicFormQuestionBlock}>
+            <h4 className={publicFormStyles.publicFormQuestionText}>
+                {question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}
+            </h4>
+
             {question.type === QUESTION_TYPES.SHORT_TEXT && (
                 <>
                     <input
@@ -211,7 +241,7 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
                 </>
             )}
 
-            {question.type === QUESTION_TYPES.SCALE && (
+            {/* {question.type === QUESTION_TYPES.SCALE && (
                 <div className={publicFormStyles.publicFormScaleContainer}>
                     <label className={publicFormStyles.scaleRangeLabel}>
                         <span>{question.scaleMin ?? 1}</span>
@@ -222,29 +252,29 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
                             value={Number(answer) ?? (question.scaleMin ?? 1)}
                             onChange={(e) => onChange(question.id, Number(e.target.value), question.type)}
                             required={question.required}
-                            className={publicFormStyles.scaleRangeInput} 
+                            className={publicFormStyles.scaleRangeInput}
                         />
-                        <span>{question.scaleMax ?? 15}</span> 
+                        <span>{question.scaleMax ?? 15}</span>
                     </label>
                     <div className={publicFormStyles.scaleCurrentValue}>
                         {t('publicForm.currentScaleValue', { value: Number(answer) ?? (question.scaleMin ?? 1) })}
                     </div>
                 </div>
-            )}
+            )} */}
 
             {question.type === QUESTION_TYPES.FILE_UPLOAD && (
                 <div>
-                    <input 
-                        type="file" 
+                    <input
+                        type="file"
                         className={`input ${localError ? utilStyles.inputError : ''}`}
-                        onChange={handleFileUpload} 
+                        onChange={handleFileUpload}
                         disabled={uploading}
-                        required={question.required && !answer} 
+                        required={question.required && !answer}
                     />
                     {uploading && <p className={utilStyles.textSecondary}>{t('common.loading')}</p>}
                     {uploadError && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{uploadError}</p>}
                     {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
-                    
+
                     {answer && typeof answer === 'string' && (
                         <div style={{ marginTop: '10px' }}>
                             ✅ <a href={answer} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>

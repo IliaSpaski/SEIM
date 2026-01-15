@@ -5,9 +5,9 @@ import Sidebar from '../components/Layout/Sidebar';
 import QuestionTypePanel from '../components/FormBuilder/QuestionTypePanel';
 import QuestionEditor from '../components/FormBuilder/QuestionEditor';
 import FormSettingsModal from '../components/FormBuilder/FormSettingsModal';
-import FormBuilderHeader from '../components/FormBuilder/FormBuilderHeader';
-import { formService } from '../services/formService';
-import { aiService } from '../services/aiService';
+import FormBuilderHeader from '../components/FormBuilder/FormBuilderHeader'; 
+import { formService } from '../services/formService'; 
+import { aiService } from '../services/aiService'; 
 import { detectPII } from '../utils/piiDetector';
 import { IForm, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
@@ -17,12 +17,15 @@ import formBuilderStyles from '../styles/FormBuilder.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import questionEditorStyles from '../styles/QuestionEditor.module.css';
 import { useAuth } from '../context/AuthContext';
-import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants';
+import { AUTH_ROLES, QUESTION_TYPES, FORM_STATUS } from '../constants'; 
+
+
 const FormBuilder: FC = () => {
     const { id, projectId } = useParams<{ id: string; projectId?: string }>();
     const navigate = useNavigate();
     const { t } = useI18n();
     const { authEntityType, user } = useAuth();
+
     const [form, setForm] = useState<IForm>(() => ({
         title: '',
         description: '',
@@ -31,19 +34,17 @@ const FormBuilder: FC = () => {
         shareSlug: '',
         project: projectId || '',
         postSubmitMessage: t('publicForm.thankYouMessage'),
-        owner: user?._id || ''
+        owner: user?._id || '',
+        adIndicator: 'belforms_promo' 
     }));
-
+    
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
     const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
-
     const [isAIAssistantOpen, setIsAIAssistantOpen] = useState<boolean>(false);
     const [aiDescription, setAiDescription] = useState<string>('');
-
     const [isFormSettingsModalOpen, setIsFormSettingsModalOpen] = useState<boolean>(false);
-
     const dragItem = useRef<number | null>(null);
     const dragOverItem = useRef<number | null>(null);
 
@@ -51,12 +52,10 @@ const FormBuilder: FC = () => {
         const isTextField = [QUESTION_TYPES.SHORT_TEXT, QUESTION_TYPES.LONG_TEXT, QUESTION_TYPES.DATE, QUESTION_TYPES.FILE_UPLOAD].includes(q.type as any);
         return isTextField && detectPII(q.text).detected;
     });
-
     const showGlobalPiiWarning = hasPiiQuestions && !form.displayPiiConsentBlock;
-
     const enableConsentBlock = () => {
         setForm(prev => ({ ...prev, displayPiiConsentBlock: true }));
-        setSuccess(t('formSettings.settingsUpdatedPrompt'));
+        setSuccess(t('formSettings.settingsUpdatedPrompt')); 
     };
 
     const fetchForm = useCallback(async (formId: string) => {
@@ -70,9 +69,8 @@ const FormBuilder: FC = () => {
             setError(err.response?.data?.msg || t('common.errorLoadingForm'));
             setLoading(false);
             setForm(prevForm => ({ ...prevForm, _id: undefined, shareSlug: '', project: projectId || '', owner: user?._id || '' }));
-
-            const redirectPath = authEntityType === AUTH_ROLES.USER
-                ? (projectId ? `/projects/${projectId}/forms` : '/dashboard')
+            const redirectPath = authEntityType === AUTH_ROLES.USER 
+                ? (projectId ? `/projects/${projectId}/forms` : '/dashboard') 
                 : (authEntityType === AUTH_ROLES.COMPANY ? '/company-dashboard' : '/login');
             navigate(redirectPath);
         }
@@ -92,11 +90,15 @@ const FormBuilder: FC = () => {
                 setLoading(false);
                 return;
             }
-            setForm(prevForm => ({
-                ...prevForm,
-                title: t('formBuilder.newFormTitle'),
-                project: projectId,
-                owner: user?._id || ''
+            
+            // ЛОГИКА РАНДОМНОГО ВЫБОРА УБРАНА.
+            // Используем дефолтное значение или даем бэкенду решить.
+            setForm(prevForm => ({ 
+                ...prevForm, 
+                title: t('formBuilder.newFormTitle'), 
+                project: projectId, 
+                owner: user?._id || '',
+                adIndicator: 'belforms_promo'
             }));
             setLoading(false);
             setError('');
@@ -104,7 +106,6 @@ const FormBuilder: FC = () => {
     }, [id, projectId, fetchForm, t, authEntityType, user]);
 
     const generateUniqueId = (): string => Math.random().toString(36).substring(7);
-
     const addQuestion = (type: QuestionType) => {
         const newQuestion: IQuestion = {
             id: generateUniqueId(),
@@ -116,52 +117,26 @@ const FormBuilder: FC = () => {
             scaleMax: type === QUESTION_TYPES.SCALE ? 5 : undefined,
             description: type === QUESTION_TYPES.SECTION ? '' : undefined,
         };
-        setForm(prevForm => ({
-            ...prevForm,
-            questions: [...prevForm.questions, newQuestion]
-        }));
+        setForm(prevForm => ({ ...prevForm, questions: [...prevForm.questions, newQuestion] }));
         setSelectedQuestionId(newQuestion.id);
     };
-
     const updateQuestion = (updatedQuestion: IQuestion) => {
-        setForm(prevForm => ({
-            ...prevForm,
-            questions: prevForm.questions.map(q =>
-                q.id === updatedQuestion.id ? updatedQuestion : q
-            )
-        }));
+        setForm(prevForm => ({ ...prevForm, questions: prevForm.questions.map(q => q.id === updatedQuestion.id ? updatedQuestion : q) }));
     };
-
     const deleteQuestion = (questionId: string) => {
-        setForm(prevForm => ({
-            ...prevForm,
-            questions: prevForm.questions.filter(q => q.id !== questionId)
-        }));
-        if (selectedQuestionId === questionId) {
-            setSelectedQuestionId(null);
-        }
+        setForm(prevForm => ({ ...prevForm, questions: prevForm.questions.filter(q => q.id !== questionId) }));
+        if (selectedQuestionId === questionId) { setSelectedQuestionId(null); }
     };
 
     const handleFormSave = async () => {
         try {
-            setLoading(true);
-            setSuccess('');
-            setError('');
+            setLoading(true); setSuccess(''); setError('');
             let updatedForm;
             if (form._id) {
                 updatedForm = await formService.update(form._id, form);
                 setSuccess(t('formBuilder.formUpdatedSuccess'));
             } else {
-                if (authEntityType !== AUTH_ROLES.USER) {
-                    setError(t('formBuilder.noPermissionToCreateForm'));
-                    setLoading(false);
-                    return;
-                }
-                if (!form.project) {
-                    setError(t('formBuilder.noProjectToSave'));
-                    setLoading(false);
-                    return;
-                }
+                if (authEntityType !== AUTH_ROLES.USER || !form.project) { setLoading(false); return; }
                 updatedForm = await formService.create(form.project, form);
                 setSuccess(t('formBuilder.formSavedSuccess'));
                 navigate(`/forms/edit/${updatedForm._id}`);
@@ -171,84 +146,46 @@ const FormBuilder: FC = () => {
             console.error(err.response?.data || err.message);
             setError(err.response?.data?.msg || t('formBuilder.formSaveError'));
             setSuccess('');
-        } finally {
-            setLoading(false);
-        }
+        } finally { setLoading(false); }
     };
 
-    const handleGenerateFormWithAI = async () => {
-        if (!aiDescription.trim()) {
-            setError(t('formBuilder.aiDescriptionPromptRequired'));
-            return;
-        }
+    const handleGenerateFormWithAI = async () => { 
+        if (!aiDescription.trim()) { setError(t('formBuilder.aiDescriptionPromptRequired')); return; }
         try {
-            setLoading(true);
-            setIsAIAssistantOpen(false);
-            setSuccess('');
-            setError('');
-
+            setLoading(true); setIsAIAssistantOpen(false); setSuccess(''); setError('');
             const generatedData = await aiService.generateForm(aiDescription);
-
             setForm(prevForm => ({
                 ...prevForm,
                 title: generatedData.title || t('formBuilder.aiGeneratedFormDefaultTitle'),
                 description: generatedData.description || t('formBuilder.aiGeneratedFormDefaultDescription'),
-                questions: (generatedData.questions || []).map(q => ({ ...q, id: generateUniqueId() })) as IQuestion[]
+                questions: (generatedData.questions || []).map(q => ({...q, id: generateUniqueId()})) as IQuestion[]
             }));
             setSuccess(t('formBuilder.aiFormGenerated'));
         } catch (err: any) {
-            setError(err.response?.data?.msg || t('formBuilder.aiGenerationError'));
-            setSuccess('');
-        } finally {
-            setLoading(false);
-        }
+            setError(err.response?.data?.msg || t('formBuilder.aiGenerationError')); setSuccess('');
+        } finally { setLoading(false); }
     };
-
     const handleFormSettingsUpdate = (updatedSettings: Partial<IForm>) => {
         setForm(prevForm => ({ ...prevForm, ...updatedSettings }));
-        setIsFormSettingsModalOpen(false);
-        setSuccess(t('formSettings.settingsUpdatedPrompt'));
-        setError('');
+        setIsFormSettingsModalOpen(false); setSuccess(t('formSettings.settingsUpdatedPrompt')); setError('');
     };
-
-    const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => {
-        dragItem.current = position;
-        e.currentTarget.classList.add(questionEditorStyles.dragging);
-    };
-
-    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>, position: number) => {
-        dragOverItem.current = position;
-        e.currentTarget.classList.add(questionEditorStyles.dragOver);
-    };
-
-    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-        e.currentTarget.classList.remove(questionEditorStyles.dragOver);
-    };
-
+    const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => { dragItem.current = position; e.currentTarget.classList.add(questionEditorStyles.dragging); };
+    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>, position: number) => { dragOverItem.current = position; e.currentTarget.classList.add(questionEditorStyles.dragOver); };
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => { e.currentTarget.classList.remove(questionEditorStyles.dragOver); };
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-        e.currentTarget.classList.remove(questionEditorStyles.dragOver);
+        e.currentTarget.classList.remove(questionEditorStyles.dragOver); 
         if (dragItem.current === null || dragOverItem.current === null) return;
-
         const updatedQuestions = [...form.questions];
         const [draggedQuestion] = updatedQuestions.splice(dragItem.current, 1);
         updatedQuestions.splice(dragOverItem.current, 0, draggedQuestion);
-
-        dragItem.current = null;
-        dragOverItem.current = null;
+        dragItem.current = null; dragOverItem.current = null;
         setForm(prevForm => ({ ...prevForm, questions: updatedQuestions }));
     };
-
-    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-    };
-
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); };
     const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
         const elements = document.querySelectorAll(`.${questionEditorStyles.questionEditorWrapper}`);
-        elements.forEach(el => {
-            el.classList.remove(questionEditorStyles.dragging);
-            el.classList.remove(questionEditorStyles.dragOver);
-        });
-        handleDrop(e);
+        elements.forEach(el => { el.classList.remove(questionEditorStyles.dragging); el.classList.remove(questionEditorStyles.dragOver); });
+        handleDrop(e); 
     };
 
     if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loadingFormBuilder')}</p>;
@@ -264,39 +201,21 @@ const FormBuilder: FC = () => {
             <div className={layoutStyles.mainContent}>
                 <Sidebar />
                 <div className={formBuilderStyles.formBuilderArea}>
-
                     {showGlobalPiiWarning && (
-                        <div
-                            className={`${utilStyles.alert} ${utilStyles.alertWarning}`}
-                            style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                marginBottom: '20px',
-                                borderLeft: '5px solid var(--color-warning)'
-                            }}
-                        >
+                        <div className={`${utilStyles.alert} ${utilStyles.alertWarning}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderLeft: '5px solid var(--color-warning)' }}>
                             <div>
-                                <h4 style={{ margin: '0 0 5px 0', color: '#744210' }}>
-                                    <i className="fas fa-shield-alt"></i> {t('formBuilder.globalPiiWarningTitle')}
-                                </h4>
+                                <h4 style={{ margin: '0 0 5px 0', color: '#744210' }}><i className="fas fa-shield-alt"></i> {t('formBuilder.globalPiiWarningTitle')}</h4>
                                 <span style={{ fontSize: '0.9em' }}>{t('formBuilder.globalPiiWarningText')}</span>
                             </div>
-                            <button
-                                onClick={enableConsentBlock}
-                                className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}
-                                style={{ whiteSpace: 'nowrap', marginLeft: '15px' }}
-                            >
-                                {t('formBuilder.enableConsentBlock')}
-                            </button>
+                            <button onClick={enableConsentBlock} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ whiteSpace: 'nowrap', marginLeft: '15px' }}>{t('formBuilder.enableConsentBlock')}</button>
                         </div>
                     )}
-
-                    <FormBuilderHeader
+                    
+                    <FormBuilderHeader 
                         title={form.title}
                         shareSlug={form.shareSlug}
                         formId={form._id}
-                        status={form.status} // Передаем статус
+                        status={form.status}
                         loading={loading}
                         isUser={authEntityType === AUTH_ROLES.USER}
                         onTitleChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -311,70 +230,27 @@ const FormBuilder: FC = () => {
                         {authEntityType === AUTH_ROLES.USER && (
                             <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelLeft}`}>
                                 <QuestionTypePanel addQuestion={addQuestion} />
-                                <button
-                                    onClick={() => setIsAIAssistantOpen(true)}
-                                    className={`${formBuilderStyles.aiAssistantButton}`}
-                                >
+                                <button onClick={() => setIsAIAssistantOpen(true)} className={`${formBuilderStyles.aiAssistantButton}`}>
                                     {t('formBuilder.aiAssistant')}
                                 </button>
                             </div>
                         )}
 
                         <div className={formBuilderStyles.formBuilderWorkspace}>
-                            <textarea
-                                value={form.description || ''}
-                                onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setForm({ ...form, description: e.target.value })}
-                                placeholder={t('common.formDescription')}
-                                className={`${formBuilderStyles.formDescriptionTextarea} input textarea`}
-                                rows={3}
-                            />
+                            <textarea value={form.description || ''} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setForm({ ...form, description: e.target.value })} placeholder={t('common.formDescription')} className={`${formBuilderStyles.formDescriptionTextarea} input textarea`} rows={3} />
                             {form.questions.map((q, index) => (
-                                <div
-                                    key={q.id}
-                                    draggable={authEntityType === AUTH_ROLES.USER}
-                                    onDragStart={(e) => handleDragStart(e, index)}
-                                    onDragEnter={(e) => handleDragEnter(e, index)}
-                                    onDragLeave={handleDragLeave}
-                                    onDragEnd={handleDragEnd}
-                                    onDragOver={handleDragOver}
-                                    onClick={() => setSelectedQuestionId(q.id)}
-                                    className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}
-                                >
-                                    {authEntityType === AUTH_ROLES.USER && (
-                                        <div className={questionEditorStyles.dragHandle}>
-                                            <i className="fas fa-grip-vertical"></i>
-                                        </div>
-                                    )}
-                                    <QuestionEditor
-                                        question={q}
-                                        allQuestions={form.questions}
-                                        updateQuestion={updateQuestion}
-                                        deleteQuestion={deleteQuestion}
-                                        isPreview={true}
-                                    />
+                                <div key={q.id} draggable={authEntityType === AUTH_ROLES.USER} onDragStart={(e) => handleDragStart(e, index)} onDragEnter={(e) => handleDragEnter(e, index)} onDragLeave={handleDragLeave} onDragEnd={handleDragEnd} onDragOver={handleDragOver} onClick={() => setSelectedQuestionId(q.id)} className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}>
+                                    {authEntityType === AUTH_ROLES.USER && ( <div className={questionEditorStyles.dragHandle}><i className="fas fa-grip-vertical"></i></div> )}
+                                    <QuestionEditor question={q} allQuestions={form.questions} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} isPreview={true} />
                                 </div>
                             ))}
-                            {form.questions.length === 0 && (
-                                <div className={`${utilStyles.emptyState} ${utilStyles.emptyStateLg}`}>
-                                    {t('formBuilder.emptyWorkspace')}
-                                </div>
-                            )}
+                            {form.questions.length === 0 && ( <div className={`${utilStyles.emptyState} ${utilStyles.emptyStateLg}`}>{t('formBuilder.emptyWorkspace')}</div> )}
                         </div>
 
                         {(authEntityType === AUTH_ROLES.USER || authEntityType === AUTH_ROLES.COMPANY) && (
                             <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelRight}`}>
                                 <h3 className={formBuilderStyles.panelTitle}>{t('formBuilder.questionSettings')}</h3>
-                                {selectedQuestion ? (
-                                    <QuestionEditor
-                                        question={selectedQuestion}
-                                        allQuestions={form.questions}
-                                        updateQuestion={updateQuestion}
-                                        deleteQuestion={deleteQuestion}
-                                        isPreview={false}
-                                    />
-                                ) : (
-                                    <p className={utilStyles.emptyState}>{t('formBuilder.selectQuestionToConfigure')}</p>
-                                )}
+                                {selectedQuestion ? ( <QuestionEditor question={selectedQuestion} allQuestions={form.questions} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} isPreview={false} /> ) : ( <p className={utilStyles.emptyState}>{t('formBuilder.selectQuestionToConfigure')}</p> )}
                             </div>
                         )}
                     </div>
@@ -384,35 +260,21 @@ const FormBuilder: FC = () => {
                             <div className={modalStyles.modal}>
                                 <h3 className={modalStyles.modalTitle}>{t('formBuilder.aiAssistantGenerate')}</h3>
                                 <p className={modalStyles.modalDescription}>{t('formBuilder.aiDescriptionPrompt')}:</p>
-                                <textarea
-                                    className="input textarea"
-                                    value={aiDescription}
-                                    onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setAiDescription(e.target.value)}
-                                    placeholder={t('formBuilder.aiDescriptionExample')}
-                                    rows={5}
-                                />
+                                <textarea className="input textarea" value={aiDescription} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setAiDescription(e.target.value)} placeholder={t('formBuilder.aiDescriptionExample')} rows={5} />
                                 {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                                 <div className={modalStyles.modalActions}>
                                     <button onClick={() => setIsAIAssistantOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
-                                    <button onClick={handleGenerateFormWithAI} className={`${utilStyles.button} ${utilStyles.buttonTertiary}`} disabled={loading}>
-                                        {loading ? t('common.generating') : t('formBuilder.generateForm')}
-                                    </button>
+                                    <button onClick={handleGenerateFormWithAI} className={`${utilStyles.button} ${utilStyles.buttonTertiary}`} disabled={loading}>{loading ? t('common.generating') : t('formBuilder.generateForm')}</button>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {isFormSettingsModalOpen && form._id && (
-                        <FormSettingsModal
-                            form={form}
-                            onSave={handleFormSettingsUpdate}
-                            onClose={() => setIsFormSettingsModalOpen(false)}
-                            loading={loading}
-                        />
-                    )}
+                    {isFormSettingsModalOpen && form._id && ( <FormSettingsModal form={form} onSave={handleFormSettingsUpdate} onClose={() => setIsFormSettingsModalOpen(false)} loading={loading} /> )}
                 </div>
             </div>
         </div>
     );
 };
+
 export default FormBuilder;

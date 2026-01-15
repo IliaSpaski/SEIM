@@ -11,7 +11,8 @@
 .sidePromoContainer {
     display: none;
     flex-shrink: 0;
-    align-self: flex-start;
+    position: sticky;
+    top: 20px;
     margin-top: var(--spacing-xxl);
 }
 
