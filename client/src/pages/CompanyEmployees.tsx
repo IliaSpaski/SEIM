@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { fontBase64 } from '../fonts/Roboto-Regular';
+import Loader from '../components/Layout/Loader';
 
 const CompanyEmployees: FC = () => {
     const { companyId } = useParams<{ companyId: string }>();
@@ -223,7 +224,7 @@ const CompanyEmployees: FC = () => {
         doc.save(`${t('company.employeeListFileName')}_${companyName}.pdf`);
     };
 
-    if (loading) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading) return <Loader />;;
 
     return (
         <div className={layoutStyles.appContainer}>

@@ -12,6 +12,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import styles from '../styles/AIAssistant.module.css';
+import Loader from '../components/Layout/Loader';
 
 const AIAssistant: FC = () => {
     const { projectId: routeProjectId, formId: routeFormId } = useParams<{ projectId?: string; formId?: string }>();
@@ -177,7 +178,7 @@ const AIAssistant: FC = () => {
         return null;
     };
 
-    if (loadingData && !selectedProject && !selectedForm) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loadingData && !selectedProject && !selectedForm) return <Loader />;
 
     return (
         <div className={layoutStyles.appContainer}>

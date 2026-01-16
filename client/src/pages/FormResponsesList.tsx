@@ -10,6 +10,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import formResponsesListStyles from '../styles/FormResponsesList.module.css';
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Layout/Loader';
 
 const FormResponsesList: FC = () => {
     const { formId } = useParams<{ formId: string }>();
@@ -77,7 +78,7 @@ const FormResponsesList: FC = () => {
         }
     };
 
-    if (loading && !form) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading && !form) return <Loader />;
     if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
 

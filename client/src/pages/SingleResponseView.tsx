@@ -2,7 +2,7 @@ import React, { FC, useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
-import { formService } from '../services/formService'; 
+import { formService } from '../services/formService';
 import { IForm, IResponse, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
@@ -10,7 +10,7 @@ import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import singleResponseViewStyles from '../styles/SingleResponseView.module.css';
 import Loader from '../components/Layout/Loader';
-import { QUESTION_TYPES } from '../constants'; 
+import { QUESTION_TYPES } from '../constants';
 
 const SingleResponseView: FC = () => {
     const { formId, responseId } = useParams<{ formId: string; responseId: string }>();
@@ -31,9 +31,9 @@ const SingleResponseView: FC = () => {
             setLoading(true);
             const formData = await formService.getById(formId);
             setForm(formData);
-            const API = require('../api/api').default; 
+            const API = require('../api/api').default;
             const responseRes = await API.get(`/forms/${formId}/responses/${responseId}`);
-            
+
             setResponse(responseRes.data);
             setLoading(false);
             setError('');
@@ -53,7 +53,7 @@ const SingleResponseView: FC = () => {
 
     const formatAnswer = (questionType: QuestionType, answer: string | string[] | number | Date | null | undefined): React.ReactNode => {
         if (answer === undefined || answer === null || (Array.isArray(answer) && answer.length === 0)) return t('responses.noAnswer');
-        
+
         if (questionType === QUESTION_TYPES.FILE_UPLOAD && typeof answer === 'string') {
             return (
                 <a href={answer} target="_blank" rel="noopener noreferrer" className={utilStyles.textSecondary} style={{ textDecoration: 'underline' }}>
@@ -101,7 +101,7 @@ const SingleResponseView: FC = () => {
                                     return (
                                         <div key={index} className={singleResponseViewStyles.answerItem}>
                                             <p>
-                                                <strong>{question?.text || t('responses.unknownQuestion')}:</strong> <br/>
+                                                <strong>{question?.text || t('responses.unknownQuestion')}:</strong> <br />
                                                 {formatAnswer(question?.type || QUESTION_TYPES.SHORT_TEXT, ans.answer)}
                                             </p>
                                         </div>

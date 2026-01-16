@@ -17,7 +17,7 @@ import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import styles from '../styles/Analytics.module.css';
-
+import Loader from '../components/Layout/Loader';
 import { Bar, Pie, Line } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -174,7 +174,7 @@ const Analytics: FC = () => {
         }
     };
 
-    if (loading && projects.length === 0) return <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>;
+    if (loading && projects.length === 0) return <Loader />;
     if (error && projects.length === 0 && !selectedProject) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
 
     const projectsChartData = {
