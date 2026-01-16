@@ -508,7 +508,7 @@ const be = {
         emailValue: "spaskyilya@gmail.com",
         techStack: "Тэхналогіі",
         projectDescriptionTitle: "Удзельнічалі ў распрацоўцы",
-        projectDescriptionText: "Леанід (праца над ІІ) і Уладзіслаў (кібербяспека)."
+        projectDescriptionText: "Удзельнічалі"
     },
     privacyPolicy: {
         fullText: `

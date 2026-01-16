@@ -14,7 +14,6 @@ const HomePage: FC = () => {
             <Header />
             <main style={{ flexGrow: 1 }}>
                 
-                {/* Hero Section */}
                 <section className={styles.heroSection}>
                     <div className={styles.container}>
                         <h1 className={styles.heroTitle}>
@@ -34,7 +33,6 @@ const HomePage: FC = () => {
                     </div>
                 </section>
 
-                {/* Features Section */}
                 <section className={styles.section}>
                     <div className={styles.container}>
                         <h2 className={styles.sectionTitle}>{t('home.featuresTitle')}</h2>
@@ -77,12 +75,11 @@ const HomePage: FC = () => {
                     </div>
                 </section>
 
-                {/* Video Instruction */}
                 <section className={styles.section}>
                     <div className={styles.container}>
                         <h2 className={styles.sectionTitle}>{t('home.videoTitle')}</h2>
                         <div className={styles.videoWrapper}>
-                            <video controls poster="/adds.png">
+                            <video controls poster="/">
                                 <source src="/video_instruction.mp4" type="video/mp4" />
                                 {t('home.videoNotSupported')}
                             </video>
@@ -90,7 +87,6 @@ const HomePage: FC = () => {
                         <a href="#" className={styles.manualLink}>{t('home.downloadManual')}</a>
                     </div>
                 </section>
-
             </main>
         </div>
     );

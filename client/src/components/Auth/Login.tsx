@@ -16,11 +16,7 @@ const Login: FC = () => {
     const { login } = useAuth();
     const { t } = useI18n();
 
-    const [crashed, setCrashed] = useState(false);
 
-    if (crashed) {
-        throw new Error("Simulated Critical Failure!");
-    }
 
     const { email, password, agreedToTerms } = formData;
 
@@ -101,12 +97,6 @@ const Login: FC = () => {
                 <button type="submit" disabled={loading} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                     {loading ? t('common.loading') : t('auth.login')}
                 </button>
-                 <button
-                            onClick={() => setCrashed(true)}
-                            style={{ backgroundColor: '#ffffff', color: 'white', padding: '0px', margin: '-15px', cursor: 'pointer', border: 'none', width: '10%' }}
-                        >
-                            CRASH APP
-                        </button>
             </form>
             <p className={styles.authPrompt}>
                 {t('auth.noCompanyAccount')} <Link to="/register-company" className={`${styles.authLink} ${styles.authLinkRegister}`}>{t('auth.registerCompany')}</Link>
