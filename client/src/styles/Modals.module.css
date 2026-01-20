@@ -1,43 +1,43 @@
- .modalOverlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 .modal {
-    background-color: var(--color-bg-card);
-    padding: var(--spacing-xl);
-    border-radius: var(--border-radius-lg);
-    width: 600px;
-    max-width: 90%;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
+  background-color: var(--color-bg-card);
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  width: 600px;
+  max-width: 90%;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .modalLg {
-    width: 800px;
+  width: 800px;
 }
 .modalTitle {
-    font-size: 1.8em;
-    margin-bottom: var(--spacing-lg);
-    text-align: center;
+  font-size: 1.8em;
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
 }
 .modalDescription {
-    margin-bottom: var(--spacing-lg);
-    color: var(--color-text-light);
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text-light);
 }
 .modalActions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--spacing-md);
-    margin-top: var(--spacing-xl);
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--spacing-lg);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--spacing-lg);
 }

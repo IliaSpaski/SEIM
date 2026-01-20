@@ -1,4 +1,4 @@
-import React, { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent, useRef } from 'react';
+import { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
@@ -111,7 +111,7 @@ const AIAssistant: FC = () => {
         if (chatContainerRef.current) {
             chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
         }
-    }, [chatMessages, loadingAI]); 
+    }, [chatMessages, loadingAI]);
 
     const handleProjectChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const projId = e.target.value;
@@ -154,7 +154,7 @@ const AIAssistant: FC = () => {
 
         try {
             const data = await aiService.sendMessage(selectedForm._id, newUserMessage.text);
-            
+
             const aiResponse: AIChatMessage = { sender: 'ai', text: data.response, timestamp: new Date() };
             setChatMessages(prev => [...prev, aiResponse]);
         } catch (err: any) {

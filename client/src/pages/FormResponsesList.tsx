@@ -1,4 +1,4 @@
-import React, { FC, useState, useEffect, useCallback } from 'react';
+import { FC, useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
@@ -20,7 +20,7 @@ const FormResponsesList: FC = () => {
 
     const [form, setForm] = useState<IForm | null>(null);
     const [responses, setResponses] = useState<IResponse[]>([]);
-    
+
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
@@ -28,7 +28,7 @@ const FormResponsesList: FC = () => {
 
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>('');
-    const [successMessage, setSuccessMessage] = useState<string>(''); 
+    const [successMessage, setSuccessMessage] = useState<string>('');
 
     const fetchData = useCallback(async () => {
         if (!formId) {
@@ -66,7 +66,7 @@ const FormResponsesList: FC = () => {
             const url = window.URL.createObjectURL(new Blob([res.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `${form?.title.replace(/[^a-z0-9]/gi, '_')}_responses.csv`); 
+            link.setAttribute('download', `${form?.title.replace(/[^a-z0-9]/gi, '_')}_responses.csv`);
             document.body.appendChild(link);
             link.click();
             link.parentNode?.removeChild(link);
@@ -91,13 +91,13 @@ const FormResponsesList: FC = () => {
                 <Sidebar />
                 <div className={dashboardStyles.dashboardArea}>
                     <h1 className={dashboardStyles.mainTitle}>{t('responses.responsesForForm')} <span className={utilStyles.textSecondary}>({form.title})</span></h1>
-                    <div className={formResponsesListStyles.actionsBar}> 
+                    <div className={formResponsesListStyles.actionsBar}>
                         <Link to={backToProjectFormsLink} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>
                             {t('responses.backToProjectForms')}
                         </Link>
                         {totalItems > 0 && (
                             <button onClick={handleExportCsv} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`}>
-                                <i className="fas fa-file-csv"></i> {t('responses.exportCsv')} 
+                                <i className="fas fa-file-csv"></i> {t('responses.exportCsv')}
                             </button>
                         )}
                     </div>
@@ -107,7 +107,7 @@ const FormResponsesList: FC = () => {
 
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('responses.allResponses')} ({totalItems})</h2>
-                        
+
                         {responses.length === 0 ? (
                             <p className={utilStyles.emptyState}>{t('responses.noResponsesYet')}</p>
                         ) : (
@@ -129,17 +129,17 @@ const FormResponsesList: FC = () => {
                                 </div>
                                 {totalPages > 1 && (
                                     <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '20px', alignItems: 'center' }}>
-                                        <button 
+                                        <button
                                             onClick={() => setPage(p => Math.max(1, p - 1))}
                                             disabled={page === 1}
                                             className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}
                                         >
                                             &lt; {t('common.back')}
                                         </button>
-                                        <span style={{color: 'var(--color-text-main)'}}>
+                                        <span style={{ color: 'var(--color-text-main)' }}>
                                             {page} / {totalPages}
                                         </span>
-                                        <button 
+                                        <button
                                             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                             disabled={page === totalPages}
                                             className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}

@@ -1,7 +1,6 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
 import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/HomePage.module.css';
 import utilStyles from '../styles/Utils.module.css';
@@ -13,7 +12,7 @@ const HomePage: FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Header />
             <main style={{ flexGrow: 1 }}>
-                
+
                 <section className={styles.heroSection}>
                     <div className={styles.container}>
                         <h1 className={styles.heroTitle}>
@@ -56,7 +55,6 @@ const HomePage: FC = () => {
                     </div>
                 </section>
 
-                {/* Demo */}
                 <section className={styles.section}>
                     <div className={styles.container}>
                         <h2 className={styles.sectionTitle}>{t('home.builderTitle')}</h2>

@@ -1,6 +1,5 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
 import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/ContactPage.module.css';
 
@@ -17,7 +16,7 @@ const ContactPage: FC = () => {
                         <p className={styles.description}>
                             {t('contacts.description')}
                         </p>
-                        
+
                         <div className={styles.contactDetails}>
                             <a href="mailto:seimtechby@gmail.com" className={styles.contactItem}>
                                 <i className={`fas fa-envelope ${styles.icon}`}></i>

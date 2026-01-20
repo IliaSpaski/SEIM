@@ -1,9 +1,8 @@
 const express = require("express");
 const router = express.Router();
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const speakeasy = require('speakeasy'); 
+const speakeasy = require("speakeasy");
 const User = require("../models/User");
 const Company = require("../models/Company");
 const PasswordResetToken = require("../models/PasswordResetToken");
@@ -14,13 +13,6 @@ const {
 } = require("../middleware/validation");
 const { sendEmail } = require("../utils/emailService");
 const { body } = require("express-validator");
-const AuthLog = require("../models/AuthLog");
-
-const USER_MAX_LOGIN_ATTEMPTS = 5;
-const USER_LOCK_TIME = 10 * 60 * 1000;
-
-const COMPANY_MAX_LOGIN_ATTEMPTS = 7;
-const COMPANY_LOCK_TIME = 15 * 60 * 1000;
 
 /**
  * @swagger
@@ -137,92 +129,115 @@ router.post(
  *       400:
  *         description: Invalid credentials
  */
-router.post('/login', loginRules, validate, async (req, res) => {
-    const { email, password } = req.body;
+router.post("/login", loginRules, validate, async (req, res) => {
+  const { email, password } = req.body;
 
-    try {
-        let entity = await Company.findOne({ email });
-        let entityType = 'company';
-        
-        if (!entity) {
-            entity = await User.findOne({ email });
-            entityType = 'user';
-        }
+  try {
+    let entity = await Company.findOne({ email });
+    let entityType = "company";
 
-        if (!entity) {
-            return res.status(400).json({ msg: 'Invalid Credentials' });
-        }
-
-        if (entity.lockUntil && entity.lockUntil > Date.now()) {
-             return res.status(423).json({ msg: `Account locked.` });
-        }
-
-        const isMatch = await entity.comparePassword(password);
-        if (!isMatch) {
-            return res.status(400).json({ msg: 'Invalid Credentials' });
-        }
-
-        entity.loginAttempts = 0;
-        entity.lockUntil = null;
-        await entity.save();
-
-        if (entity.settings && entity.settings.twoFactorAuthEnabled) {
-            return res.json({ 
-                require2fa: true, 
-                tempId: entity._id, 
-                role: entityType 
-            });
-        }
-
-        const payload = entityType === 'user' ? { user: { id: entity.id } } : { company: { id: entity.id } };
-        
-        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, token) => {
-            if (err) throw err;
-            res.json({ token, authEntityType: entityType, companyId: entity.company });
-        });
-
-    } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server error');
+    if (!entity) {
+      entity = await User.findOne({ email });
+      entityType = "user";
     }
+
+    if (!entity) {
+      return res.status(400).json({ msg: "Invalid Credentials" });
+    }
+
+    if (entity.lockUntil && entity.lockUntil > Date.now()) {
+      return res.status(423).json({ msg: `Account locked.` });
+    }
+
+    const isMatch = await entity.comparePassword(password);
+    if (!isMatch) {
+      return res.status(400).json({ msg: "Invalid Credentials" });
+    }
+
+    entity.loginAttempts = 0;
+    entity.lockUntil = null;
+    await entity.save();
+
+    if (entity.settings && entity.settings.twoFactorAuthEnabled) {
+      return res.json({
+        require2fa: true,
+        tempId: entity._id,
+        role: entityType,
+      });
+    }
+
+    const payload =
+      entityType === "user"
+        ? { user: { id: entity.id } }
+        : { company: { id: entity.id } };
+
+    jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: "5h" },
+      (err, token) => {
+        if (err) throw err;
+        res.json({
+          token,
+          authEntityType: entityType,
+          companyId: entity.company,
+        });
+      },
+    );
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
 });
 
-router.post('/login/verify-2fa', async (req, res) => {
-    const { tempId, role, token } = req.body; 
+router.post("/login/verify-2fa", async (req, res) => {
+  const { tempId, role, token } = req.body;
 
-    try {
-        let entity;
-        if (role === 'user') {
-            entity = await User.findById(tempId);
-        } else if (role === 'company') {
-            entity = await Company.findById(tempId);
-        }
-
-        if (!entity) {
-            return res.status(400).json({ msg: 'User not found' });
-        }
-
-        const verified = speakeasy.totp.verify({
-            secret: entity.twoFactorSecret,
-            encoding: 'base32',
-            token: token,
-            window: 1 
-        });
-
-        if (verified) {
-            const payload = role === 'user' ? { user: { id: entity.id } } : { company: { id: entity.id } };
-            
-            jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, jwtToken) => {
-                if (err) throw err;
-                res.json({ token: jwtToken, authEntityType: role, companyId: entity.company });
-            });
-        } else {
-            return res.status(400).json({ msg: 'Invalid 2FA Code' });
-        }
-    } catch (err) {
-        console.error(err);
-        res.status(500).send('Server Error');
+  try {
+    let entity;
+    if (role === "user") {
+      entity = await User.findById(tempId);
+    } else if (role === "company") {
+      entity = await Company.findById(tempId);
     }
+
+    if (!entity) {
+      return res.status(400).json({ msg: "User not found" });
+    }
+
+    const verified = speakeasy.totp.verify({
+      secret: entity.twoFactorSecret,
+      encoding: "base32",
+      token: token,
+      window: 1,
+    });
+
+    if (verified) {
+      const payload =
+        role === "user"
+          ? { user: { id: entity.id } }
+          : { company: { id: entity.id } };
+
+      jwt.sign(
+        payload,
+        process.env.JWT_SECRET,
+        { expiresIn: "5h" },
+        (err, jwtToken) => {
+          if (err) throw err;
+          res.json({
+            token: jwtToken,
+            authEntityType: role,
+            companyId: entity.company,
+          });
+        },
+      );
+    } else {
+      return res.status(400).json({ msg: "Invalid 2FA Code" });
+    }
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server Error");
+  }
 });
 
 router.post(

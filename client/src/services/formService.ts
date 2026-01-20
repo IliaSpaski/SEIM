@@ -1,5 +1,5 @@
 import API from '../api/api';
-import { IForm, IResponse, IPaginatedResponse } from '../types'; 
+import { IForm, IResponse, IPaginatedResponse } from '../types';
 
 export const formService = {
     getById: async (id: string) => {

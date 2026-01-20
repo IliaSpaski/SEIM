@@ -1,4 +1,4 @@
-import React, { FC, useState, useEffect } from 'react';
+import { FC, useState, useEffect } from 'react';
 import API from '../../api/api';
 import { IUserMin } from '../../types';
 import { useI18n } from '../../i18n/i18nContext';

@@ -1,6 +1,5 @@
-import React, { FC, ChangeEvent } from 'react';
+import { FC, ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { IForm } from '../../types';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/FormBuilder.module.css';
 import utilStyles from '../../styles/Utils.module.css';
@@ -30,7 +29,7 @@ const FormBuilderHeader: FC<FormBuilderHeaderProps> = ({
     const { t } = useI18n();
     const getStatusClass = (s: string) => {
         if (s === FORM_STATUS.ACTIVE) return styles.statusActive;
-        return styles.statusDraft; 
+        return styles.statusDraft;
     };
 
     const getStatusLabel = (s: string) => {

@@ -31,7 +31,7 @@ router.get("/project/:projectId", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         projectId,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     } else {
       return res
@@ -83,7 +83,7 @@ router.get("/:id", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         form.project,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     } else {
       return res
@@ -135,7 +135,7 @@ router.get("/:formId/responses", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         form.project,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     } else {
       return res
@@ -144,11 +144,9 @@ router.get("/:formId/responses", auth, async (req, res) => {
     }
 
     if (!project) {
-      return res
-        .status(403)
-        .json({
-          msg: "Access denied: Not authorized to view responses for this form",
-        });
+      return res.status(403).json({
+        msg: "Access denied: Not authorized to view responses for this form",
+      });
     }
 
     const total = await Response.countDocuments({ form: formId });
@@ -203,7 +201,7 @@ router.get("/:formId/responses/:responseId", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         form.project,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     } else {
       return res
@@ -256,7 +254,7 @@ router.post("/project/:projectId", auth, async (req, res) => {
     const project = await checkUserProjectAccess(
       projectId,
       req.user._id,
-      req.user.company._id
+      req.user.company._id,
     );
     if (!project) {
       return res
@@ -340,7 +338,7 @@ router.put("/:id", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         form.project,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     } else {
       return res
@@ -357,7 +355,7 @@ router.put("/:id", auth, async (req, res) => {
     form = await Form.findOneAndUpdate(
       { _id: id },
       { $set: formFields },
-      { new: true }
+      { new: true },
     );
 
     res.json(form);
@@ -432,7 +430,7 @@ router.get("/:formId/responses/export/csv", auth, async (req, res) => {
       project = await checkUserProjectAccess(
         form.project,
         req.user._id,
-        req.user.company._id
+        req.user.company._id,
       );
     }
     if (!project) return res.status(403).json({ msg: "Access denied" });
@@ -455,10 +453,10 @@ router.get("/:formId/responses/export/csv", auth, async (req, res) => {
     form.questions.forEach((q) => {
       if (!["section", "description", "image-video"].includes(q.type)) {
         fields.push({
-          label: q.text, 
+          label: q.text,
           value: (row) => {
             const ans = row.answers.find(
-              (a) => String(a.questionId) === String(q.id)
+              (a) => String(a.questionId) === String(q.id),
             );
             if (!ans || ans.answer === undefined || ans.answer === null)
               return "";
@@ -466,13 +464,11 @@ router.get("/:formId/responses/export/csv", auth, async (req, res) => {
             let rawValue = ans.answer;
 
             if (Array.isArray(rawValue)) {
-              return rawValue.join(" | "); 
+              return rawValue.join(" | ");
             }
-            // Обработка дат
             else if (rawValue instanceof Date) {
               return new Date(rawValue).toLocaleString("ru-RU");
-            }
-            else if (typeof rawValue === "string") {
+            } else if (typeof rawValue === "string") {
               return rawValue.replace(/(\r\n|\n|\r)/gm, " ");
             }
             return String(rawValue);
@@ -485,7 +481,7 @@ router.get("/:formId/responses/export/csv", auth, async (req, res) => {
       fields,
       withBOM: true,
       delimiter: ";",
-    }); 
+    });
     const csv = json2csvParser.parse(responses);
 
     const safeTitle = form.title.replace(/[^a-z0-9а-яё]/gi, "_");

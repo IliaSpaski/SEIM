@@ -1,54 +1,59 @@
-const mongoose = require('mongoose');
-const shortid = require('shortid');
+const mongoose = require("mongoose");
+const shortid = require("shortid");
 
-const ProjectSchema = new mongoose.Schema({
+const ProjectSchema = new mongoose.Schema(
+  {
     company: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Company',
-        required: true
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
     },
-    creator: { 
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
+    creator: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
     name: {
-        type: String,
-        required: true,
-        trim: true
+      type: String,
+      required: true,
+      trim: true,
     },
     description: {
-        type: String,
-        trim: true
+      type: String,
+      trim: true,
     },
     slug: {
-        type: String,
-        required: true,
-        unique: true,
-        default: shortid.generate
+      type: String,
+      required: true,
+      unique: true,
+      default: shortid.generate,
     },
-    collaborators: [{ 
+    collaborators: [
+      {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-    }],
+        ref: "User",
+      },
+    ],
     createdAt: {
-        type: Date,
-        default: Date.now
+      type: Date,
+      default: Date.now,
     },
     updatedAt: {
-        type: Date,
-        default: Date.now
-    }
-}, {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  {
     toJSON: { virtuals: true },
-    toObject: { virtuals: true }
+    toObject: { virtuals: true },
+  },
+);
+
+ProjectSchema.virtual("formsCount", {
+  ref: "Form",
+  localField: "_id",
+  foreignField: "project",
+  count: true,
 });
 
-ProjectSchema.virtual('formsCount', {
-    ref: 'Form',
-    localField: '_id',
-    foreignField: 'project',
-    count: true
-});
-
-module.exports = mongoose.model('Project', ProjectSchema);
+module.exports = mongoose.model("Project", ProjectSchema);

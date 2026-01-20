@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 import { QuestionType } from '../../types';
 import styles from '../../styles/FormBuilder.module.css';
 import { useI18n } from '../../i18n/i18nContext';

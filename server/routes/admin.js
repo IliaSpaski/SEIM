@@ -7,11 +7,11 @@ const adminAuth = require("../middleware/adminAuth");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const Project = require("../models/Project"); 
-const User = require("../models/User");       
+const Project = require("../models/Project");
+const User = require("../models/User");
 const Response = require("../models/Response");
-const AuthLog = require("../models/AuthLog"); 
-const jwt = require("jsonwebtoken");  
+const AuthLog = require("../models/AuthLog");
+const jwt = require("jsonwebtoken");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -33,18 +33,17 @@ const getBaseUrl = (req) => {
 
 router.use(adminAuth);
 router.get("/all-forms", async (req, res) => {
-    try {
-        const forms = await Form.find()
-            .select("title shareSlug adIndicator owner project createdAt status")
-            .populate("owner", "email name")
-            .populate("project", "name") 
-            .sort({ createdAt: -1 });
-        res.json(forms);
-    } catch (err) {
-        res.status(500).send("Server Error");
-    }
+  try {
+    const forms = await Form.find()
+      .select("title shareSlug adIndicator owner project createdAt status")
+      .populate("owner", "email name")
+      .populate("project", "name")
+      .sort({ createdAt: -1 });
+    res.json(forms);
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
 });
-
 
 router.put("/forms/:id/ad-indicator", async (req, res) => {
   const { adIndicator } = req.body;
@@ -69,19 +68,17 @@ router.put("/forms/:id/ad-indicator", async (req, res) => {
   }
 });
 
-
 router.get("/companies", async (req, res) => {
-    try {
-        const companies = await Company.find()
-            .select("-password")
-            .populate("projectsCount")
-            .sort({ createdAt: -1 });
-        res.json(companies);
-    } catch (err) {
-        res.status(500).send("Server Error");
-    }
+  try {
+    const companies = await Company.find()
+      .select("-password")
+      .populate("projectsCount")
+      .sort({ createdAt: -1 });
+    res.json(companies);
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
 });
-
 
 router.get("/sponsors", async (req, res) => {
   try {
@@ -160,57 +157,61 @@ router.delete("/sponsors/:id", async (req, res) => {
 });
 
 router.delete("/companies/:id", async (req, res) => {
-    try {
-        const companyId = req.params.id;
-        
-        const projects = await Project.find({ company: companyId });
-        const projectIds = projects.map(p => p._id);
+  try {
+    const companyId = req.params.id;
 
-        const forms = await Form.find({ project: { $in: projectIds } });
-        const formIds = forms.map(f => f._id);
+    const projects = await Project.find({ company: companyId });
+    const projectIds = projects.map((p) => p._id);
 
-        await Response.deleteMany({ form: { $in: formIds } });
-        await Form.deleteMany({ project: { $in: projectIds } });
-        await Project.deleteMany({ company: companyId });
-        await User.deleteMany({ company: companyId });
-        await Company.findByIdAndDelete(companyId);
+    const forms = await Form.find({ project: { $in: projectIds } });
+    const formIds = forms.map((f) => f._id);
 
-        res.json({ msg: "Company and all related data deleted" });
-    } catch (err) {
-        console.error(err);
-        res.status(500).send("Server Error");
-    }
+    await Response.deleteMany({ form: { $in: formIds } });
+    await Form.deleteMany({ project: { $in: projectIds } });
+    await Project.deleteMany({ company: companyId });
+    await User.deleteMany({ company: companyId });
+    await Company.findByIdAndDelete(companyId);
+
+    res.json({ msg: "Company and all related data deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server Error");
+  }
 });
 
 router.post("/companies/impersonate", async (req, res) => {
-    const { companyId, secret } = req.body;
+  const { companyId, secret } = req.body;
 
-    if (secret !== process.env.ADMIN_IMPERSONATION_KEY) {
-        return res.status(401).json({ msg: "Invalid impersonation secret" });
-    }
+  if (secret !== process.env.ADMIN_IMPERSONATION_KEY) {
+    return res.status(401).json({ msg: "Invalid impersonation secret" });
+  }
 
-    try {
-        const company = await Company.findById(companyId);
-        if (!company) return res.status(404).json({ msg: "Company not found" });
+  try {
+    const company = await Company.findById(companyId);
+    if (!company) return res.status(404).json({ msg: "Company not found" });
 
-        const payload = { company: { id: company.id } };
-        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" }, (err, token) => {
-            if (err) throw err;
-            res.json({ token, authEntityType: "company" });
-        });
-    } catch (err) {
-        res.status(500).send("Server Error");
-    }
+    const payload = { company: { id: company.id } };
+    jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" },
+      (err, token) => {
+        if (err) throw err;
+        res.json({ token, authEntityType: "company" });
+      },
+    );
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
 });
 
 router.get("/auth-logs", async (req, res) => {
-    try {
-        const logs = await AuthLog.find().sort({ timestamp: -1 }).limit(500);
-        res.json(logs);
-    } catch (err) {
-        res.status(500).send("Server Error");
-    }
+  try {
+    const logs = await AuthLog.find().sort({ timestamp: -1 }).limit(500);
+    res.json(logs);
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
 });
-
 
 module.exports = router;

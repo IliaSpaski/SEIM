@@ -1,4 +1,4 @@
-import React, { useEffect, useState, FC, useCallback } from 'react';
+import { useEffect, useState, FC, useCallback } from 'react';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import ProjectCard from '../components/Dashboard/ProjectCard';
@@ -120,7 +120,7 @@ const EmployeeDashboard: FC = () => {
                         <h2 className={dashboardStyles.sectionTitle}>{t('dashboard.analytics')}</h2>
                         <p>{t('analytics.dataInsights')}</p>
                         <Link to="/analytics" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
-                            {t('common.openAnalytics')} 
+                            {t('common.openAnalytics')}
                         </Link>
                     </section>
 

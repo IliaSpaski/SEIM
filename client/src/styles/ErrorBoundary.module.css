@@ -1,109 +1,147 @@
 .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    width: 100vw;
-    background-color: #050505;
-    color: #e0e0e0;
-    font-family: 'Courier New', Courier, monospace;
-    overflow: hidden;
-    position: relative;
-    z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  background-color: #050505;
+  color: #e0e0e0;
+  font-family: "Courier New", Courier, monospace;
+  overflow: hidden;
+  position: relative;
+  z-index: 9999;
 }
 
 .glitchWrapper {
-    position: relative;
-    margin-bottom: 2rem;
+  position: relative;
+  margin-bottom: 2rem;
 }
 
 .title {
-    font-size: 4rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    position: relative;
-    color: #fff;
-    letter-spacing: 0.1em;
-    animation: glitch-skew 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+  font-size: 4rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  position: relative;
+  color: #fff;
+  letter-spacing: 0.1em;
+  animation: glitch-skew 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
 }
 
 .title::before,
 .title::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .title::before {
-    left: 2px;
-    text-shadow: -2px 0 #ff00c1;
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim-1 5s infinite linear alternate-reverse;
+  left: 2px;
+  text-shadow: -2px 0 #ff00c1;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-1 5s infinite linear alternate-reverse;
 }
 
 .title::after {
-    left: -2px;
-    text-shadow: -2px 0 #00fff9;
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim-2 5s infinite linear alternate-reverse;
+  left: -2px;
+  text-shadow: -2px 0 #00fff9;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-2 5s infinite linear alternate-reverse;
 }
 
 .subtitle {
-    font-size: 1.2rem;
-    color: #ff3e3e;
-    text-align: center;
-    max-width: 600px;
-    margin-bottom: 2rem;
-    padding: 0 1rem;
+  font-size: 1.2rem;
+  color: #ff3e3e;
+  text-align: center;
+  max-width: 600px;
+  margin-bottom: 2rem;
+  padding: 0 1rem;
 }
 
 .retryButton {
-    padding: 12px 24px;
-    background-color: transparent;
-    border: 2px solid #ff3e3e;
-    color: #ff3e3e;
-    font-size: 1rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
+  padding: 12px 24px;
+  background-color: transparent;
+  border: 2px solid #ff3e3e;
+  color: #ff3e3e;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
 }
 
 .retryButton:hover {
-    background-color: #ff3e3e;
-    color: #000;
-    box-shadow: 0 0 15px #ff3e3e;
+  background-color: #ff3e3e;
+  color: #000;
+  box-shadow: 0 0 15px #ff3e3e;
 }
 
 @keyframes glitch-anim-1 {
-    0% { clip: rect(20px, 9999px, 15px, 0); }
-    20% { clip: rect(65px, 9999px, 89px, 0); }
-    40% { clip: rect(12px, 9999px, 68px, 0); }
-    60% { clip: rect(89px, 9999px, 10px, 0); }
-    80% { clip: rect(45px, 9999px, 32px, 0); }
-    100% { clip: rect(3px, 9999px, 95px, 0); }
+  0% {
+    clip: rect(20px, 9999px, 15px, 0);
+  }
+  20% {
+    clip: rect(65px, 9999px, 89px, 0);
+  }
+  40% {
+    clip: rect(12px, 9999px, 68px, 0);
+  }
+  60% {
+    clip: rect(89px, 9999px, 10px, 0);
+  }
+  80% {
+    clip: rect(45px, 9999px, 32px, 0);
+  }
+  100% {
+    clip: rect(3px, 9999px, 95px, 0);
+  }
 }
 
 @keyframes glitch-anim-2 {
-    0% { clip: rect(56px, 9999px, 10px, 0); }
-    20% { clip: rect(12px, 9999px, 98px, 0); }
-    40% { clip: rect(34px, 9999px, 12px, 0); }
-    60% { clip: rect(87px, 9999px, 45px, 0); }
-    80% { clip: rect(10px, 9999px, 3px, 0); }
-    100% { clip: rect(65px, 9999px, 76px, 0); }
+  0% {
+    clip: rect(56px, 9999px, 10px, 0);
+  }
+  20% {
+    clip: rect(12px, 9999px, 98px, 0);
+  }
+  40% {
+    clip: rect(34px, 9999px, 12px, 0);
+  }
+  60% {
+    clip: rect(87px, 9999px, 45px, 0);
+  }
+  80% {
+    clip: rect(10px, 9999px, 3px, 0);
+  }
+  100% {
+    clip: rect(65px, 9999px, 76px, 0);
+  }
 }
 
 @keyframes glitch-skew {
-    0% { transform: skew(0deg); }
-    10% { transform: skew(-2deg); }
-    20% { transform: skew(1deg); }
-    30% { transform: skew(0deg); }
-    40% { transform: skew(2deg); }
-    50% { transform: skew(-1deg); }
-    100% { transform: skew(0deg); }
+  0% {
+    transform: skew(0deg);
+  }
+  10% {
+    transform: skew(-2deg);
+  }
+  20% {
+    transform: skew(1deg);
+  }
+  30% {
+    transform: skew(0deg);
+  }
+  40% {
+    transform: skew(2deg);
+  }
+  50% {
+    transform: skew(-1deg);
+  }
+  100% {
+    transform: skew(0deg);
+  }
 }

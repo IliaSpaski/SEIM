@@ -1,4 +1,4 @@
-import React, { FC, useState, ChangeEvent, FormEvent, useEffect } from 'react';
+import { FC, useState, ChangeEvent, FormEvent, useEffect } from 'react';
 import { IForm } from '../../types';
 import { useI18n } from '../../i18n/i18nContext';
 import modalStyles from '../../styles/Modals.module.css';
@@ -123,7 +123,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                         <small className="help-text">{t('formSettings.allowOneResponseHelp')}</small>
                     </div>
 
-                    <h4 className={settingsModalStyles.sectionHeading}>{t('formSettings.dates')}</h4> 
+                    <h4 className={settingsModalStyles.sectionHeading}>{t('formSettings.dates')}</h4>
                     <div className="form-group">
                         <label htmlFor="startDate">{t('formSettings.startDate')}</label>
                         <input
@@ -174,7 +174,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                         <small className="help-text">{t('formSettings.collectIpAddressesHelp')}</small>
                     </div>
                     <div className="form-group checkbox-group">
-                         <input
+                        <input
                             type="checkbox"
                             id="displayPiiConsentBlock"
                             name="displayPiiConsentBlock"
@@ -195,7 +195,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                     {localError && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{localError}</p>}
                     <div className={modalStyles.modalActions}>
                         <button type="button" onClick={onClose} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
-                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{t('common.saveSettings')}</button> 
+                        <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} disabled={loading}>{t('common.saveSettings')}</button>
                     </div>
                 </form>
             </div>

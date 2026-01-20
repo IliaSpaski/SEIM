@@ -21,7 +21,7 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         const theme = user?.settings?.theme || company?.settings?.theme || localStorage.getItem('guestTheme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
     }, [user?.settings?.theme, company?.settings?.theme]);
-    
+
     const toggleGuestTheme = () => {
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = currentTheme === 'light' ? 'dark' : 'light';
@@ -51,12 +51,12 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         }
         try {
             API.defaults.headers.common['Authorization'] = `Bearer ${currentToken}`;
-            
+
             const currentType = localStorage.getItem('authEntityType') || authEntityType;
 
             if (currentType) {
                 const data = await authService.fetchMe(currentType);
-                
+
                 if (currentType === AUTH_ROLES.USER) {
                     const userData = data as IUser;
                     setUser(userData);
@@ -92,12 +92,12 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     const setAuthSuccess = async (newToken: string, type: 'user' | 'company') => {
         localStorage.setItem('token', newToken);
         localStorage.setItem('authEntityType', type);
-        
+
         setToken(newToken);
         setAuthEntityType(type);
-        
+
         API.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-        
+
         await fetchAuthEntity();
     };
 
@@ -126,8 +126,8 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         }
     };
 
-    const authContextValue: IAuthContext = { 
-        token, user, company, authEntityType, loading, 
+    const authContextValue: IAuthContext = {
+        token, user, company, authEntityType, loading,
         login, registerCompany, logout, fetchAuthEntity,
         toggleGuestTheme,
         setAuthSuccess

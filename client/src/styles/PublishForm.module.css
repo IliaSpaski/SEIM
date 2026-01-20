@@ -1,23 +1,30 @@
 .shareItem {
-    display: flex;
-    gap: var(--spacing-md);
-    align-items: center;
-    margin-bottom: var(--spacing-md);
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+  margin-bottom: var(--spacing-md);
 }
-.shareItem input, .shareItem textarea {
-    flex-grow: 1;
+.shareItem input,
+.shareItem textarea {
+  flex-grow: 1;
 }
 .shareButtons {
-    display: flex;
-    gap: var(--spacing-md);
-    flex-wrap: wrap;
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
 }
 .buttonSocial {
-    background-color: #a0aec0;
-    color: var(--color-bg-input);
-    padding: var(--spacing-sm) var(--spacing-lg);
-    border-radius: var(--border-radius-sm);
+  background-color: #a0aec0;
+  color: var(--color-bg-input);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--border-radius-sm);
 }
-.buttonSocialFacebook { background-color: #3b5998; }
-.buttonSocialTwitter { background-color: #1da1f2; }
-.buttonSocialLinkedin { background-color: #0077b5; }
+.buttonSocialFacebook {
+  background-color: #3b5998;
+}
+.buttonSocialTwitter {
+  background-color: #1da1f2;
+}
+.buttonSocialLinkedin {
+  background-color: #0077b5;
+}

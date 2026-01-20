@@ -1,4 +1,4 @@
-import React, { useState, ChangeEvent, FormEvent, FC } from 'react';
+import { useState, ChangeEvent, FormEvent, FC } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/i18nContext';
@@ -15,7 +15,7 @@ const CompanyRegister: FC = () => {
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const { registerCompany } = useAuth(); 
+    const { registerCompany } = useAuth();
     const { t } = useI18n();
 
     const { name, email, password, password2, agreedToTerms } = formData;

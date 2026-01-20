@@ -1,8 +1,7 @@
-import React, { FC, useState, useEffect, ChangeEvent, FormEvent } from 'react';
+import { FC, useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
-import { IUser } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/Profile.module.css';
@@ -84,7 +83,7 @@ const EmployeeProfile: FC = () => {
                 }
             }
 
-            await fetchAuthEntity(); 
+            await fetchAuthEntity();
             setSuccess(t('profile.profileUpdated'));
             setNewPassword('');
             setConfirmNewPassword('');
@@ -122,7 +121,7 @@ const EmployeeProfile: FC = () => {
                                 {avatarPreviewUrl ? (
                                     <img src={avatarPreviewUrl} alt="User Avatar" className={styles.profileAvatar} />
                                 ) : (
-                                    <div className={styles.profileAvatar} style={{display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white'}}>
+                                    <div className={styles.profileAvatar} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white' }}>
                                         {user.name?.[0]?.toUpperCase() || user.email[0]?.toUpperCase() || '?'}
                                     </div>
                                 )}

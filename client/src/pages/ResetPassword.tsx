@@ -1,5 +1,5 @@
-import React, { useState, FormEvent, FC } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useState, FormEvent, FC } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/Auth.module.css';
@@ -68,10 +68,10 @@ const ResetPassword: FC = () => {
                         className="input"
                     />
                 </div>
-                
+
                 {message && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{message}</p>}
                 {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
-                
+
                 <button type="submit" disabled={loading} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                     {loading ? t('common.saving') : t('common.save')}
                 </button>

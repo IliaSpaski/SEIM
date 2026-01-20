@@ -1,25 +1,25 @@
 .responseCard {
-    background-color: var(--color-bg-medium);
-    padding: var(--spacing-md);
-    border-radius: var(--border-radius-md);
-    box-shadow: var(--shadow-sm);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
-    border: 1px solid var(--color-border);
+  background-color: var(--color-bg-medium);
+  padding: var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  border: 1px solid var(--color-border);
 }
 
 .responseMeta {
-    font-size: 0.95em;
-    color: var(--color-text-light);
-    margin: 0;
+  font-size: 0.95em;
+  color: var(--color-text-light);
+  margin: 0;
 }
 
-.actionsBar { 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--spacing-xl);
-    flex-wrap: wrap; 
-    gap: var(--spacing-md);
+.actionsBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
 }

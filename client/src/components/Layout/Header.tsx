@@ -14,7 +14,7 @@ const Header: FC = () => {
 
     let displayName = t('common.guest');
     let avatarSrc = '';
-    let dashboardLink = '/'; // Ведет на главную
+    let dashboardLink = '/';
 
     if (authEntityType === 'user' && user) {
         displayName = user.name || user.email;
@@ -55,7 +55,7 @@ const Header: FC = () => {
                         alt="Buffalo Logo"
                         className={styles.headerAnimatedLogo}
                     />
-                    <span className={styles.headerLogo}>BelForms</span> {/* Замена SEIM на BelForms */}
+                    <span className={styles.headerLogo}>BelForms</span>
                 </Link>
             </div>
             <div className={styles.headerRightSection}>

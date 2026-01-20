@@ -28,153 +28,153 @@ import HomePage from './pages/HomePage';
 import ContactPage from './pages/ContactPage';
 import utilStyles from './styles/Utils.module.css';
 import layoutStyles from './styles/Layout.module.css';
-import AdminPage from './pages/AdminPage'; 
+import AdminPage from './pages/AdminPage';
 import Loader from './components/Layout/Loader';
 import './index.css';
 
 interface PrivateRouteProps {
-children: React.ReactNode;
-allowedRoles?: ('user' | 'company')[];
+    children: React.ReactNode;
+    allowedRoles?: ('user' | 'company')[];
 }
 const PrivateRoute: FC<PrivateRouteProps> = ({ children, allowedRoles }) => {
-const { token, authEntityType, loading } = useAuth();
-const { t } = useI18n();
-if (loading) {
-    return <Loader />;
-}
+    const { token, authEntityType, loading } = useAuth();
+    const { t } = useI18n();
+    if (loading) {
+        return <Loader />;
+    }
 
-if (!token) {
-    return <Navigate to="/login" />;
-}
+    if (!token) {
+        return <Navigate to="/login" />;
+    }
 
-if (allowedRoles && authEntityType && !allowedRoles.includes(authEntityType)) {
-    return <div className={utilStyles.pagePlaceholder}><h2>{t('common.accessDenied')}</h2><p>{t('common.unauthorizedAccess')}</p><Link to="/dashboard">{t('common.goToDashboard')}</Link></div>;
-}
+    if (allowedRoles && authEntityType && !allowedRoles.includes(authEntityType)) {
+        return <div className={utilStyles.pagePlaceholder}><h2>{t('common.accessDenied')}</h2><p>{t('common.unauthorizedAccess')}</p><Link to="/dashboard">{t('common.goToDashboard')}</Link></div>;
+    }
 
-return <>{children}</>;
+    return <>{children}</>;
 };
 const AppContent: FC = () => {
-const { authEntityType, loading } = useAuth();
+    const { authEntityType, loading } = useAuth();
 
-const { t } = useI18n();
-return (
-    <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/contacts" element={<ContactPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        
-        <Route path="/login" element={<Login />} />
-        <Route path="/register-company" element={<CompanyRegister />} />
-        <Route path="/about-developer" element={<AboutDeveloper />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/public-form/:shareSlug" element={<PublicFormView />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
-        
-        <Route
-            path="/dashboard"
-            element={
-                <PrivateRoute allowedRoles={['user']}>
-                    <EmployeeDashboard />
-                </PrivateRoute>
-            }
-        />
-         <Route
-            path="/projects/:projectId/forms"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <ProjectFormsDashboard />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/projects/:projectId/forms/new"
-            element={
-                <PrivateRoute allowedRoles={['user']}>
-                    <FormBuilder />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/forms/edit/:id"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <FormBuilder />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/forms/:formId/responses"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <FormResponsesList />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/forms/:formId/responses/:responseId"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <SingleResponseView />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/forms/:id/publish"
-            element={
-                <PrivateRoute allowedRoles={['user']}>
-                    <PublishForm />
-                </PrivateRoute>
-            }
-        />
-        <Route path="/profile" element={<PrivateRoute allowedRoles={['user']}><EmployeeProfile /></PrivateRoute>} />
-        <Route path="/settings" element={<PrivateRoute allowedRoles={['user']}><EmployeeSettings /></PrivateRoute>} />
-        <Route
-            path="/ai-assistant/:projectId?/:formId?"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <AIAssistant />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/analytics/:projectId?/:formId?"
-            element={
-                <PrivateRoute allowedRoles={['user', 'company']}>
-                    <Analytics />
-                </PrivateRoute>
-            }
-        />
+    const { t } = useI18n();
+    return (
+        <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/contacts" element={<ContactPage />} />
+            <Route path="/admin" element={<AdminPage />} />
 
-        <Route
-            path="/company-dashboard"
-            element={
-                <PrivateRoute allowedRoles={['company']}>
-                    <CompanyDashboard />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/company-profile"
-            element={
-                <PrivateRoute allowedRoles={['company']}>
-                    <CompanyProfile />
-                </PrivateRoute>
-            }
-        />
-        <Route
-            path="/company/:companyId/employees"
-            element={
-                <PrivateRoute allowedRoles={['company']}>
-                    <CompanyEmployees />
-                </PrivateRoute>
-            }
-        />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register-company" element={<CompanyRegister />} />
+            <Route path="/about-developer" element={<AboutDeveloper />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/public-form/:shareSlug" element={<PublicFormView />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-        <Route path="*" element={<div className={utilStyles.pagePlaceholder}><h2>{t('notFound.title')}</h2><p>{t('notFound.message')}</p></div>} />
-    </Routes>
-);
+            <Route
+                path="/dashboard"
+                element={
+                    <PrivateRoute allowedRoles={['user']}>
+                        <EmployeeDashboard />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/projects/:projectId/forms"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <ProjectFormsDashboard />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/projects/:projectId/forms/new"
+                element={
+                    <PrivateRoute allowedRoles={['user']}>
+                        <FormBuilder />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/forms/edit/:id"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <FormBuilder />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/forms/:formId/responses"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <FormResponsesList />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/forms/:formId/responses/:responseId"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <SingleResponseView />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/forms/:id/publish"
+                element={
+                    <PrivateRoute allowedRoles={['user']}>
+                        <PublishForm />
+                    </PrivateRoute>
+                }
+            />
+            <Route path="/profile" element={<PrivateRoute allowedRoles={['user']}><EmployeeProfile /></PrivateRoute>} />
+            <Route path="/settings" element={<PrivateRoute allowedRoles={['user']}><EmployeeSettings /></PrivateRoute>} />
+            <Route
+                path="/ai-assistant/:projectId?/:formId?"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <AIAssistant />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/analytics/:projectId?/:formId?"
+                element={
+                    <PrivateRoute allowedRoles={['user', 'company']}>
+                        <Analytics />
+                    </PrivateRoute>
+                }
+            />
+
+            <Route
+                path="/company-dashboard"
+                element={
+                    <PrivateRoute allowedRoles={['company']}>
+                        <CompanyDashboard />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/company-profile"
+                element={
+                    <PrivateRoute allowedRoles={['company']}>
+                        <CompanyProfile />
+                    </PrivateRoute>
+                }
+            />
+            <Route
+                path="/company/:companyId/employees"
+                element={
+                    <PrivateRoute allowedRoles={['company']}>
+                        <CompanyEmployees />
+                    </PrivateRoute>
+                }
+            />
+
+            <Route path="*" element={<div className={utilStyles.pagePlaceholder}><h2>{t('notFound.title')}</h2><p>{t('notFound.message')}</p></div>} />
+        </Routes>
+    );
 };
 
 function App() {
@@ -184,7 +184,7 @@ function App() {
                 <AuthProvider>
                     <div className={layoutStyles.appContainer}>
                         <AppContent />
-                        <Footer /> 
+                        <Footer />
                     </div>
                 </AuthProvider>
             </I18nProvider>

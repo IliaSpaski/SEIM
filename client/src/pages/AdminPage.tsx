@@ -1,17 +1,12 @@
-/* START OF FILE client/src/pages/AdminPage.tsx */
-
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import API from '../api/api';
 import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
 import utilStyles from '../styles/Utils.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
-
-// --- Interfaces ---
 interface ISponsor {
     _id: string;
     name: string;
@@ -31,7 +26,7 @@ interface IAdminForm {
     status: string;
     createdAt: string;
     owner: { email: string; name: string };
-    project: { name: string }; // Project info
+    project: { name: string };
 }
 
 interface IAdminCompany {
@@ -55,25 +50,22 @@ interface IAuthLog {
 
 const AdminPage = () => {
     const { t } = useI18n();
-    const { fetchAuthEntity } = useAuth(); // Чтобы обновить контекст при имперсонации
+    const { fetchAuthEntity } = useAuth();
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
     const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs'>('forms');
 
-    // Data States
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
     const [companies, setCompanies] = useState<IAdminCompany[]>([]);
     const [authLogs, setAuthLogs] = useState<IAuthLog[]>([]);
 
-    // Search & Filter States
     const [searchQuery, setSearchQuery] = useState('');
     const [logFilterRole, setLogFilterRole] = useState<'all' | 'user' | 'company'>('all');
     const [logFilterStatus, setLogFilterStatus] = useState<'all' | 'success' | 'failed'>('all');
     const [logSortOrder, setLogSortOrder] = useState<'desc' | 'asc'>('desc');
 
-    // Impersonation Modal
     const [impersonateModalOpen, setImpersonateModalOpen] = useState(false);
     const [impersonateCompanyId, setImpersonateCompanyId] = useState<string | null>(null);
     const [impersonationSecret, setImpersonationSecret] = useState('');
@@ -86,7 +78,6 @@ const AdminPage = () => {
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
 
-    // --- AUTH & FETCH ---
     const checkAuth = async () => {
         try {
             await API.get('/admin/sponsors', { headers: { 'x-admin-key': adminKey } });
@@ -120,7 +111,6 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: FORMS ---
     const filteredForms = useMemo(() => {
         return forms.filter(f =>
             f.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -140,7 +130,6 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: COMPANIES ---
     const filteredCompanies = useMemo(() => {
         return companies.filter(c =>
             c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -173,11 +162,9 @@ const AdminPage = () => {
                 { headers: { 'x-admin-key': adminKey } }
             );
 
-            // Login logic
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('authEntityType', 'company');
 
-            // Force reload context and redirect
             await fetchAuthEntity();
             setSuccessMsg(t('admin.impersonationSuccess'));
             setTimeout(() => {
@@ -189,7 +176,6 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: AUTH LOGS ---
     const filteredLogs = useMemo(() => {
         let logs = authLogs.filter(l =>
             l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -211,7 +197,6 @@ const AdminPage = () => {
     }, [authLogs, searchQuery, logFilterRole, logFilterStatus, logSortOrder]);
 
 
-    // --- LOGIC: SPONSORS (Existing) ---
     const handleCreateSponsor = async (e: React.FormEvent) => {
         e.preventDefault();
         const formData = new FormData();
@@ -260,7 +245,6 @@ const AdminPage = () => {
                 <div className={dashboardStyles.dashboardArea} style={{ maxWidth: '1200px', width: '100%' }}>
                     <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
 
-                    {/* TABS */}
                     <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--color-border)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                         {['forms', 'companies', 'authLogs', 'sponsors'].map(tab => (
                             <button
@@ -283,7 +267,6 @@ const AdminPage = () => {
 
                     {successMsg && <div className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMsg}</div>}
 
-                    {/* SEARCH BAR (Common for tabs with search) */}
                     {['forms', 'companies', 'authLogs'].includes(activeTab) && (
                         <div style={{ marginBottom: '20px' }}>
                             <input
@@ -296,7 +279,6 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- FORMS TAB --- */}
                     {activeTab === 'forms' && (
                         <div style={{ overflowX: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
@@ -335,7 +317,6 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- COMPANIES TAB --- */}
                     {activeTab === 'companies' && (
                         <div style={{ overflowX: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
@@ -372,7 +353,6 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- AUTH LOGS TAB --- */}
                     {activeTab === 'authLogs' && (
                         <div>
                             <div style={{ display: 'flex', gap: '15px', marginBottom: '15px', flexWrap: 'wrap' }}>
@@ -424,10 +404,8 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- SPONSORS TAB (Existing) --- */}
                     {activeTab === 'sponsors' && (
                         <div>
-                            {/* ... (код спонсоров из предыдущих ответов, скопировать сюда для полноты) ... */}
                             <h3>{t('admin.createSponsor')}</h3>
                             <form onSubmit={handleCreateSponsor} className={utilStyles.card} style={{ marginBottom: '30px' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
@@ -464,7 +442,6 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* MODAL FOR IMPERSONATION */}
                     {impersonateModalOpen && (
                         <div className={modalStyles.modalOverlay}>
                             <div className={modalStyles.modal}>

@@ -45,7 +45,6 @@
 .formBuilderTitleInput::placeholder {
   color: var(--color-text-secondary);
 }
-/* Стили для статуса формы */
 .statusBadge {
   padding: 4px 12px;
   border-radius: 20px;
@@ -57,10 +56,10 @@
 }
 .statusDraft,
 .statusCompleted {
-  background-color: var(--color-danger); /* Красный */
+  background-color: var(--color-danger); 
 }
 .statusActive {
-  background-color: var(--color-success); /* Зеленый */
+  background-color: var(--color-success); 
 }
 .formBuilderTopBarActions {
   display: flex;

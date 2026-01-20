@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '../../i18n/i18nContext';
 import { useAuth } from '../../context/AuthContext';
@@ -26,7 +26,7 @@ const Sidebar: FC = () => {
                             </li>
                             <li className={styles.sidebarNavItem}>
                                 <NavLink
-                                    to="/analytics" 
+                                    to="/analytics"
                                     className={({ isActive }) =>
                                         isActive ? `${styles.sidebarNavLink} ${styles.sidebarNavLinkActive}` : styles.sidebarNavLink
                                     }
@@ -79,7 +79,7 @@ const Sidebar: FC = () => {
                                     {t('company.companyDashboard')}
                                 </NavLink>
                             </li>
-                             <li className={styles.sidebarNavItem}>
+                            <li className={styles.sidebarNavItem}>
                                 <NavLink
                                     to={`/company/${company._id}/employees`}
                                     className={({ isActive }) =>
@@ -91,7 +91,7 @@ const Sidebar: FC = () => {
                             </li>
                             <li className={styles.sidebarNavItem}>
                                 <NavLink
-                                    to="/analytics" 
+                                    to="/analytics"
                                     className={({ isActive }) =>
                                         isActive ? `${styles.sidebarNavLink} ${styles.sidebarNavLinkActive}` : styles.sidebarNavLink
                                     }

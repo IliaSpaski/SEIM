@@ -1,10 +1,10 @@
-import React, { useEffect, useState, FC, useCallback } from 'react';
+import { useEffect, useState, FC, useCallback } from 'react';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import ProjectCard from '../components/Dashboard/ProjectCard';
 import { Link } from 'react-router-dom';
 import API from '../api/api';
-import { IProject, ICompany } from '../types';
+import { IProject } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';

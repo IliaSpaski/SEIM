@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import { FC } from 'react';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/Layout.module.css';
 

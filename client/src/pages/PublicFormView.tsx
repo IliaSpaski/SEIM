@@ -1,13 +1,13 @@
-import React, { useEffect, useState, FormEvent, FC, useCallback, memo } from 'react';
+import { useEffect, useState, FormEvent, FC, useCallback, memo } from 'react';
 import { useParams } from 'react-router-dom';
-import { formService } from '../services/formService'; 
+import { formService } from '../services/formService';
 import { IForm, IAnswer, IQuestion, QuestionType } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import publicFormStyles from '../styles/PublicFormView.module.css';
 import PublicQuestionBlock from '../components/PublicForm/PublicQuestionBlock';
 import { QUESTION_TYPES } from '../constants';
-import { useAuth } from '../context/AuthContext'; 
+import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Layout/Loader';
 
 const PublicFormView: FC = () => {
@@ -19,11 +19,11 @@ const PublicFormView: FC = () => {
     const [error, setError] = useState<string>('');
     const [submitMessage, setSubmitMessage] = useState<string>('');
     const [agreedToPii, setAgreedToPii] = useState<boolean>(false);
-    const { toggleGuestTheme } = useAuth(); 
+    const { toggleGuestTheme } = useAuth();
     const { t } = useI18n();
 
     const isQuestionVisible = useCallback((question: IQuestion) => {
-        if (!question.conditionalLogic || !question.conditionalLogic.enabled) return true; 
+        if (!question.conditionalLogic || !question.conditionalLogic.enabled) return true;
         const { triggerQuestionId, operator, value } = question.conditionalLogic;
         if (!triggerQuestionId) return true;
         const triggerAnswer = answers[triggerQuestionId];
@@ -39,11 +39,11 @@ const PublicFormView: FC = () => {
             const data = await formService.getPublic(shareSlug);
             setForm(data);
             setLoading(false);
-            
+
             const initialAnswers = data.questions.reduce((acc: any, q) => {
                 let defaultValue: any = '';
                 if (q.type === QUESTION_TYPES.MULTIPLE_CHOICE) defaultValue = [];
-                else if (q.type === QUESTION_TYPES.SCALE) defaultValue = q.scaleMin ?? 1; 
+                else if (q.type === QUESTION_TYPES.SCALE) defaultValue = q.scaleMin ?? 1;
                 acc[q.id] = defaultValue;
                 return acc;
             }, {});
@@ -100,15 +100,15 @@ const PublicFormView: FC = () => {
     const renderAd = (isMobile: boolean) => {
         if (!form?.sponsor) return null;
         const imageUrl = isMobile ? form.sponsor.smallBannerUrl : form.sponsor.largeBannerUrl;
-        
+
         if (!imageUrl) return null;
 
         return (
             <a href={form.sponsor.url} target="_blank" rel="noopener noreferrer" className={isMobile ? publicFormStyles.mobilePromoLink : publicFormStyles.sidePromoLink}>
-                <img 
-                    src={imageUrl} 
-                    alt={`Promo: ${form.sponsor.name}`} 
-                    className={isMobile ? publicFormStyles.mobilePromoImage : publicFormStyles.sidePromoImage} 
+                <img
+                    src={imageUrl}
+                    alt={`Promo: ${form.sponsor.name}`}
+                    className={isMobile ? publicFormStyles.mobilePromoImage : publicFormStyles.sidePromoImage}
                 />
             </a>
         );

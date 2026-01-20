@@ -1,5 +1,5 @@
-import React, { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { FC, useState, useEffect, useCallback, ChangeEvent, FormEvent } from 'react';
+import { useParams } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
@@ -164,7 +164,7 @@ const CompanyEmployees: FC = () => {
 
         doc.addFileToVFS(fontFile, fontBase64);
         doc.addFont(fontFile, fontName, "normal");
-        doc.setFont(fontName); 
+        doc.setFont(fontName);
 
         doc.setFontSize(18);
         doc.text(`${t('company.employeeListFor')}: ${companyName}`, 14, 22);
@@ -192,10 +192,10 @@ const CompanyEmployees: FC = () => {
             startY: 40,
             theme: 'grid',
             styles: {
-                font: fontName, 
+                font: fontName,
                 fontSize: 10
             },
-            headStyles: { fillColor: [90, 103, 216] }, 
+            headStyles: { fillColor: [90, 103, 216] },
 
             didDrawPage: (data) => {
                 const doc = data.doc;

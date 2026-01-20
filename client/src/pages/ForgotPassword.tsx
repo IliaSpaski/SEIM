@@ -1,4 +1,4 @@
-import React, { useState, FormEvent, FC } from 'react';
+import { useState, FormEvent, FC } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { useI18n } from '../i18n/i18nContext';
@@ -19,7 +19,7 @@ const ForgotPassword: FC = () => {
         setLoading(true);
         try {
             const res = await authService.forgotPassword(email);
-            setMessage(res.msg); 
+            setMessage(res.msg);
         } catch (err: any) {
             setError(err.response?.data?.msg || t('common.error'));
         } finally {
@@ -43,10 +43,10 @@ const ForgotPassword: FC = () => {
                         placeholder="Введите ваш email"
                     />
                 </div>
-                
+
                 {message && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{message}</p>}
                 {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
-                
+
                 <button type="submit" disabled={loading} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                     {loading ? t('common.sending') : "Отправить ссылку"}
                 </button>

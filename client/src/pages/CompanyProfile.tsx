@@ -1,8 +1,8 @@
-import React, { FC, useState, useEffect, ChangeEvent, FormEvent } from 'react';
+import { FC, useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
-import { ICompany, ICompanySettings } from '../types';
+import { ICompanySettings } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/i18nContext';
 import styles from '../styles/Profile.module.css';

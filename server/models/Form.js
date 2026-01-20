@@ -91,7 +91,7 @@ const FormSchema = new mongoose.Schema(
   {
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
+  },
 );
 
 FormSchema.virtual("responsesCount", {

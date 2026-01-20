@@ -1,4 +1,4 @@
-import React, { FC, ChangeEvent, memo, useState } from 'react';
+import { FC, ChangeEvent, memo, useState } from 'react';
 import { IQuestion } from '../../types';
 import { useI18n } from '../../i18n/i18nContext';
 import utilStyles from '../../styles/Utils.module.css';
@@ -93,36 +93,36 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
     const inputClassName = `input ${localError ? utilStyles.inputError : ''}`;
 
     if (question.type === QUESTION_TYPES.SCALE) {
-    const min = question.scaleMin ?? 1;
-    const max = question.scaleMax ?? 5; 
-    const currentValue = Number(answer) || min;
+        const min = question.scaleMin ?? 1;
+        const max = question.scaleMax ?? 5;
+        const currentValue = Number(answer) || min;
 
-    return (
-        <div className={publicFormStyles.publicFormQuestionBlock}>
-            <h4 className={publicFormStyles.publicFormQuestionText}>
-                {question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}
-            </h4>
-            <div className={publicFormStyles.publicFormScaleContainer}>
-                <label className={publicFormStyles.scaleRangeLabel}>
-                    <span>{min}</span>
-                    <input
-                        type="range"
-                        min={min}
-                        max={max}
-                        value={currentValue}
-                        onChange={(e) => onChange(question.id, Number(e.target.value), question.type)}
-                        required={question.required}
-                        className={publicFormStyles.scaleRangeInput} 
-                    />
-                    <span>{max}</span> 
-                </label>
-                <div className={publicFormStyles.scaleCurrentValue}>
-                    {t('publicForm.currentScaleValue', { value: currentValue })}
+        return (
+            <div className={publicFormStyles.publicFormQuestionBlock}>
+                <h4 className={publicFormStyles.publicFormQuestionText}>
+                    {question.text} {question.required && <span className={utilStyles.textDanger}>*</span>}
+                </h4>
+                <div className={publicFormStyles.publicFormScaleContainer}>
+                    <label className={publicFormStyles.scaleRangeLabel}>
+                        <span>{min}</span>
+                        <input
+                            type="range"
+                            min={min}
+                            max={max}
+                            value={currentValue}
+                            onChange={(e) => onChange(question.id, Number(e.target.value), question.type)}
+                            required={question.required}
+                            className={publicFormStyles.scaleRangeInput}
+                        />
+                        <span>{max}</span>
+                    </label>
+                    <div className={publicFormStyles.scaleCurrentValue}>
+                        {t('publicForm.currentScaleValue', { value: currentValue })}
+                    </div>
                 </div>
             </div>
-        </div>
-    );
-}
+        );
+    }
 
     return (
         <div className={publicFormStyles.publicFormQuestionBlock}>
@@ -240,27 +240,6 @@ const PublicQuestionBlock: FC<PublicQuestionBlockProps> = ({ question, answer, o
                     {localError && <span className={utilStyles.errorMessage}>{localError}</span>}
                 </>
             )}
-
-            {/* {question.type === QUESTION_TYPES.SCALE && (
-                <div className={publicFormStyles.publicFormScaleContainer}>
-                    <label className={publicFormStyles.scaleRangeLabel}>
-                        <span>{question.scaleMin ?? 1}</span>
-                        <input
-                            type="range"
-                            min={question.scaleMin ?? 1}
-                            max={question.scaleMax ?? 15}
-                            value={Number(answer) ?? (question.scaleMin ?? 1)}
-                            onChange={(e) => onChange(question.id, Number(e.target.value), question.type)}
-                            required={question.required}
-                            className={publicFormStyles.scaleRangeInput}
-                        />
-                        <span>{question.scaleMax ?? 15}</span>
-                    </label>
-                    <div className={publicFormStyles.scaleCurrentValue}>
-                        {t('publicForm.currentScaleValue', { value: Number(answer) ?? (question.scaleMin ?? 1) })}
-                    </div>
-                </div>
-            )} */}
 
             {question.type === QUESTION_TYPES.FILE_UPLOAD && (
                 <div>

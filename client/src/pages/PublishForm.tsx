@@ -1,4 +1,4 @@
-import React, { FC, useState, useEffect } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
@@ -16,7 +16,7 @@ const PublishForm: FC = () => {
     const [form, setForm] = useState<IForm | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [successMessage, setSuccessMessage] = useState(''); 
+    const [successMessage, setSuccessMessage] = useState('');
     const { t } = useI18n();
 
     useEffect(() => {
@@ -86,7 +86,7 @@ const PublishForm: FC = () => {
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.shareByEmail')}</h2>
                         <a href={`mailto:?subject=${encodeURIComponent(t('publishForm.checkOutMyForm', { formTitle: form.title }))}&body=${encodeURIComponent(t('publishForm.fillOutForm', { formLink }))}`}
-                           className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
+                            className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
                             {t('publishForm.sendEmail')}
                         </a>
                     </section>

@@ -1,4 +1,4 @@
-import React, { useState, ChangeEvent, FormEvent, FC } from 'react';
+import { useState, ChangeEvent, FormEvent, FC } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/i18nContext';
@@ -20,7 +20,6 @@ const Login: FC = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    // Берем новый метод из контекста
     const { setAuthSuccess } = useAuth();
     const { t } = useI18n();
     const navigate = useNavigate();

@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FC, useState, useEffect, useRef } from 'react';
+import { ChangeEvent, FC, useState, useEffect, useRef } from 'react';
 import { IQuestion, QuestionType, IConditionalLogic } from '../../types';
 import styles from '../../styles/QuestionEditor.module.css';
 import utilStyles from '../../styles/Utils.module.css';

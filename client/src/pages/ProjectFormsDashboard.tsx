@@ -1,4 +1,4 @@
-import React, { useEffect, useState, FC, useCallback } from 'react';
+import { useEffect, useState, FC, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
@@ -9,7 +9,6 @@ import { useI18n } from '../i18n/i18nContext';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
-import projectFormsStyles from '../styles/ProjectFormsDashboard.module.css';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Layout/Loader';
 
@@ -22,12 +21,12 @@ const ProjectFormsDashboard: FC = () => {
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
     const { t } = useI18n();
-    const { authEntityType } = useAuth(); 
+    const { authEntityType } = useAuth();
 
     const fetchProjectAndForms = useCallback(async () => {
         if (!projectId) {
             const redirectPath = authEntityType === 'user' ? '/dashboard' : '/company-dashboard';
-            navigate(redirectPath); 
+            navigate(redirectPath);
             return;
         }
         try {
@@ -57,7 +56,7 @@ const ProjectFormsDashboard: FC = () => {
             await API.delete(`/forms/${formId}`);
             setSuccess(t('formBuilder.formDeletedSuccess'));
             setError('');
-            fetchProjectAndForms(); 
+            fetchProjectAndForms();
         } catch (err: any) {
             setError(err.response?.data?.msg || t('formBuilder.formDeleteError'));
             setSuccess('');
@@ -90,7 +89,7 @@ const ProjectFormsDashboard: FC = () => {
                     <section className={dashboardStyles.dashboardSection}>
                         <h2 className={dashboardStyles.sectionTitle}>{t('dashboard.forms')}</h2>
                         <div className={dashboardStyles.dashboardSectionHeader}>
-                            {authEntityType === 'user' && ( 
+                            {authEntityType === 'user' && (
                                 <Link to={`/projects/${projectId}/forms/new`} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>
                                     {t('dashboard.createForm')}
                                 </Link>
@@ -108,7 +107,7 @@ const ProjectFormsDashboard: FC = () => {
                                         form={form}
                                         onDelete={handleDeleteForm}
                                         isCompanyView={authEntityType === 'company'}
-                                        onAiAssist={handleAiAssistClick} 
+                                        onAiAssist={handleAiAssistClick}
                                     />
                                 ))
                             )}

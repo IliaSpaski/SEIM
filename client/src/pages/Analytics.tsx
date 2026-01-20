@@ -1,15 +1,12 @@
-import React, { FC, useState, useEffect, useCallback, ChangeEvent } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { FC, useState, useEffect, useCallback, ChangeEvent } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
 import {
-    IProject,
-    IForm,
     IProjectAnalytics,
     IFormAnalytics,
-    IFormResponsesBreakdown,
-    QuestionType
+    IFormResponsesBreakdown
 } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
@@ -46,7 +43,7 @@ ChartJS.register(
 
 const generateColors = (num: number) => {
     const colors = [];
-    const baseHue = Math.floor(Math.random() * 360); 
+    const baseHue = Math.floor(Math.random() * 360);
     for (let i = 0; i < num; i++) {
         colors.push(`hsl(${(baseHue + i * (360 / num)) % 360}, 70%, 50%)`);
     }
@@ -57,7 +54,6 @@ const Analytics: FC = () => {
     const { projectId: routeProjectId, formId: routeFormId } = useParams<{ projectId?: string; formId?: string }>();
     const navigate = useNavigate();
     const { t } = useI18n();
-    const { authEntityType } = useAuth();
 
     const [projects, setProjects] = useState<IProjectAnalytics[]>([]);
     const [selectedProject, setSelectedProject] = useState<IProjectAnalytics | null>(null);
@@ -190,7 +186,7 @@ const Analytics: FC = () => {
             {
                 label: t('analytics.totalResponses'),
                 data: projects.map(p => p.totalResponses),
-                backgroundColor: 'rgba(75, 192, 192, 0.8)', 
+                backgroundColor: 'rgba(75, 192, 192, 0.8)',
                 borderColor: 'rgba(75, 192, 192, 1)',
                 borderWidth: 1,
             },
@@ -199,7 +195,7 @@ const Analytics: FC = () => {
 
     const projectsChartOptions = {
         responsive: true,
-        maintainAspectRatio: false, 
+        maintainAspectRatio: false,
         plugins: {
             title: {
                 display: true,
@@ -218,7 +214,7 @@ const Analytics: FC = () => {
             {
                 label: t('analytics.responsesCount'),
                 data: forms.map(f => f.responsesCount),
-                backgroundColor: 'rgba(66, 153, 225, 0.8)', 
+                backgroundColor: 'rgba(66, 153, 225, 0.8)',
                 borderColor: 'rgba(66, 153, 225, 1)',
                 borderWidth: 1,
             },
@@ -290,7 +286,7 @@ const Analytics: FC = () => {
                         {!selectedProject && projects.length > 0 && (
                             <div className={styles.chartBlock}>
                                 <h3 className={styles.chartTitle}>{t('analytics.projectOverview')}</h3>
-                                <div className={styles.chartCanvasWrapper}> 
+                                <div className={styles.chartCanvasWrapper}>
                                     <Bar data={projectsChartData} options={projectsChartOptions} />
                                 </div>
                             </div>
@@ -351,7 +347,7 @@ const Analytics: FC = () => {
                                             return (
                                                 <div key={index} className={styles.chartBlock}>
                                                     <h4 className={styles.subChartTitle}>{q.questionText} ({t(`common.${q.type}Label` || q.type)})</h4>
-                                                    <div className={styles.chartCanvasWrapper}> 
+                                                    <div className={styles.chartCanvasWrapper}>
                                                         {['single-choice', 'dropdown', 'multiple-choice'].includes(q.type) && (
                                                             <Pie
                                                                 data={{
@@ -359,7 +355,7 @@ const Analytics: FC = () => {
                                                                     datasets: [{
                                                                         data: data,
                                                                         backgroundColor: colors,
-                                                                        borderColor: colors.map(c => c.replace('0.8', '1')), 
+                                                                        borderColor: colors.map(c => c.replace('0.8', '1')),
                                                                         borderWidth: 1,
                                                                     }]
                                                                 }}
@@ -408,7 +404,7 @@ const Analytics: FC = () => {
                             </div>
                         )}
                         {!selectedForm && (selectedProject ? forms.length === 0 : projects.length === 0) && !loading && !error && (
-                             <p className={utilStyles.emptyState}>{t('analytics.noDataAvailable')}</p>
+                            <p className={utilStyles.emptyState}>{t('analytics.noDataAvailable')}</p>
                         )}
                         {loading && !error && (
                             <p className={utilStyles.loadingMessage}>{t('common.loading')}</p>

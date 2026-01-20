@@ -1,4 +1,4 @@
-import React, { FC, useState } from 'react';
+import { FC, useState } from 'react';
 import { useI18n } from '../i18n/i18nContext';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
@@ -28,27 +28,27 @@ const AboutDeveloper: FC = () => {
                         <p><strong>{t('aboutDeveloper.techStack')}:</strong> React, TypeScript, Node.js, Express, MongoDB</p>
                     </div>
                 </section>
-                
+
                 <section className={dashboardStyles.dashboardSection}>
                     <h2 className={utilStyles.sectionHeading}>{t('aboutDeveloper.projectDescriptionTitle')}</h2>
                     <section className={dashboardStyles.dashboardSection}>
-                    <h2 className={utilStyles.sectionHeading}>{t('aboutDeveloper.infoSectionTitle')}</h2>
-                    <div className={styles.developerInfo}>
-                        <p><strong>{t('aboutDeveloper.developerName')}:</strong> Леонид</p>
-                        <p><strong>{t('aboutDeveloper.contactEmail')}:</strong> <a href={`mailto:${t('aboutDeveloper.emailValue')}`}>kuropatov777@gmail.com</a></p>
-                        <p><strong>{t('aboutDeveloper.projectDescriptionText')}:</strong> Разработка ИИ</p>
-                        <p><strong>{t('aboutDeveloper.techStack')}:</strong> Node.js, Express, MongoDB</p>
-                    </div>
-                </section>
-                <section className={dashboardStyles.dashboardSection}>
-                    <h2 className={utilStyles.sectionHeading}>{t('aboutDeveloper.infoSectionTitle')}</h2>
-                    <div className={styles.developerInfo}>
-                        <p><strong>{t('aboutDeveloper.developerName')}:</strong> Владислав</p>
-                        <p><strong>{t('aboutDeveloper.contactEmail')}:</strong> <a href={`mailto:${t('aboutDeveloper.emailValue')}`}>763141123v@gmail.com</a></p>
-                        <p><strong>{t('aboutDeveloper.projectDescriptionText')}:</strong> Кибербезопасность</p>
-                        <p><strong>{t('aboutDeveloper.techStack')}:</strong> ?</p>
-                    </div>
-                </section>
+                        <h2 className={utilStyles.sectionHeading}>{t('aboutDeveloper.infoSectionTitle')}</h2>
+                        <div className={styles.developerInfo}>
+                            <p><strong>{t('aboutDeveloper.developerName')}:</strong> Леонид</p>
+                            <p><strong>{t('aboutDeveloper.contactEmail')}:</strong> <a href={`mailto:${t('aboutDeveloper.emailValue')}`}>kuropatov777@gmail.com</a></p>
+                            <p><strong>{t('aboutDeveloper.projectDescriptionText')}:</strong> Разработка ИИ</p>
+                            <p><strong>{t('aboutDeveloper.techStack')}:</strong> Node.js, Express, MongoDB</p>
+                        </div>
+                    </section>
+                    <section className={dashboardStyles.dashboardSection}>
+                        <h2 className={utilStyles.sectionHeading}>{t('aboutDeveloper.infoSectionTitle')}</h2>
+                        <div className={styles.developerInfo}>
+                            <p><strong>{t('aboutDeveloper.developerName')}:</strong> Владислав</p>
+                            <p><strong>{t('aboutDeveloper.contactEmail')}:</strong> <a href={`mailto:${t('aboutDeveloper.emailValue')}`}>763141123v@gmail.com</a></p>
+                            <p><strong>{t('aboutDeveloper.projectDescriptionText')}:</strong> Кибербезопасность</p>
+                            <p><strong>{t('aboutDeveloper.techStack')}:</strong> ?</p>
+                        </div>
+                    </section>
                     <button
                         onClick={() => setCrashed(true)}
                         style={{ backgroundColor: '#ff00000c', color: 'white', padding: '10px', margin: '1px', cursor: 'pointer', border: 'none', width: '100%' }}

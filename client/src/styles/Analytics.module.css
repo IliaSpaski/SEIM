@@ -1,66 +1,65 @@
 .selectorGroup {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--spacing-md);
-    margin-bottom: var(--spacing-xl);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
 }
 
 .chartBlock {
-    background-color: var(--color-bg-card);
-    padding: var(--spacing-lg);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-md);
-    margin-bottom: var(--spacing-xl);
-    border: 1px solid var(--color-border);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 250px;
+  background-color: var(--color-bg-card);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--spacing-xl);
+  border: 1px solid var(--color-border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 250px;
 }
 
-.chartCanvasWrapper { 
-    position: relative;
-    width: 100%;
-    max-width: 600px;
-    height: 300px;
-    margin: var(--spacing-md) 0;
+.chartCanvasWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 300px;
+  margin: var(--spacing-md) 0;
 }
-
 
 .chartTitle {
-    font-size: 1.5em;
-    font-weight: 600;
-    color: var(--color-primary);
-    margin-bottom: var(--spacing-lg);
-    text-align: center;
-    width: 100%;
+  font-size: 1.5em;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-lg);
+  text-align: center;
+  width: 100%;
 }
 
 .subChartTitle {
-    font-size: 1.2em;
-    font-weight: 500;
-    color: var(--color-text-dark);
-    margin-bottom: var(--spacing-md);
-    text-align: center;
-    width: 100%;
+  font-size: 1.2em;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  width: 100%;
 }
 
 .formBreakdownContainer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    background-color: var(--color-bg-light);
-    padding: var(--spacing-xl);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  background-color: var(--color-bg-light);
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
 }
 
 .totalResponsesCount {
-    font-size: 1.1em;
-    font-weight: 600;
-    color: var(--color-text-dark);
-    text-align: center;
-    margin-bottom: var(--spacing-lg);
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
 }

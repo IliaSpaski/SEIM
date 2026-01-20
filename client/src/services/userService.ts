@@ -1,5 +1,5 @@
 import API from '../api/api';
-import { IUser, IUserMin, IUserSettings, ICompanySettings } from '../types';
+import { IUser, IUserSettings } from '../types';
 
 export const userService = {
     updateProfile: async (data: Partial<IUser>) => {
