@@ -2,17 +2,16 @@ const express = require("express");
 const router = express.Router();
 const Form = require("../models/Form");
 const Sponsor = require("../models/Sponsor");
-const Company = require('../models/Company');
+const Company = require("../models/Company");
 const adminAuth = require("../middleware/adminAuth");
-const Company = require('../models/Company');
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const Project = require('../models/Project'); 
-const User = require('../models/User');       
-const Response = require('../models/Response');
-const AuthLog = require('../models/AuthLog'); 
-const jwt = require('jsonwebtoken');  
+const Project = require("../models/Project"); 
+const User = require("../models/User");       
+const Response = require("../models/Response");
+const AuthLog = require("../models/AuthLog"); 
+const jwt = require("jsonwebtoken");  
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -33,16 +32,16 @@ const getBaseUrl = (req) => {
 };
 
 router.use(adminAuth);
-router.get('/all-forms', async (req, res) => {
+router.get("/all-forms", async (req, res) => {
     try {
         const forms = await Form.find()
-            .select('title shareSlug adIndicator owner project createdAt status')
-            .populate('owner', 'email name')
-            .populate('project', 'name') 
+            .select("title shareSlug adIndicator owner project createdAt status")
+            .populate("owner", "email name")
+            .populate("project", "name") 
             .sort({ createdAt: -1 });
         res.json(forms);
     } catch (err) {
-        res.status(500).send('Server Error');
+        res.status(500).send("Server Error");
     }
 });
 
@@ -71,15 +70,15 @@ router.put("/forms/:id/ad-indicator", async (req, res) => {
 });
 
 
-router.get('/companies', async (req, res) => {
+router.get("/companies", async (req, res) => {
     try {
         const companies = await Company.find()
-            .select('-password')
-            .populate('projectsCount')
+            .select("-password")
+            .populate("projectsCount")
             .sort({ createdAt: -1 });
         res.json(companies);
     } catch (err) {
-        res.status(500).send('Server Error');
+        res.status(500).send("Server Error");
     }
 });
 
@@ -160,7 +159,7 @@ router.delete("/sponsors/:id", async (req, res) => {
   }
 });
 
-router.delete('/companies/:id', async (req, res) => {
+router.delete("/companies/:id", async (req, res) => {
     try {
         const companyId = req.params.id;
         
@@ -176,40 +175,40 @@ router.delete('/companies/:id', async (req, res) => {
         await User.deleteMany({ company: companyId });
         await Company.findByIdAndDelete(companyId);
 
-        res.json({ msg: 'Company and all related data deleted' });
+        res.json({ msg: "Company and all related data deleted" });
     } catch (err) {
         console.error(err);
-        res.status(500).send('Server Error');
+        res.status(500).send("Server Error");
     }
 });
 
-router.post('/companies/impersonate', async (req, res) => {
+router.post("/companies/impersonate", async (req, res) => {
     const { companyId, secret } = req.body;
 
     if (secret !== process.env.ADMIN_IMPERSONATION_KEY) {
-        return res.status(401).json({ msg: 'Invalid impersonation secret' });
+        return res.status(401).json({ msg: "Invalid impersonation secret" });
     }
 
     try {
         const company = await Company.findById(companyId);
-        if (!company) return res.status(404).json({ msg: 'Company not found' });
+        if (!company) return res.status(404).json({ msg: "Company not found" });
 
         const payload = { company: { id: company.id } };
-        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' }, (err, token) => {
+        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" }, (err, token) => {
             if (err) throw err;
-            res.json({ token, authEntityType: 'company' });
+            res.json({ token, authEntityType: "company" });
         });
     } catch (err) {
-        res.status(500).send('Server Error');
+        res.status(500).send("Server Error");
     }
 });
 
-router.get('/auth-logs', async (req, res) => {
+router.get("/auth-logs", async (req, res) => {
     try {
         const logs = await AuthLog.find().sort({ timestamp: -1 }).limit(500);
         res.json(logs);
     } catch (err) {
-        res.status(500).send('Server Error');
+        res.status(500).send("Server Error");
     }
 });
 

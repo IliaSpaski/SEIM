@@ -257,7 +257,9 @@ const ru = {
         filterRoleCompany: "Компании",
         filterRoleUser: "Пользователи",
         openForm: "Открыть форму",
-        noData: "Нет данных"
+        noData: "Нет данных",
+        sponsors: "Реклама",
+        forms: "Формы"
     },
     formBuilder: {
         formBuilder: "Конструктор форм",
