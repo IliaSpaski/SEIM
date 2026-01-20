@@ -491,7 +491,17 @@ const be = {
         twoFactorAuthCompanyHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта кампаніі.",
         enable: "Уключыць",
         disable: "Адключыць",
-        settingSaved: "Налады захаваны!"
+        settingSaved: "Налады захаваны!",
+        setup2faTitle: "Настройка двухфактарнай аўтэнтыфікацыі",
+        scanQr: "Адсканіруйце гэты QR-код у праграме Google Authenticator або аналагічнай.",
+        enterCode: "Увядзіце 6-значны код",
+        verifyAndEnable: "Пацвердзіць і ўключыць",
+        disable2fa: "Адключыць 2FA",
+        confirmDisable2fa: "Вы ўпэўнены, што хочаце адключыць двухфактарную аўтэнтыфікацыю?",
+        "2faEnabled": "2FA паспяхова ўключана",
+        "2faDisabled": "2FA адключана",
+        invalidCode: "Няправільны код"
+
     },
     notFound: {
         title: "Старонка не знойдзена",

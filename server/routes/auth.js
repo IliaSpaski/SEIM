@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const speakeasy = require('speakeasy'); 
 const User = require("../models/User");
 const Company = require("../models/Company");
 const PasswordResetToken = require("../models/PasswordResetToken");
@@ -136,140 +137,92 @@ router.post(
  *       400:
  *         description: Invalid credentials
  */
-router.post("/login", loginRules, validate, async (req, res) => {
-  const { email, password } = req.body;
-  const ip = req.ip || req.connection.remoteAddress;
-  const userAgent = req.get("User-Agent");
-  const logAuth = async (role, status, details) => {
+router.post('/login', loginRules, validate, async (req, res) => {
+    const { email, password } = req.body;
+
     try {
-      await new AuthLog({
-        email,
-        role: role || "unknown",
-        ip,
-        userAgent,
-        status,
-        details,
-      }).save();
-    } catch (e) {
-      console.error("Auth log error", e);
-    }
-  };
-
-  try {
-    let entity = await Company.findOne({ email });
-    let entityType = "company";
-
-    if (entity) {
-      if (entity.lockUntil && entity.lockUntil > Date.now()) {
-        const timeLeft = Math.ceil(
-          (entity.lockUntil.getTime() - Date.now()) / (1000 * 60),
-        );
-        return res
-          .status(423)
-          .json({ msg: `Account locked. Try again in ${timeLeft} minutes.` });
-      }
-
-      const isMatch = await entity.comparePassword(password);
-      if (!isMatch) {
-        entity.loginAttempts = (entity.loginAttempts || 0) + 1;
-        if (entity.loginAttempts >= COMPANY_MAX_LOGIN_ATTEMPTS) {
-          entity.lockUntil = new Date(Date.now() + COMPANY_LOCK_TIME);
-          entity.loginAttempts = 0;
-          await entity.save();
-          const timeLeft = Math.ceil(COMPANY_LOCK_TIME / (1000 * 60));
-          return res.status(423).json({
-            msg: `Too many failed login attempts. Account locked for ${timeLeft} minutes.`,
-          });
+        let entity = await Company.findOne({ email });
+        let entityType = 'company';
+        
+        if (!entity) {
+            entity = await User.findOne({ email });
+            entityType = 'user';
         }
+
+        if (!entity) {
+            return res.status(400).json({ msg: 'Invalid Credentials' });
+        }
+
+        if (entity.lockUntil && entity.lockUntil > Date.now()) {
+             return res.status(423).json({ msg: `Account locked.` });
+        }
+
+        const isMatch = await entity.comparePassword(password);
+        if (!isMatch) {
+            return res.status(400).json({ msg: 'Invalid Credentials' });
+        }
+
+        entity.loginAttempts = 0;
+        entity.lockUntil = null;
         await entity.save();
-        await logAuth('company', 'failed', 'Invalid Password');
-        return res.status(400).json({ msg: "Invalid Credentials" });
-      }
 
-      entity.loginAttempts = 0;
-      entity.lockUntil = null;
-      await entity.save();
-      await logAuth('company', 'success', 'Login successful'); 
+        if (entity.settings && entity.settings.twoFactorAuthEnabled) {
+            return res.json({ 
+                require2fa: true, 
+                tempId: entity._id, 
+                role: entityType 
+            });
+        }
 
-      const payload = {
-        company: { id: entity.id },
-      };
-      jwt.sign(
-        payload,
-        process.env.JWT_SECRET,
-        { expiresIn: "5h" },
-        (err, token) => {
-          if (err) throw err;
-          res.json({ token, authEntityType: entityType });
-        },
-      );
-      return;
-    }
-    entity = await User.findOne({ email });
-    entityType = "user";
-
-    if (entity) {
-      if (!entity.isActive) {
-        await logAuth('user', 'failed', 'Account Deactivated'); 
-        return res.status(403).json({
-          msg: "Your account is deactivated. Please contact your company administrator.",
+        const payload = entityType === 'user' ? { user: { id: entity.id } } : { company: { id: entity.id } };
+        
+        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, token) => {
+            if (err) throw err;
+            res.json({ token, authEntityType: entityType, companyId: entity.company });
         });
-      }
-      if (entity.lockUntil && entity.lockUntil > Date.now()) {
-        const timeLeft = Math.ceil(
-          (entity.lockUntil.getTime() - Date.now()) / (1000 * 60),
-        );
-        return res
-          .status(423)
-          .json({ msg: `Account locked. Try again in ${timeLeft} minutes.` });
-      }
 
-      const isMatch = await entity.comparePassword(password);
-      if (!isMatch) {
-        entity.loginAttempts = (entity.loginAttempts || 0) + 1;
-        if (entity.loginAttempts >= USER_MAX_LOGIN_ATTEMPTS) {
-          entity.lockUntil = new Date(Date.now() + USER_LOCK_TIME);
-          entity.loginAttempts = 0;
-          await entity.save();
-          const timeLeft = Math.ceil(USER_LOCK_TIME / (1000 * 60));
-          return res.status(423).json({
-            msg: `Too many failed login attempts. Account locked for ${timeLeft} minutes.`,
-          });
-        }
-        await logAuth('user', 'failed', 'Invalid Password');
-        await entity.save();
-        return res.status(400).json({ msg: "Invalid Credentials" });
-      }
-
-      entity.loginAttempts = 0;
-      entity.lockUntil = null;
-      await entity.save();
-      await logAuth('user', 'success', 'Login successful'); 
-
-      const payload = {
-        user: { id: entity.id },
-      };
-      jwt.sign(
-        payload,
-        process.env.JWT_SECRET,
-        { expiresIn: "5h" },
-        (err, token) => {
-          if (err) throw err;
-          res.json({
-            token,
-            authEntityType: entityType,
-            companyId: entity.company,
-          });
-        },
-      );
-      return;
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server error');
     }
-    await logAuth('unknown', 'failed', 'User not found'); 
-    return res.status(400).json({ msg: "Invalid Credentials" });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send("Server error");
-  }
+});
+
+router.post('/login/verify-2fa', async (req, res) => {
+    const { tempId, role, token } = req.body; 
+
+    try {
+        let entity;
+        if (role === 'user') {
+            entity = await User.findById(tempId);
+        } else if (role === 'company') {
+            entity = await Company.findById(tempId);
+        }
+
+        if (!entity) {
+            return res.status(400).json({ msg: 'User not found' });
+        }
+
+        const verified = speakeasy.totp.verify({
+            secret: entity.twoFactorSecret,
+            encoding: 'base32',
+            token: token,
+            window: 1 
+        });
+
+        if (verified) {
+            const payload = role === 'user' ? { user: { id: entity.id } } : { company: { id: entity.id } };
+            
+            jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '5h' }, (err, jwtToken) => {
+                if (err) throw err;
+                res.json({ token: jwtToken, authEntityType: role, companyId: entity.company });
+            });
+        } else {
+            return res.status(400).json({ msg: 'Invalid 2FA Code' });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
 });
 
 router.post(

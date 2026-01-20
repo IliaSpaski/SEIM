@@ -137,10 +137,13 @@ registerCompany: (email: string, password: string, name: string) => Promise<void
 logout: () => void;
 fetchAuthEntity: () => Promise<void>;
 toggleGuestTheme?: () => void;
+setAuthSuccess: (token: string, type: 'user' | 'company') => Promise<void>;
 }
+
 export type Lang = 'ru' | 'be';
 export interface ITranslation {
 [key: string]: string | ITranslation;
+
 }
 export interface I18nContextType {
 lang: Lang;

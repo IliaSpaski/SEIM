@@ -6,6 +6,8 @@ const path = require("path");
 const fs = require("fs");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpecs = require("./config/swagger");
+
+
 dotenv.config();
 connectDB();
 const app = express();
@@ -45,6 +47,7 @@ app.use("/api/forms", require("./routes/forms"));
 app.use("/api/public/forms", require("./routes/publicForms"));
 app.use("/api/analytics", require("./routes/analytics"));
 app.use("/api/ai", require("./routes/ai"));
+app.use('/api/auth/2fa', require('./routes/twoFactor'));
 app.use("/api/upload", require("./routes/upload"));
 app.use("/api/admin", require("./routes/admin"));
 

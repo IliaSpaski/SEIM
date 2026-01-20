@@ -16,24 +16,9 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     const [loading, setLoading] = useState<boolean>(true);
     const navigate = useNavigate();
     const { t, setLang, lang: currentAppLang } = useI18n();
-
     const initialLoadRef = useRef(true);
     useEffect(() => {
-        const theme = user?.settings?.theme || company?.settings?.theme || 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-    }, [user?.settings?.theme, company?.settings?.theme]);
-
-        useEffect(() => {
-        let theme = 'light';
-
-        if (user?.settings?.theme) {
-            theme = user.settings.theme;
-        } else if (company?.settings?.theme) {
-            theme = company.settings.theme;
-        } else {
-            theme = localStorage.getItem('guestTheme') || 'light';
-        }
-
+        const theme = user?.settings?.theme || company?.settings?.theme || localStorage.getItem('guestTheme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
     }, [user?.settings?.theme, company?.settings?.theme]);
     
@@ -57,26 +42,29 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     }, [navigate]);
 
     const fetchAuthEntity = useCallback(async () => {
-        if (!token) {
+        const currentToken = localStorage.getItem('token');
+        if (!currentToken) {
             setUser(null);
             setCompany(null);
             setLoading(false);
             return;
         }
         try {
-            API.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            API.defaults.headers.common['Authorization'] = `Bearer ${currentToken}`;
             
-            if (authEntityType) {
-                const data = await authService.fetchMe(authEntityType);
+            const currentType = localStorage.getItem('authEntityType') || authEntityType;
+
+            if (currentType) {
+                const data = await authService.fetchMe(currentType);
                 
-                if (authEntityType === AUTH_ROLES.USER) {
+                if (currentType === AUTH_ROLES.USER) {
                     const userData = data as IUser;
                     setUser(userData);
                     setCompany(null);
                     if (initialLoadRef.current && userData.settings?.language && userData.settings.language !== currentAppLang) {
                         setLang(userData.settings.language);
                     }
-                } else if (authEntityType === AUTH_ROLES.COMPANY) {
+                } else if (currentType === AUTH_ROLES.COMPANY) {
                     const companyData = data as ICompany;
                     setCompany(companyData);
                     setUser(null);
@@ -90,38 +78,39 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
             initialLoadRef.current = false;
 
         } catch (error) {
-            console.error(t('auth.invalidCredentials'), error);
+            console.error("Auth fetch error", error);
             logout();
         } finally {
             setLoading(false);
         }
-    }, [token, authEntityType, navigate, t, setLang, currentAppLang, logout]);
+    }, [authEntityType, navigate, t, setLang, currentAppLang, logout]);
 
     useEffect(() => {
         fetchAuthEntity();
     }, [fetchAuthEntity]);
 
+    const setAuthSuccess = async (newToken: string, type: 'user' | 'company') => {
+        localStorage.setItem('token', newToken);
+        localStorage.setItem('authEntityType', type);
+        
+        setToken(newToken);
+        setAuthEntityType(type);
+        
+        API.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+        
+        await fetchAuthEntity();
+    };
 
     const login = async (email: string, password: string) => {
         try {
             const data = await authService.login(email, password);
-            setToken(data.token);
-            setAuthEntityType(data.authEntityType);
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('authEntityType', data.authEntityType);
-            
-            API.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-            
-            initialLoadRef.current = true;
-            await fetchAuthEntity();
-
-            if (data.authEntityType === AUTH_ROLES.USER) {
-                navigate('/dashboard');
-            } else if (data.authEntityType === AUTH_ROLES.COMPANY) {
-                navigate('/company-dashboard');
+            if (data.token) {
+                await setAuthSuccess(data.token, data.authEntityType);
+                if (data.authEntityType === AUTH_ROLES.USER) navigate('/dashboard');
+                else navigate('/company-dashboard');
             }
         } catch (err: any) {
-            console.error(err.response ? err.response.data : err.message);
+            console.error(err);
             throw err;
         }
     };
@@ -129,18 +118,10 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     const registerCompany = async (email: string, password: string, name: string) => {
         try {
             const data = await authService.registerCompany(email, password, name);
-            setToken(data.token);
-            setAuthEntityType(data.authEntityType);
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('authEntityType', data.authEntityType);
-            
-            API.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-            
-            initialLoadRef.current = true;
-            await fetchAuthEntity();
+            await setAuthSuccess(data.token, data.authEntityType);
             navigate('/company-dashboard');
         } catch (err: any) {
-            console.error(err.response ? err.response.data : err.message);
+            console.error(err);
             throw err;
         }
     };
@@ -148,7 +129,8 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
     const authContextValue: IAuthContext = { 
         token, user, company, authEntityType, loading, 
         login, registerCompany, logout, fetchAuthEntity,
-        toggleGuestTheme 
+        toggleGuestTheme,
+        setAuthSuccess
     };
 
     return (

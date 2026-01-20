@@ -9,6 +9,8 @@ import styles from '../styles/Profile.module.css';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
+import { authService } from '../services/authService';
+
 
 const CompanyProfile: FC = () => {
     const { company, loading: authLoading, fetchAuthEntity, logout } = useAuth();
@@ -28,6 +30,9 @@ const CompanyProfile: FC = () => {
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
     const [avatarUploadLoading, setAvatarUploadLoading] = useState<boolean>(false);
+    const [qrCode, setQrCode] = useState('');
+    const [setupCode, setSetupCode] = useState('');
+    const [isSettingUp2fa, setIsSettingUp2fa] = useState(false);
 
     useEffect(() => {
         if (company) {
@@ -125,6 +130,40 @@ const CompanyProfile: FC = () => {
             setSettings(prev => ({ ...prev, [name]: value as 'light' | 'dark' | 'ru' | 'be' }));
         }
     };
+    const handleToggle2fa = async (e: ChangeEvent<HTMLInputElement>) => {
+        const enabled = e.target.checked;
+        if (enabled) {
+            try {
+                const data = await authService.setup2fa();
+                setQrCode(data.qrCode);
+                setIsSettingUp2fa(true);
+            } catch (err) {
+                setError('Error initiating 2FA setup');
+            }
+        } else {
+            if (window.confirm(t('settings.confirmDisable2fa'))) {
+                try {
+                    await authService.disable2fa();
+                    setSettings(prev => ({ ...prev, twoFactorAuthEnabled: false }));
+                    setSuccess(t('settings.2faDisabled'));
+                } catch (err) { setError('Error disabling 2FA'); }
+            }
+        }
+    };
+
+    const confirm2faSetup = async () => {
+        try {
+            await authService.verify2faSetup(setupCode);
+            setSettings(prev => ({ ...prev, twoFactorAuthEnabled: true }));
+            setIsSettingUp2fa(false);
+            setQrCode('');
+            setSetupCode('');
+            setSuccess(t('settings.2faEnabled'));
+        } catch (err) {
+            setError(t('settings.invalidCode'));
+        }
+    };
+
 
     if (authLoading) return <p className={utilStyles.loadingMessage}>{t('common.loadingProfile')}</p>;
     if (!company) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{t('company.companyNotFound')}</p>;
@@ -144,7 +183,7 @@ const CompanyProfile: FC = () => {
                                 {avatarPreviewUrl ? (
                                     <img src={avatarPreviewUrl} alt="Company Avatar" className={styles.profileAvatar} />
                                 ) : (
-                                    <div className={styles.profileAvatar} style={{display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white'}}>
+                                    <div className={styles.profileAvatar} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white' }}>
                                         {company.name?.[0]?.toUpperCase() || company.email[0]?.toUpperCase() || '?'}
                                     </div>
                                 )}
@@ -252,15 +291,34 @@ const CompanyProfile: FC = () => {
                                 <input
                                     type="checkbox"
                                     id="twoFactorAuthEnabled"
-                                    name="twoFactorAuthEnabled"
                                     checked={settings.twoFactorAuthEnabled}
-                                    onChange={handleSettingsChange}
+                                    onChange={handleToggle2fa}
                                 />
                                 <label htmlFor="twoFactorAuthEnabled">{t('settings.twoFactorAuth')}</label>
                                 <small className="help-text">
                                     {t('settings.twoFactorAuthCompanyHelp')}
                                 </small>
                             </div>
+
+                            {isSettingUp2fa && (
+                                <div style={{ padding: '20px', border: '1px solid var(--color-border)', borderRadius: '8px', marginTop: '10px' }}>
+                                    <h4>{t('settings.setup2faTitle')}</h4>
+                                    <p>{t('settings.scanQr')}</p>
+                                    <img src={qrCode} alt="QR Code" style={{ display: 'block', margin: '10px 0' }} />
+                                    <input
+                                        type="text"
+                                        className="input"
+                                        placeholder="Enter 6-digit code"
+                                        value={setupCode}
+                                        onChange={e => setSetupCode(e.target.value)}
+                                        maxLength={6}
+                                    />
+                                    <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
+                                        <button type="button" onClick={confirm2faSetup} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>Verify & Enable</button>
+                                        <button type="button" onClick={() => setIsSettingUp2fa(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>Cancel</button>
+                                    </div>
+                                </div>
+                            )}
 
                             {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                             {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}

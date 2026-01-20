@@ -27,5 +27,22 @@ export const authService = {
     resetPassword: async (token: string, password: string) => {
         const res = await API.post('/auth/reset-password', { token, password });
         return res.data;
+    },
+    verify2faLogin: async (tempId: string, role: string, token: string) => {
+        const res = await API.post('/auth/login/verify-2fa', { tempId, role, token });
+        return res.data;
+    },
+    setup2fa: async () => {
+        const res = await API.post('/auth/2fa/setup');
+        return res.data;
+    },
+    verify2faSetup: async (token: string) => {
+        const res = await API.post('/auth/2fa/verify', { token });
+        return res.data;
+    },
+    disable2fa: async () => {
+        const res = await API.post('/auth/2fa/disable');
+        return res.data;
     }
+
 };
