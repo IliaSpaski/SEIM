@@ -233,7 +233,10 @@ const be = {
         create: "Стварыць",
         sponsorCreated: "Спонсар створаны!",
         formUpdated: "Форма абноўлена!",
-        error: "Памылка"
+        error: "Памылка",
+        companies: "Кампаніі",
+        companiesList: "Спіс кампаній",
+        registeredAt: "Дата рэгістрацыі",
     },
     formBuilder: {
         formBuilder: "Канструктар форм",

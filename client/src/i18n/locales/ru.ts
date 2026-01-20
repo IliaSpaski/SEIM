@@ -233,7 +233,10 @@ const ru = {
         create: "Создать",
         sponsorCreated: "Спонсор создан!",
         formUpdated: "Форма обновлена!",
-        error: "Ошибка"
+        error: "Ошибка",
+        companies: "Компании",
+        companiesList: "Список компаний",
+        registeredAt: "Дата регистрации",
     },
     formBuilder: {
         formBuilder: "Конструктор форм",

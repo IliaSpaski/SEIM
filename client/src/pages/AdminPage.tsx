@@ -26,14 +26,24 @@ interface IAdminForm {
     owner: { email: string; name: string };
 }
 
+interface IAdminCompany {
+    _id: string;
+    name: string;
+    email: string;
+    createdAt: string;
+    employeesCount: number;
+    projectsCount: number;
+}
+
 const AdminPage = () => {
     const { t } = useI18n(); // Хук
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors'>('forms');
+    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies'>('forms');
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
+    const [companies, setCompanies] = useState<IAdminCompany[]>([]);
 
     const [newSponsor, setNewSponsor] = useState({
         name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false
@@ -61,9 +71,10 @@ const AdminPage = () => {
         setLoading(true);
         try {
             const headers = { 'x-admin-key': adminKey };
-            const [formsRes, sponsorsRes] = await Promise.all([
+            const [formsRes, sponsorsRes, companiesRes] = await Promise.all([
                 API.get('/admin/all-forms', { headers }),
-                API.get('/admin/sponsors', { headers })
+                API.get('/admin/sponsors', { headers }),
+                API.get('/admin/companies', { headers })
             ]);
             setForms(formsRes.data);
             setSponsors(sponsorsRes.data);
@@ -171,6 +182,12 @@ const AdminPage = () => {
                         >
                             {t('admin.manageSponsors')}
                         </button>
+                        <button
+                            onClick={() => setActiveTab('companies')}
+                            style={{ padding: '10px 20px', border: 'none', background: activeTab === 'companies' ? '#ddd' : 'transparent', cursor: 'pointer', fontWeight: 'bold' }}
+                        >
+                            {t('admin.companies')}
+                        </button>
                     </div>
 
                     {successMsg && <div className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMsg}</div>}
@@ -264,6 +281,35 @@ const AdminPage = () => {
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                    )}
+                    {activeTab === 'companies' && (
+                        <div style={{ overflowX: 'auto' }}>
+                            <h3>{t('admin.companiesList')} ({companies.length})</h3>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
+                                <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
+                                    <tr>
+                                        <th style={{ padding: '10px', textAlign: 'left' }}>{t('company.companyName')}</th>
+                                        <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
+                                        <th style={{ padding: '10px', textAlign: 'center' }}>{t('company.employees')}</th>
+                                        <th style={{ padding: '10px', textAlign: 'center' }}>{t('dashboard.myProjects')}</th>
+                                        <th style={{ padding: '10px', textAlign: 'right' }}>{t('admin.registeredAt')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {companies.map(comp => (
+                                        <tr key={comp._id} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                            <td style={{ padding: '10px' }}>{comp.name}</td>
+                                            <td style={{ padding: '10px' }}>{comp.email}</td>
+                                            <td style={{ padding: '10px', textAlign: 'center' }}>{comp.employeesCount || 0}</td>
+                                            <td style={{ padding: '10px', textAlign: 'center' }}>{comp.projectsCount || 0}</td>
+                                            <td style={{ padding: '10px', textAlign: 'right' }}>
+                                                {new Date(comp.createdAt).toLocaleDateString()}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                 </div>
