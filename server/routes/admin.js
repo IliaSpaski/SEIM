@@ -135,18 +135,35 @@ router.post(
     }
   },
 );
-router.put("/sponsors/:id", async (req, res) => {
-  try {
-    const updatedSponsor = await Sponsor.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true },
-    );
-    res.json(updatedSponsor);
-  } catch (err) {
-    res.status(500).send("Server Error");
-  }
+router.put('/sponsors/:id', upload.fields([{ name: 'smallBanner', maxCount: 1 }, { name: 'largeBanner', maxCount: 1 }]), async (req, res) => {
+    try {
+        const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
+        
+        const sponsor = await Sponsor.findById(req.params.id);
+        if (!sponsor) return res.status(404).json({ msg: 'Sponsor not found' });
+
+        if (name) sponsor.name = name;
+        if (url) sponsor.url = url;
+        if (adIndicator) sponsor.adIndicator = adIndicator;
+        
+        if (isAdActive !== undefined) sponsor.isAdActive = isAdActive === 'true';
+        if (showInFooter !== undefined) sponsor.showInFooter = showInFooter === 'true';
+
+        if (req.files['smallBanner']) {
+            sponsor.smallBannerUrl = `uploads/banners/${req.files['smallBanner'][0].filename}`;
+        }
+        if (req.files['largeBanner']) {
+            sponsor.largeBannerUrl = `uploads/banners/${req.files['largeBanner'][0].filename}`;
+        }
+
+        await sponsor.save();
+        res.json(sponsor);
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
 });
+
 router.delete("/sponsors/:id", async (req, res) => {
   try {
     await Sponsor.findByIdAndDelete(req.params.id);

@@ -6,6 +6,7 @@ const speakeasy = require("speakeasy");
 const User = require("../models/User");
 const Company = require("../models/Company");
 const PasswordResetToken = require("../models/PasswordResetToken");
+const AuthLog = require("../models/AuthLog");
 const {
   validate,
   registerCompanyRules,
@@ -13,6 +14,21 @@ const {
 } = require("../middleware/validation");
 const { sendEmail } = require("../utils/emailService");
 const { body } = require("express-validator");
+
+const logAuth = async (email, role, ip, userAgent, status, details) => {
+  try {
+    await new AuthLog({
+      email,
+      role: role || "unknown",
+      ip,
+      userAgent,
+      status,
+      details,
+    }).save();
+  } catch (e) {
+    console.error("Auth log error", e);
+  }
+};
 
 /**
  * @swagger
@@ -131,6 +147,8 @@ router.post(
  */
 router.post("/login", loginRules, validate, async (req, res) => {
   const { email, password } = req.body;
+  const ip = req.ip || req.connection.remoteAddress;
+  const userAgent = req.get("User-Agent") || "Unknown";
 
   try {
     let entity = await Company.findOne({ email });
@@ -142,15 +160,51 @@ router.post("/login", loginRules, validate, async (req, res) => {
     }
 
     if (!entity) {
+      await logAuth(
+        email,
+        "unknown",
+        ip,
+        userAgent,
+        "failed",
+        "User not found",
+      ); 
       return res.status(400).json({ msg: "Invalid Credentials" });
     }
 
+    if (entityType === "user" && !entity.isActive) {
+      await logAuth(
+        email,
+        entityType,
+        ip,
+        userAgent,
+        "failed",
+        "Account Deactivated",
+      ); 
+      return res.status(403).json({ msg: "Your account is deactivated." });
+    }
+
     if (entity.lockUntil && entity.lockUntil > Date.now()) {
+      await logAuth(
+        email,
+        entityType,
+        ip,
+        userAgent,
+        "failed",
+        "Account Locked",
+      ); 
       return res.status(423).json({ msg: `Account locked.` });
     }
 
     const isMatch = await entity.comparePassword(password);
     if (!isMatch) {
+      await logAuth(
+        email,
+        entityType,
+        ip,
+        userAgent,
+        "failed",
+        "Invalid Password",
+      ); 
       return res.status(400).json({ msg: "Invalid Credentials" });
     }
 
@@ -159,12 +213,29 @@ router.post("/login", loginRules, validate, async (req, res) => {
     await entity.save();
 
     if (entity.settings && entity.settings.twoFactorAuthEnabled) {
+      await logAuth(
+        email,
+        entityType,
+        ip,
+        userAgent,
+        "success",
+        "2FA Required",
+      ); 
       return res.json({
         require2fa: true,
         tempId: entity._id,
         role: entityType,
       });
     }
+
+    await logAuth(
+      email,
+      entityType,
+      ip,
+      userAgent,
+      "success",
+      "Login successful",
+    ); 
 
     const payload =
       entityType === "user"
@@ -192,6 +263,8 @@ router.post("/login", loginRules, validate, async (req, res) => {
 
 router.post("/login/verify-2fa", async (req, res) => {
   const { tempId, role, token } = req.body;
+  const ip = req.ip || req.connection.remoteAddress;
+  const userAgent = req.get("User-Agent") || "Unknown";
 
   try {
     let entity;
@@ -213,6 +286,15 @@ router.post("/login/verify-2fa", async (req, res) => {
     });
 
     if (verified) {
+      await logAuth(
+        entity.email,
+        role,
+        ip,
+        userAgent,
+        "success",
+        "2FA Verified",
+      ); 
+
       const payload =
         role === "user"
           ? { user: { id: entity.id } }
@@ -232,6 +314,14 @@ router.post("/login/verify-2fa", async (req, res) => {
         },
       );
     } else {
+      await logAuth(
+        entity.email,
+        role,
+        ip,
+        userAgent,
+        "failed",
+        "Invalid 2FA Code",
+      ); 
       return res.status(400).json({ msg: "Invalid 2FA Code" });
     }
   } catch (err) {
