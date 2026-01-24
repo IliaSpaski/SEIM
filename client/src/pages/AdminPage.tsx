@@ -1,7 +1,6 @@
-import React, { useEffect, useState, ChangeEvent, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import API from '../api/api';
 import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
 import utilStyles from '../styles/Utils.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import layoutStyles from '../styles/Layout.module.css';
@@ -509,7 +508,6 @@ const AdminPage = () => {
                     )}
                 </div>
             </div>
-            <Footer />
         </div>
     );
 };
