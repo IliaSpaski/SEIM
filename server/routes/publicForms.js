@@ -5,12 +5,29 @@ const Response = require("../models/Response");
 const User = require("../models/User");
 const Sponsor = require("../models/Sponsor");
 const { sendEmail } = require("../utils/emailService");
+const AdClick = require('../models/AdClick');
 
 const getBaseUrl = (req) => {
   return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
     ? process.env.PUBLIC_DOMAIN
     : `${req.protocol}://${req.get("host")}`;
 };
+
+router.post('/ad-click', async (req, res) => {
+    const { formId, sponsorId } = req.body;
+    try {
+        await new AdClick({
+            form: formId,
+            sponsor: sponsorId,
+            ip: req.ip
+        }).save();
+        res.status(200).send('OK');
+    } catch (err) {
+        console.error("Ad click logging error", err);
+        res.status(200).send('Error logged'); 
+    }
+});
+
 
 router.get("/sponsors", async (req, res) => {
   try {

@@ -3,6 +3,7 @@ const router = express.Router();
 const Form = require("../models/Form");
 const Sponsor = require("../models/Sponsor");
 const Company = require("../models/Company");
+const AdClick = require("../models/AdClick");
 const adminAuth = require("../middleware/adminAuth");
 const multer = require("multer");
 const path = require("path");
@@ -38,9 +39,52 @@ router.get("/all-forms", async (req, res) => {
       .select("title shareSlug adIndicator owner project createdAt status")
       .populate("owner", "email name")
       .populate("project", "name")
+      .populate("responsesCount")
       .sort({ createdAt: -1 });
     res.json(forms);
   } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+router.get("/ad-stats", async (req, res) => {
+  try {
+    // Агрегация: Группируем по Спонсору и Форме
+    const stats = await AdClick.aggregate([
+      {
+        $group: {
+          _id: { sponsor: "$sponsor", form: "$form" },
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "sponsors",
+          localField: "_id.sponsor",
+          foreignField: "_id",
+          as: "sponsorInfo",
+        },
+      },
+      {
+        $lookup: {
+          from: "forms",
+          localField: "_id.form",
+          foreignField: "_id",
+          as: "formInfo",
+        },
+      },
+      {
+        $project: {
+          sponsorName: { $arrayElemAt: ["$sponsorInfo.name", 0] },
+          formTitle: { $arrayElemAt: ["$formInfo.title", 0] },
+          count: 1,
+        },
+      },
+      { $sort: { count: -1 } },
+    ]);
+    res.json(stats);
+  } catch (err) {
+    console.error(err);
     res.status(500).send("Server Error");
   }
 });
@@ -135,34 +179,42 @@ router.post(
     }
   },
 );
-router.put('/sponsors/:id', upload.fields([{ name: 'smallBanner', maxCount: 1 }, { name: 'largeBanner', maxCount: 1 }]), async (req, res) => {
+router.put(
+  "/sponsors/:id",
+  upload.fields([
+    { name: "smallBanner", maxCount: 1 },
+    { name: "largeBanner", maxCount: 1 },
+  ]),
+  async (req, res) => {
     try {
-        const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
-        
-        const sponsor = await Sponsor.findById(req.params.id);
-        if (!sponsor) return res.status(404).json({ msg: 'Sponsor not found' });
+      const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
 
-        if (name) sponsor.name = name;
-        if (url) sponsor.url = url;
-        if (adIndicator) sponsor.adIndicator = adIndicator;
-        
-        if (isAdActive !== undefined) sponsor.isAdActive = isAdActive === 'true';
-        if (showInFooter !== undefined) sponsor.showInFooter = showInFooter === 'true';
+      const sponsor = await Sponsor.findById(req.params.id);
+      if (!sponsor) return res.status(404).json({ msg: "Sponsor not found" });
 
-        if (req.files['smallBanner']) {
-            sponsor.smallBannerUrl = `uploads/banners/${req.files['smallBanner'][0].filename}`;
-        }
-        if (req.files['largeBanner']) {
-            sponsor.largeBannerUrl = `uploads/banners/${req.files['largeBanner'][0].filename}`;
-        }
+      if (name) sponsor.name = name;
+      if (url) sponsor.url = url;
+      if (adIndicator) sponsor.adIndicator = adIndicator;
 
-        await sponsor.save();
-        res.json(sponsor);
+      if (isAdActive !== undefined) sponsor.isAdActive = isAdActive === "true";
+      if (showInFooter !== undefined)
+        sponsor.showInFooter = showInFooter === "true";
+
+      if (req.files["smallBanner"]) {
+        sponsor.smallBannerUrl = `uploads/banners/${req.files["smallBanner"][0].filename}`;
+      }
+      if (req.files["largeBanner"]) {
+        sponsor.largeBannerUrl = `uploads/banners/${req.files["largeBanner"][0].filename}`;
+      }
+
+      await sponsor.save();
+      res.json(sponsor);
     } catch (err) {
-        console.error(err);
-        res.status(500).send('Server Error');
+      console.error(err);
+      res.status(500).send("Server Error");
     }
-});
+  },
+);
 
 router.delete("/sponsors/:id", async (req, res) => {
   try {

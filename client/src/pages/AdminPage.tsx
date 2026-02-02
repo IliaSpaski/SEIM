@@ -20,6 +20,7 @@ interface ISponsor {
 
 interface IAdminForm {
     _id: string;
+    responsesCount: number;
     title: string;
     adIndicator: string;
     shareSlug: string;
@@ -48,13 +49,21 @@ interface IAuthLog {
     timestamp: string;
 }
 
+interface IAdStat {
+    sponsorName: string;
+    formTitle: string;
+    count: number;
+}
+
+
 const AdminPage = () => {
     const { t } = useI18n();
     const { fetchAuthEntity } = useAuth();
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs'>('forms');
+    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'adStats'>('forms');
+    const [adStats, setAdStats] = useState<IAdStat[]>([]);
 
 
     const [forms, setForms] = useState<IAdminForm[]>([]);
@@ -98,16 +107,18 @@ const AdminPage = () => {
         setLoading(true);
         try {
             const headers = { 'x-admin-key': adminKey };
-            const [formsRes, sponsorsRes, companiesRes, logsRes] = await Promise.all([
+            const [formsRes, sponsorsRes, companiesRes, logsRes, adStatsRes] = await Promise.all([
                 API.get('/admin/all-forms', { headers }),
                 API.get('/admin/sponsors', { headers }),
                 API.get('/admin/companies', { headers }),
-                API.get('/admin/auth-logs', { headers })
+                API.get('/admin/auth-logs', { headers }),
+                API.get('/admin/ad-stats', { headers })
             ]);
             setForms(formsRes.data);
             setSponsors(sponsorsRes.data);
             setCompanies(companiesRes.data);
             setAuthLogs(logsRes.data);
+            setAdStats(adStatsRes.data);
             setLoading(false);
         } catch (err) {
             console.error(err);
@@ -151,7 +162,7 @@ const AdminPage = () => {
             await API.put(`/admin/forms/${formId}/ad-indicator`, { adIndicator: newIndicator }, { headers: { 'x-admin-key': adminKey } });
             setSuccessMsg(t('admin.formUpdated'));
             setTimeout(() => setSuccessMsg(''), 3000);
-            fetchData(); 
+            fetchData();
         } catch (err: any) {
             alert(err.response?.data?.msg || t('admin.error'));
         }
@@ -320,6 +331,7 @@ const AdminPage = () => {
                                         <th style={{ padding: '10px' }}>{t('admin.createdDate')}</th>
                                         <th style={{ padding: '10px' }}>{t('admin.currentAd')}</th>
                                         <th style={{ padding: '10px' }}>Link</th>
+                                        <th style={{ padding: '10px' }}>Responses</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -340,6 +352,7 @@ const AdminPage = () => {
                                                     <i className="fas fa-external-link-alt"></i>
                                                 </a>
                                             </td>
+                                            <td style={{ padding: '10px', textAlign: 'center' }}>{form.responsesCount || 0}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -488,6 +501,31 @@ const AdminPage = () => {
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'adStats' && (
+                        <div style={{ overflowX: 'auto' }}>
+                            <h3>Ad Performance</h3>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
+                                <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
+                                    <tr>
+                                        <th style={{ padding: '10px' }}>Sponsor</th>
+                                        <th style={{ padding: '10px' }}>Source Form</th>
+                                        <th style={{ padding: '10px' }}>Clicks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {adStats.map((stat, idx) => (
+                                        <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                            <td style={{ padding: '10px' }}>{stat.sponsorName || 'Unknown'}</td>
+                                            <td style={{ padding: '10px' }}>{stat.formTitle || 'Unknown'}</td>
+                                            <td style={{ padding: '10px', fontWeight: 'bold', color: 'var(--color-primary)' }}>{stat.count}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            {adStats.length === 0 && <p className={utilStyles.emptyState}>No clicks recorded yet.</p>}
                         </div>
                     )}
 

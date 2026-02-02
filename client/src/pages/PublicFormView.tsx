@@ -97,6 +97,19 @@ const PublicFormView: FC = () => {
         } finally { setSubmitLoading(false); }
     };
 
+    const handleAdClick = async () => {
+        if (!form || !form.sponsor) return;
+        try {
+            // Отправляем "в фоне", не блокируем переход
+            await API.post('/public/forms/ad-click', {
+                formId: form._id,
+                sponsorId: form.sponsor._id
+            });
+        } catch (e) {
+            console.error("Ad click track fail");
+        }
+    };
+
     const renderAd = (isMobile: boolean) => {
         if (!form?.sponsor) return null;
         const imageUrl = isMobile ? form.sponsor.smallBannerUrl : form.sponsor.largeBannerUrl;
@@ -104,7 +117,13 @@ const PublicFormView: FC = () => {
         if (!imageUrl) return null;
 
         return (
-            <a href={form.sponsor.url} target="_blank" rel="noopener noreferrer" className={isMobile ? publicFormStyles.mobilePromoLink : publicFormStyles.sidePromoLink}>
+            <a
+                href={form.sponsor.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={isMobile ? publicFormStyles.mobilePromoLink : publicFormStyles.sidePromoLink}
+                onClick={handleAdClick}
+            >
                 <img
                     src={imageUrl}
                     alt={`Promo: ${form.sponsor.name}`}

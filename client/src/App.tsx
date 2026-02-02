@@ -29,6 +29,7 @@ import ContactPage from './pages/ContactPage';
 import utilStyles from './styles/Utils.module.css';
 import layoutStyles from './styles/Layout.module.css';
 import AdminPage from './pages/AdminPage';
+import CookieBanner from './components/Layout/CookieBanner';
 import Loader from './components/Layout/Loader';
 import './index.css';
 
@@ -185,6 +186,7 @@ function App() {
                     <div className={layoutStyles.appContainer}>
                         <AppContent />
                         <Footer />
+                        <CookieBanner />
                     </div>
                 </AuthProvider>
             </I18nProvider>

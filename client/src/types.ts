@@ -41,7 +41,7 @@ export interface IQuestion {
     scaleMax?: number;
 }
 export interface ISponsor {
-    _id?: string;
+    _id: string;
     name: string;
     url: string;
     smallBannerUrl: string;
@@ -61,7 +61,6 @@ export interface IForm {
     shareSlug: string;
     adIndicator?: string;
     sponsor?: ISponsor;
-
     responseLimit?: number;
     startDate?: string;
     endDate?: string;
