@@ -1,14 +1,38 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import API from '../api/api';
 import Header from '../components/Layout/Header';
-import Footer from '../components/Layout/Footer';
 import utilStyles from '../styles/Utils.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
+import jsPDF from 'jspdf';
+// import autoTable from 'jspdf-autotable';
+import { fontBase64 } from '../fonts/Roboto-Regular';
 
+// --- CHART.JS IMPORTS ---
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend,
+} from 'chart.js';
+import { Bar } from 'react-chartjs-2';
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend
+);
+
+// --- Interfaces ---
 interface ISponsor {
     _id: string;
     name: string;
@@ -51,10 +75,19 @@ interface IAuthLog {
     timestamp: string;
 }
 
-interface IAdStat {
-    sponsorName: string;
-    formTitle: string;
-    count: number;
+interface ICompanyAnalytics {
+    _id: string;
+    companyName: string;
+    companyCreatedAt: string;
+    formsData: {
+        _id: string;
+        title: string;
+        createdAt: string;
+        adIndicator: string;
+        sponsorName: string;
+        clicksCount: number;
+        responsesCount: number;
+    }[];
 }
 
 const AdminPage = () => {
@@ -63,26 +96,41 @@ const AdminPage = () => {
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'adStats'>('forms');
+    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup'>('forms');
 
+    // Data States
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
     const [companies, setCompanies] = useState<IAdminCompany[]>([]);
     const [authLogs, setAuthLogs] = useState<IAuthLog[]>([]);
-    const [adStats, setAdStats] = useState<IAdStat[]>([]);
+    const [treeAnalytics, setTreeAnalytics] = useState<ICompanyAnalytics[]>([]);
 
+    // Search & Filter States
     const [searchQuery, setSearchQuery] = useState('');
     const [logFilterRole, setLogFilterRole] = useState<'all' | 'user' | 'company'>('all');
     const [logFilterStatus, setLogFilterStatus] = useState<'all' | 'success' | 'failed'>('all');
     const [logSortOrder, setLogSortOrder] = useState<'desc' | 'asc'>('desc');
 
+    // Deep Analytics Filters
+    const [analyticsStart, setAnalyticsStart] = useState('');
+    const [analyticsEnd, setAnalyticsEnd] = useState('');
+    const [sortField, setSortField] = useState<'company' | 'responses' | 'clicks'>('company');
+
+    // Cleanup States
+    const [cleanupStart, setCleanupStart] = useState('');
+    const [cleanupEnd, setCleanupEnd] = useState('');
+    const [cleanupFormId, setCleanupFormId] = useState('');
+
+    // Pagination for Companies
     const [companiesPage, setCompaniesPage] = useState(1);
     const ITEMS_PER_PAGE = 20;
 
+    // Impersonation Modal
     const [impersonateModalOpen, setImpersonateModalOpen] = useState(false);
     const [impersonateCompanyId, setImpersonateCompanyId] = useState<string | null>(null);
     const [impersonationSecret, setImpersonationSecret] = useState('');
 
+    // New Sponsor Form
     const [newSponsor, setNewSponsor] = useState({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
     const [smallFile, setSmallFile] = useState<File | null>(null);
     const [largeFile, setLargeFile] = useState<File | null>(null);
@@ -90,6 +138,28 @@ const AdminPage = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
+
+    // --- AUTH & FETCH ---
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const headers = { 'x-admin-key': adminKey };
+            const [formsRes, sponsorsRes, companiesRes, logsRes] = await Promise.all([
+                API.get('/admin/all-forms', { headers }),
+                API.get('/admin/sponsors', { headers }),
+                API.get('/admin/companies', { headers }),
+                API.get('/admin/auth-logs', { headers })
+            ]);
+            setForms(formsRes.data);
+            setSponsors(sponsorsRes.data);
+            setCompanies(companiesRes.data);
+            setAuthLogs(logsRes.data);
+            setLoading(false);
+        } catch (err) {
+            console.error(err);
+            setLoading(false);
+        }
+    };
 
     const checkAuth = async () => {
         try {
@@ -103,29 +173,29 @@ const AdminPage = () => {
         }
     };
 
-    const fetchData = async () => {
+    useEffect(() => {
+        if (adminKey) {
+            checkAuth();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const fetchTreeAnalytics = async () => {
         setLoading(true);
         try {
-            const headers = { 'x-admin-key': adminKey };
-            const [formsRes, sponsorsRes, companiesRes, logsRes, adStatsRes] = await Promise.all([
-                API.get('/admin/all-forms', { headers }),
-                API.get('/admin/sponsors', { headers }),
-                API.get('/admin/companies', { headers }),
-                API.get('/admin/auth-logs', { headers }),
-                API.get('/admin/ad-stats', { headers })
-            ]);
-            setForms(formsRes.data);
-            setSponsors(sponsorsRes.data);
-            setCompanies(companiesRes.data);
-            setAuthLogs(logsRes.data);
-            setAdStats(adStatsRes.data);
-            setLoading(false);
-        } catch (err) {
-            console.error(err);
+            const params: any = {};
+            if (analyticsStart) params.startDate = analyticsStart;
+            if (analyticsEnd) params.endDate = analyticsEnd;
+            const res = await API.get('/admin/advanced-analytics', { headers: { 'x-admin-key': adminKey }, params });
+            setTreeAnalytics(res.data);
+        } catch (e) {
+            console.error(e);
+        } finally {
             setLoading(false);
         }
     };
 
+    // --- LOGIC: FORMS ---
     const filteredForms = useMemo(() => {
         return forms.filter(f =>
             f.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -144,6 +214,8 @@ const AdminPage = () => {
             alert(err.response?.data?.msg || t('admin.error'));
         }
     };
+
+    // --- LOGIC: COMPANIES ---
     const filteredCompanies = useMemo(() => {
         return companies.filter(c =>
             c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -197,6 +269,7 @@ const AdminPage = () => {
         }
     };
 
+    // --- LOGIC: AUTH LOGS ---
     const filteredLogs = useMemo(() => {
         let logs = authLogs.filter(l =>
             l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -217,7 +290,170 @@ const AdminPage = () => {
         });
     }, [authLogs, searchQuery, logFilterRole, logFilterStatus, logSortOrder]);
 
+    // --- LOGIC: DEEP ANALYTICS SORTING ---
+    const sortedAnalytics = useMemo(() => {
+        let data = [...treeAnalytics];
+        if (sortField === 'company') {
+            data.sort((a, b) => a.companyName.localeCompare(b.companyName));
+        } else if (sortField === 'responses') {
+            data.sort((a, b) => {
+                const totalA = (a.formsData || []).reduce((acc, f) => acc + f.responsesCount, 0);
+                const totalB = (b.formsData || []).reduce((acc, f) => acc + f.responsesCount, 0);
+                return totalB - totalA;
+            });
+        } else if (sortField === 'clicks') {
+            data.sort((a, b) => {
+                const totalA = (a.formsData || []).reduce((acc, f) => acc + f.clicksCount, 0);
+                const totalB = (b.formsData || []).reduce((acc, f) => acc + f.clicksCount, 0);
+                return totalB - totalA;
+            });
+        }
+        return data;
+    }, [treeAnalytics, sortField]);
 
+    // --- LOGIC: PDF EXPORT ---
+    const handleDownloadReport = () => {
+        const doc = new jsPDF();
+
+        try {
+            doc.addFileToVFS("Roboto-Regular.ttf", fontBase64);
+            doc.addFont("Roboto-Regular.ttf", "Roboto", "normal");
+            doc.setFont("Roboto");
+        } catch (e) {
+            console.warn("Custom font not loaded, using default");
+        }
+
+        const PAGE_HEIGHT = doc.internal.pageSize.height;
+        const MARGIN = 15;
+        let y = MARGIN;
+
+        // Helper function to add new page if needed
+        const checkAndAddNewPage = (currentY: number) => {
+            if (currentY > PAGE_HEIGHT - 30) { // 30mm from bottom
+                doc.addPage();
+                return MARGIN; // Reset Y position
+            }
+            return currentY;
+        };
+
+        // Header for the first page
+        doc.setFontSize(18);
+        doc.text("Deep Analytics Report", MARGIN, y);
+        y += 10;
+        doc.setFontSize(11);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, MARGIN, y);
+        y += 6;
+        if (analyticsStart || analyticsEnd) {
+            doc.text(`Period: ${analyticsStart || 'Start'} to ${analyticsEnd || 'Now'}`, MARGIN, y);
+        }
+        y += 15;
+
+        // Loop through sorted data to draw it manually
+        sortedAnalytics.forEach(comp => {
+            y = checkAndAddNewPage(y);
+
+            // Company Header
+            doc.setFillColor(230, 230, 250); // Light lavender
+            doc.rect(MARGIN, y - 5, 180, 10, 'F');
+            doc.setFontSize(14);
+            doc.setTextColor(50, 50, 150);
+            doc.text(`🏢 ${comp.companyName}`, MARGIN + 2, y);
+            doc.setFontSize(9);
+            doc.setTextColor(150);
+            doc.text(`Created: ${new Date(comp.companyCreatedAt).toLocaleDateString()}`, 195, y, { align: "right" });
+            y += 12;
+
+            if (!comp.formsData || comp.formsData.length === 0) {
+                y = checkAndAddNewPage(y);
+                doc.setFontSize(10);
+                doc.setTextColor(150);
+                doc.text("No forms data for this period.", MARGIN + 5, y);
+                y += 10;
+            } else {
+                comp.formsData.forEach(form => {
+                    y = checkAndAddNewPage(y);
+
+                    // Form Entry
+                    doc.setFontSize(11);
+                    doc.setTextColor(40, 40, 40);
+                    doc.text(`📄 ${form.title}`, MARGIN + 5, y);
+                    doc.setFontSize(9);
+                    doc.setTextColor(120);
+                    doc.text(`Created: ${new Date(form.createdAt).toLocaleDateString()}`, 195, y, { align: "right" });
+                    y += 6;
+
+                    // Details
+                    doc.text(`Ad: ${form.sponsorName || form.adIndicator || 'None'}`, MARGIN + 10, y);
+                    y += 5;
+                    doc.text(`Responses: ${form.responsesCount}`, MARGIN + 10, y);
+                    doc.text(`Ad Clicks: ${form.clicksCount}`, MARGIN + 60, y);
+                    const ratio = form.responsesCount > 0 ? ((form.clicksCount / form.responsesCount) * 100).toFixed(1) + "%" : "N/A";
+                    doc.text(`CTR (Clicks/Resp): ${ratio}`, MARGIN + 110, y);
+                    y += 8;
+
+                    // Separator line
+                    doc.setDrawColor(220);
+                    doc.line(MARGIN, y, 195, y);
+                    y += 5;
+                });
+            }
+            y += 5; // Extra space between companies
+        });
+
+        y = checkAndAddNewPage(y);
+        doc.setFontSize(8);
+        doc.setTextColor(150);
+        doc.text("Эти данные достоверны и были собраны в автоматическом режиме, защищены и не подвергались ручному изменению. Система BelForms.", MARGIN, y);
+
+        const totalPages = (doc.internal as any).getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+            doc.setPage(i);
+            doc.saveGraphicsState();
+            doc.setGState(new (doc as any).GState({ opacity: 0.1 }));
+            doc.setFontSize(50);
+            doc.setTextColor(150);
+            doc.text("BELFORMS CONFIDENTIAL", 40, 220, { align: "left", angle: 45 });
+            doc.restoreGraphicsState();
+            doc.setFontSize(10);
+            doc.text(`Page ${i} of ${totalPages}`, 195, PAGE_HEIGHT - 10, { align: "right" });
+        }
+
+        doc.save(`Analytics_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+    };
+
+
+    // --- LOGIC: CLEANUP ---
+    const handleMassCompanyDelete = async () => {
+        if (!cleanupStart) return alert('Start date required');
+        if (!window.confirm(`DELETE companies registered from ${cleanupStart} to ${cleanupEnd || 'Now'}?`)) return;
+
+        setLoading(true);
+        try {
+            const res = await API.delete('/admin/companies/mass-delete', {
+                headers: { 'x-admin-key': adminKey },
+                data: { startDate: cleanupStart, endDate: cleanupEnd }
+            });
+            setSuccessMsg(res.data.msg);
+        } catch (err) { alert('Error'); }
+        finally { setLoading(false); }
+    };
+
+    const handleFormResponsesDelete = async () => {
+        if (!cleanupFormId) return alert('Form ID required');
+        if (!window.confirm(`DELETE responses for form ${cleanupFormId}?`)) return;
+
+        setLoading(true);
+        try {
+            const res = await API.delete(`/admin/forms/${cleanupFormId}/responses-cleanup`, {
+                headers: { 'x-admin-key': adminKey },
+                data: { startDate: cleanupStart, endDate: cleanupEnd }
+            });
+            setSuccessMsg(res.data.msg);
+        } catch (err) { alert('Error'); }
+        finally { setLoading(false); }
+    };
+
+    // --- LOGIC: SPONSORS ---
     const handleCreateSponsor = async (e: React.FormEvent) => {
         e.preventDefault();
         const formData = new FormData();
@@ -245,6 +481,16 @@ const AdminPage = () => {
         try { await API.delete(`/admin/sponsors/${id}`, { headers: { 'x-admin-key': adminKey } }); fetchData(); } catch (err) { alert('Error'); }
     };
 
+    const formatDate = (dateString: string) => {
+        if (!dateString) return 'N/A';
+        return new Date(dateString).toLocaleDateString();
+    };
+
+    const calculateRatio = (clicks: number, responses: number) => {
+        if (responses === 0) return clicks > 0 ? '∞ (No responses)' : '0%';
+        const ratio = (clicks / responses * 100).toFixed(1);
+        return `${ratio}% (${clicks} / ${responses})`;
+    };
 
     if (!isAuthenticated) {
         return (
@@ -267,19 +513,19 @@ const AdminPage = () => {
                     <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
 
                     {/* TABS */}
-                    <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--color-border)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                        {['forms', 'companies', 'authLogs', 'sponsors', 'adStats'].map(tab => (
+                    <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        {['forms', 'companies', 'authLogs', 'sponsors', 'treeAnalytics', 'cleanup'].map(tab => (
                             <button
                                 key={tab}
-                                onClick={() => { setActiveTab(tab as any); setSearchQuery(''); setCompaniesPage(1); }}
+                                onClick={() => { setActiveTab(tab as any); setSearchQuery(''); setCompaniesPage(1); if (tab === 'treeAnalytics') fetchTreeAnalytics(); }}
                                 style={{
                                     padding: '10px 20px',
                                     border: 'none',
                                     background: activeTab === tab ? 'var(--color-primary)' : 'var(--color-bg-card)',
-                                    color: activeTab === tab ? '#fff' : 'var(--color-text-main)',
+                                    color: activeTab === tab ? '#fff' : (tab === 'cleanup' ? 'red' : 'var(--color-text-main)'),
                                     cursor: 'pointer',
                                     fontWeight: 'bold',
-                                    borderRadius: '8px 8px 0 0'
+                                    borderRadius: '8px'
                                 }}
                             >
                                 {t(`admin.${tab}` as any) || tab}
@@ -289,7 +535,7 @@ const AdminPage = () => {
 
                     {successMsg && <div className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMsg}</div>}
 
-                    {/* SEARCH BAR (Common for tabs with search) */}
+                    {/* SEARCH BAR */}
                     {['forms', 'companies', 'authLogs'].includes(activeTab) && (
                         <div style={{ marginBottom: '20px' }}>
                             <input
@@ -343,7 +589,7 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- COMPANIES TAB (С ПАГИНАЦИЕЙ) --- */}
+                    {/* --- COMPANIES TAB --- */}
                     {activeTab === 'companies' && (
                         <div>
                             <div style={{ overflowX: 'auto' }}>
@@ -380,7 +626,6 @@ const AdminPage = () => {
                                 </table>
                             </div>
 
-                            {/* Контролы пагинации */}
                             {totalCompanyPages > 1 && (
                                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px' }}>
                                     <button
@@ -457,29 +702,158 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- AD STATS TAB --- */}
-                    {activeTab === 'adStats' && (
-                        <div style={{ overflowX: 'auto' }}>
-                            <h3>Ad Performance</h3>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
-                                <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
-                                    <tr>
-                                        <th style={{ padding: '10px' }}>Sponsor</th>
-                                        <th style={{ padding: '10px' }}>Source Form</th>
-                                        <th style={{ padding: '10px' }}>Clicks</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {adStats.map((stat, idx) => (
-                                        <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)' }}>
-                                            <td style={{ padding: '10px' }}>{stat.sponsorName || 'Unknown'}</td>
-                                            <td style={{ padding: '10px' }}>{stat.formTitle || 'Unknown'}</td>
-                                            <td style={{ padding: '10px', fontWeight: 'bold', color: 'var(--color-primary)' }}>{stat.count}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                            {adStats.length === 0 && <p className={utilStyles.emptyState}>No clicks recorded yet.</p>}
+                    {/* --- DEEP ANALYTICS TAB --- */}
+                    {/* --- DEEP ANALYTICS TAB (ОБНОВЛЕННЫЙ) --- */}
+                    {activeTab === 'treeAnalytics' && (
+                        <div>
+                            <div className={utilStyles.card} style={{ marginBottom: '20px' }}>
+                                {/* Filters */}
+                                <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                    <input type="date" className="input" style={{ width: 'auto' }} value={analyticsStart} onChange={e => setAnalyticsStart(e.target.value)} />
+                                    <span>to</span>
+                                    <input type="date" className="input" style={{ width: 'auto' }} value={analyticsEnd} onChange={e => setAnalyticsEnd(e.target.value)} />
+                                    <select className="input" style={{ width: 'auto' }} value={sortField} onChange={e => setSortField(e.target.value as any)}>
+                                        <option value="company">Sort by Name</option>
+                                        <option value="responses">Sort by Responses</option>
+                                        <option value="clicks">Sort by Clicks</option>
+                                    </select>
+                                    <button onClick={fetchTreeAnalytics} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>Apply Filter</button>
+                                    <button onClick={handleDownloadReport} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}><i className="fas fa-file-pdf"></i> Export PDF</button>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                                {sortedAnalytics.map(comp => {
+                                    // Подготовка данных для графика
+                                    const chartLabels = comp.formsData.map(f => f.title.length > 15 ? f.title.substring(0, 15) + '...' : f.title);
+                                    const chartResponses = comp.formsData.map(f => f.responsesCount);
+                                    const chartClicks = comp.formsData.map(f => f.clicksCount);
+
+                                    const chartData = {
+                                        labels: chartLabels,
+                                        datasets: [
+                                            {
+                                                label: 'Responses',
+                                                data: chartResponses,
+                                                backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                                            },
+                                            {
+                                                label: 'Ad Clicks',
+                                                data: chartClicks,
+                                                backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                                            },
+                                        ],
+                                    };
+
+                                    return (
+                                        <div key={comp._id} style={{ border: '1px solid var(--color-border)', borderRadius: '8px', padding: '20px', backgroundColor: 'var(--color-bg-card)', boxShadow: 'var(--shadow-md)' }}>
+                                            {/* Header Компании */}
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', borderBottom: '1px solid var(--color-border)', paddingBottom: '10px' }}>
+                                                <div>
+                                                    <h2 style={{ margin: 0, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        🏢 {comp.companyName}
+                                                    </h2>
+                                                    <small style={{ color: 'var(--color-text-secondary)' }}>
+                                                        Created: {formatDate(comp.companyCreatedAt)}
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            {(!comp.formsData || comp.formsData.length === 0) ? (
+                                                <p style={{ color: '#888', fontStyle: 'italic' }}>No forms data available.</p>
+                                            ) : (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
+                                                    {/* ГРАФИК */}
+                                                    <div style={{ height: '300px', width: '100%', marginBottom: '20px' }}>
+                                                        <Bar
+                                                            data={chartData}
+                                                            options={{
+                                                                responsive: true,
+                                                                maintainAspectRatio: false,
+                                                                plugins: {
+                                                                    legend: { position: 'top' },
+                                                                    title: { display: true, text: 'Forms Performance' }
+                                                                }
+                                                            }}
+                                                        />
+                                                    </div>
+
+                                                    {/* СПИСОК ФОРМ */}
+                                                    <div style={{ display: 'grid', gap: '10px' }}>
+                                                        {/* Заголовки таблицы */}
+                                                        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 1fr', padding: '10px', fontWeight: 'bold', borderBottom: '2px solid var(--color-border)', color: 'var(--color-text-secondary)', fontSize: '0.9em' }}>
+                                                            <span>Form Title</span>
+                                                            <span>Created</span>
+                                                            <span>Sponsor / Ad</span>
+                                                            <span style={{ textAlign: 'center' }}>Responses</span>
+                                                            <span style={{ textAlign: 'center' }}>Clicks</span>
+                                                            <span style={{ textAlign: 'center' }}>CTR (Clicks/Resp)</span>
+                                                        </div>
+
+                                                        {comp.formsData.map((f, i) => (
+                                                            <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 1fr', alignItems: 'center', background: 'var(--color-bg-medium)', padding: '12px', borderRadius: '6px', fontSize: '0.95em' }}>
+                                                                <span style={{ fontWeight: 500 }}>📄 {f.title}</span>
+                                                                <span style={{ fontSize: '0.85em', color: '#666' }}>{formatDate(f.createdAt)}</span>
+                                                                <span style={{ fontSize: '0.9em', color: 'var(--color-primary)' }}>{f.sponsorName || f.adIndicator || 'None'}</span>
+
+                                                                <span style={{ textAlign: 'center', fontWeight: 'bold' }}>
+                                                                    <i className="fas fa-edit" style={{ marginRight: '5px', color: '#48bb78' }}></i>
+                                                                    {f.responsesCount}
+                                                                </span>
+
+                                                                <span style={{ textAlign: 'center', fontWeight: 'bold' }}>
+                                                                    <i className="fas fa-mouse-pointer" style={{ marginRight: '5px', color: '#e53e3e' }}></i>
+                                                                    {f.clicksCount}
+                                                                </span>
+
+                                                                <span style={{ textAlign: 'center', fontSize: '0.9em', color: '#805ad5', fontWeight: 600 }}>
+                                                                    {calculateRatio(f.clicksCount, f.responsesCount)}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                                {sortedAnalytics.length === 0 && !loading && <p className={utilStyles.emptyState}>No data found for selected period.</p>}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* --- CLEANUP TAB --- */}
+                    {activeTab === 'cleanup' && (
+                        <div style={{ display: 'grid', gap: '20px' }}>
+                            <div className={utilStyles.card} style={{ border: '2px solid red', backgroundColor: 'rgba(255,0,0,0.02)' }}>
+                                <h3 style={{ color: 'red', marginTop: 0 }}>Mass Company Deletion</h3>
+                                <p>{t('admin.massDeleteDesc')}</p>
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '10px' }}>
+                                    <input type="date" className="input" value={cleanupStart} onChange={e => setCleanupStart(e.target.value)} />
+                                    <span>to</span>
+                                    <input type="date" className="input" value={cleanupEnd} onChange={e => setCleanupEnd(e.target.value)} />
+                                    <button onClick={handleMassCompanyDelete} className={`${utilStyles.button} ${utilStyles.buttonDanger}`} disabled={loading}>
+                                        {loading ? 'Processing...' : t('admin.executeDelete')}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className={utilStyles.card} style={{ border: '2px solid orange', backgroundColor: 'rgba(255,165,0,0.02)' }}>
+                                <h3 style={{ color: '#d69e2e', marginTop: 0 }}>Response Cleanup</h3>
+                                <p>Удалить ответы для определенной формы в заданном диапазоне дат.</p>
+                                <input type="text" className="input" placeholder="Form ID" value={cleanupFormId} onChange={e => setCleanupFormId(e.target.value)} style={{ width: '250px' }} />
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '10px'}}>
+
+                                    <input type="date" className="input" value={cleanupStart} onChange={e => setCleanupStart(e.target.value)} />
+                                    <span>to</span>
+                                    <input type="date" className="input" value={cleanupEnd} onChange={e => setCleanupEnd(e.target.value)} />
+
+                                    <button onClick={handleFormResponsesDelete} className={`${utilStyles.button} ${utilStyles.buttonDanger}`} disabled={loading}>
+                                        {loading ? 'Processing...' : t('admin.executeDelete')}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )}
 
@@ -546,7 +920,6 @@ const AdminPage = () => {
                     )}
                 </div>
             </div>
-        
         </div>
     );
 };

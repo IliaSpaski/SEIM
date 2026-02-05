@@ -26,7 +26,7 @@ const CookieBanner = () => {
             left: 0,
             right: 0,
             backgroundColor: '#2d3748',
-            color: 'white',
+            color: '#ffffff', 
             padding: '15px',
             display: 'flex',
             justifyContent: 'center',
@@ -36,7 +36,7 @@ const CookieBanner = () => {
             boxShadow: '0 -2px 10px rgba(0,0,0,0.2)',
             flexWrap: 'wrap'
         }}>
-            <p style={{ margin: 0, fontSize: '0.9em' }}>
+            <p style={{ margin: 0, color: '#ffffff', fontSize: '0.9em' }}>
                 Мы используем файлы cookie. Продолжая работу, вы соглашаетесь с 
                 <Link to="/privacy-policy" style={{ color: '#63b3ed', marginLeft: '5px' }}>Политикой конфиденциальности</Link>.
             </p>

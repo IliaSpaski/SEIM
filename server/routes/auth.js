@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
 const speakeasy = require("speakeasy");
 const User = require("../models/User");
 const Company = require("../models/Company");
@@ -14,6 +15,7 @@ const {
 } = require("../middleware/validation");
 const { sendEmail } = require("../utils/emailService");
 const { body } = require("express-validator");
+const PendingRegistration = require("../models/PendingRegistration");
 
 const logAuth = async (email, role, ip, userAgent, status, details) => {
   try {
@@ -37,86 +39,125 @@ const logAuth = async (email, role, ip, userAgent, status, details) => {
  *   description: Authentication endpoints
  */
 
-/**
- * @swagger
- * /auth/register-company:
- *   post:
- *     summary: Register a new company
- *     tags: [Auth]
- *     security: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - email
- *               - password
- *             properties:
- *               name:
- *                 type: string
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       200:
- *         description: Company registered successfully
- *       400:
- *         description: Validation error or company exists
- */
 router.post(
-  "/register-company",
+  "/register-company-init",
   registerCompanyRules,
   validate,
   async (req, res) => {
     const { email, password, name } = req.body;
-
     try {
-      let company = await Company.findOne({ email });
-
-      if (company) {
-        return res
-          .status(400)
-          .json({ msg: "Company with this email already exists" });
+      if (await Company.findOne({ email })) {
+        return res.status(400).json({ msg: "Company exists" });
       }
 
-      company = new Company({
-        email,
-        password,
-        name,
-        settings: {
-          theme: "light",
-          language: "ru",
-          twoFactorAuthEnabled: false,
-        },
-      });
+      const verificationCode = Math.floor(
+        100000 + Math.random() * 900000,
+      ).toString();
 
-      await company.save();
-
-      const payload = {
-        company: {
-          id: company.id,
-        },
-      };
-
-      jwt.sign(
-        payload,
-        process.env.JWT_SECRET,
-        { expiresIn: "5h" },
-        (err, token) => {
-          if (err) throw err;
-          res.json({ token, authEntityType: "company" });
-        },
+      await PendingRegistration.findOneAndUpdate(
+        { email },
+        { name, email, password, verificationCode },
+        { upsert: true, new: true },
       );
+
+      await sendEmail(
+        email,
+        "Код подтверждения SEIM",
+        `<h1>${verificationCode}</h1>`,
+      );
+      res.json({ msg: "Code sent" });
     } catch (err) {
-      console.error(err.message);
-      res.status(500).send("Server error");
+      console.error("Register Init Error:", err);
+      res.status(500).send("Server Error");
     }
   },
 );
+
+router.post("/register-company-verify", async (req, res) => {
+  const { email, code } = req.body;
+  try {
+    const pending = await PendingRegistration.findOne({ email });
+
+    if (!pending)
+      return res.status(400).json({ msg: "Code expired or email invalid" });
+    if (pending.verificationCode !== code)
+      return res.status(400).json({ msg: "Invalid code" });
+
+    const company = new Company({
+      email: pending.email,
+      password: pending.password, 
+      name: pending.name,
+      settings: { theme: "light", language: "ru" },
+    });
+
+    await company.save();
+    await PendingRegistration.deleteOne({ email });
+
+    const payload = { company: { id: company.id } };
+    jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: "5h" },
+      (err, token) => {
+        if (err) throw err;
+        res.json({ token, authEntityType: "company" });
+      },
+    );
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server Error");
+  }
+});
+// router.post(
+//   "/register-company",
+//   registerCompanyRules,
+//   validate,
+//   async (req, res) => {
+//     const { email, password, name } = req.body;
+
+//     try {
+//       let company = await Company.findOne({ email });
+
+//       if (company) {
+//         return res
+//           .status(400)
+//           .json({ msg: "Company with this email already exists" });
+//       }
+
+//       company = new Company({
+//         email,
+//         password,
+//         name,
+//         settings: {
+//           theme: "light",
+//           language: "ru",
+//           twoFactorAuthEnabled: false,
+//         },
+//       });
+
+//       await company.save();
+
+//       const payload = {
+//         company: {
+//           id: company.id,
+//         },
+//       };
+
+//       jwt.sign(
+//         payload,
+//         process.env.JWT_SECRET,
+//         { expiresIn: "5h" },
+//         (err, token) => {
+//           if (err) throw err;
+//           res.json({ token, authEntityType: "company" });
+//         },
+//       );
+//     } catch (err) {
+//       console.error(err.message);
+//       res.status(500).send("Server error");
+//     }
+//   },
+// );
 
 /**
  * @swagger
@@ -167,7 +208,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
         userAgent,
         "failed",
         "User not found",
-      ); 
+      );
       return res.status(400).json({ msg: "Invalid Credentials" });
     }
 
@@ -179,7 +220,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
         userAgent,
         "failed",
         "Account Deactivated",
-      ); 
+      );
       return res.status(403).json({ msg: "Your account is deactivated." });
     }
 
@@ -191,7 +232,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
         userAgent,
         "failed",
         "Account Locked",
-      ); 
+      );
       return res.status(423).json({ msg: `Account locked.` });
     }
 
@@ -204,7 +245,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
         userAgent,
         "failed",
         "Invalid Password",
-      ); 
+      );
       return res.status(400).json({ msg: "Invalid Credentials" });
     }
 
@@ -220,7 +261,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
         userAgent,
         "success",
         "2FA Required",
-      ); 
+      );
       return res.json({
         require2fa: true,
         tempId: entity._id,
@@ -235,7 +276,7 @@ router.post("/login", loginRules, validate, async (req, res) => {
       userAgent,
       "success",
       "Login successful",
-    ); 
+    );
 
     const payload =
       entityType === "user"
@@ -293,7 +334,7 @@ router.post("/login/verify-2fa", async (req, res) => {
         userAgent,
         "success",
         "2FA Verified",
-      ); 
+      );
 
       const payload =
         role === "user"
@@ -321,7 +362,7 @@ router.post("/login/verify-2fa", async (req, res) => {
         userAgent,
         "failed",
         "Invalid 2FA Code",
-      ); 
+      );
       return res.status(400).json({ msg: "Invalid 2FA Code" });
     }
   } catch (err) {

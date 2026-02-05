@@ -262,7 +262,21 @@ const ru = {
         openForm: "Открыть форму",
         noData: "Нет данных",
         sponsors: "Реклама",
-        forms: "Формы"
+        forms: "Формы",
+        treeAnalytics: "Глубокая аналитика",
+        cleanup: "Очистка",
+        adStats: "Статистика рекламы",
+        refreshData: "Обновить данные",
+        ddosCleanupZone: "Зона очистки",
+        massDeleteDesc: "Удалить компании по дате",
+        executeDelete: "ВЫПОЛНИТЬ УДАЛЕНИЕ",
+        clicks: "кликов",
+        reportTitle: "Отчет глубокой аналитики",
+        generatedAt: "Сгенерировано",
+        period: "Период",
+        confidential: "КОНФИДЕНЦИАЛЬНО",
+        dataAuthentic: "Эти данные достоверны..."
+
     },
     formBuilder: {
         formBuilder: "Конструктор форм",
@@ -376,7 +390,7 @@ const ru = {
     },
     publicForm: {
         fillRequired: "Пожалуйста, ответьте на обязательный вопрос: {{ questionText }}",
-        limitPerIpReached: "Вы уже заполнили эту форму. Повторная отправка с вашего IP-адреса запрещена.", 
+        limitPerIpReached: "Вы уже заполнили эту форму. Повторная отправка с вашего IP-адреса запрещена.",
         submitError: "Ошибка при отправке ответов.",
         formNotFound: "Форма не найдена или более недоступна.",
         notPublished: "Эта форма ещё не опубликована.",
@@ -473,10 +487,10 @@ const ru = {
     settings: {
         generalSettings: "Общие настройки аккаунта и сервиса.",
         stub: "Заглушка",
-        theme: "Тема оформления (В разработке)",
+        theme: "Тема оформления",
         language: "Язык",
         notifications: "Уведомления",
-        accountSecurity: "Безопасность аккаунта (В разработке)",
+        accountSecurity: "Безопасность аккаунта",
         darkMode: "Темный режим",
         lightMode: "Светлый режим",
         russian: "Русский",

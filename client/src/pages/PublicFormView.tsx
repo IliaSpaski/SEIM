@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent, FC, useCallback, memo } from 'react';
+import { useEffect, useState, FormEvent, FC, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { formService } from '../services/formService';
 import { IForm, IAnswer, IQuestion, QuestionType } from '../types';

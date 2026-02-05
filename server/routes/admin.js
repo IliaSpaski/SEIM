@@ -3,16 +3,16 @@ const router = express.Router();
 const Form = require("../models/Form");
 const Sponsor = require("../models/Sponsor");
 const Company = require("../models/Company");
-const AdClick = require("../models/AdClick");
-const adminAuth = require("../middleware/adminAuth");
-const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
 const Project = require("../models/Project");
 const User = require("../models/User");
 const Response = require("../models/Response");
 const AuthLog = require("../models/AuthLog");
+const AdClick = require("../models/AdClick");
 const jwt = require("jsonwebtoken");
+const adminAuth = require("../middleware/adminAuth");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -26,6 +26,7 @@ const storage = multer.diskStorage({
   },
 });
 const upload = multer({ storage: storage });
+
 const getBaseUrl = (req) => {
   return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
     ? process.env.PUBLIC_DOMAIN
@@ -33,6 +34,8 @@ const getBaseUrl = (req) => {
 };
 
 router.use(adminAuth);
+
+
 router.get("/all-forms", async (req, res) => {
   try {
     const forms = await Form.find()
@@ -47,44 +50,226 @@ router.get("/all-forms", async (req, res) => {
   }
 });
 
-router.get("/ad-stats", async (req, res) => {
+router.get("/companies", async (req, res) => {
   try {
-    // Агрегация: Группируем по Спонсору и Форме
-    const stats = await AdClick.aggregate([
+    const companies = await Company.find()
+      .select("-password")
+      .populate("projectsCount")
+      .sort({ createdAt: -1 });
+    res.json(companies);
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+router.get("/auth-logs", async (req, res) => {
+  try {
+    const logs = await AuthLog.find().sort({ timestamp: -1 }).limit(500);
+    res.json(logs);
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+router.get("/advanced-analytics", async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    let dateFilter = {};
+    let responseDateFilter = {};
+
+    if (startDate || endDate) {
+      const start = startDate ? new Date(startDate) : new Date(0);
+      const end = endDate ? new Date(endDate) : new Date();
+      end.setHours(23, 59, 59, 999);
+
+      dateFilter = { timestamp: { $gte: start, $lte: end } };
+      responseDateFilter = { submittedAt: { $gte: start, $lte: end } };
+    }
+
+    const analytics = await Company.aggregate([
       {
-        $group: {
-          _id: { sponsor: "$sponsor", form: "$form" },
-          count: { $sum: 1 },
+        $lookup: {
+          from: "projects",
+          localField: "_id",
+          foreignField: "company",
+          as: "projects",
+        },
+      },
+      { $unwind: { path: "$projects", preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: "forms",
+          localField: "projects._id",
+          foreignField: "project",
+          as: "forms",
+        },
+      },
+      { $unwind: { path: "$forms", preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: "adclicks",
+          let: { formId: "$forms._id" },
+          pipeline: [
+            {
+              $match: { $expr: { $eq: ["$form", "$$formId"] }, ...dateFilter },
+            },
+          ],
+          as: "clicks",
+        },
+      },
+      {
+        $lookup: {
+          from: "responses",
+          let: { formId: "$forms._id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $eq: ["$form", "$$formId"] },
+                ...responseDateFilter,
+              },
+            },
+          ],
+          as: "responsesData",
         },
       },
       {
         $lookup: {
           from: "sponsors",
-          localField: "_id.sponsor",
-          foreignField: "_id",
-          as: "sponsorInfo",
+          localField: "forms.adIndicator",
+          foreignField: "adIndicator",
+          as: "sponsorDetails",
         },
       },
       {
-        $lookup: {
-          from: "forms",
-          localField: "_id.form",
-          foreignField: "_id",
-          as: "formInfo",
+        $group: {
+          _id: "$_id",
+          companyName: { $first: "$name" },
+          companyCreatedAt: { $first: "$createdAt" },
+          formsData: {
+            $push: {
+              _id: "$forms._id", 
+              title: "$forms.title",
+              createdAt: "$forms.createdAt",
+              adIndicator: "$forms.adIndicator",
+              sponsorName: { $arrayElemAt: ["$sponsorDetails.name", 0] },
+              clicksCount: { $size: "$clicks" },
+              responsesCount: { $size: "$responsesData" },
+            },
+          },
         },
       },
-      {
-        $project: {
-          sponsorName: { $arrayElemAt: ["$sponsorInfo.name", 0] },
-          formTitle: { $arrayElemAt: ["$formInfo.title", 0] },
-          count: 1,
-        },
-      },
-      { $sort: { count: -1 } },
+      { $sort: { companyName: 1 } },
     ]);
-    res.json(stats);
+
+    const cleanedAnalytics = analytics.map((comp) => ({
+      ...comp,
+      formsData: comp.formsData.filter((f) => f._id), 
+    }));
+
+    res.json(cleanedAnalytics);
   } catch (err) {
-    console.error(err);
+    console.error("Analytics Error:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
+router.delete("/companies/mass-delete", async (req, res) => {
+  const { startDate, endDate } = req.body;
+  if (!startDate) return res.status(400).send("Start date required");
+
+  try {
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    const end = endDate ? new Date(endDate) : new Date(startDate);
+    end.setHours(23, 59, 59, 999);
+
+    const companies = await Company.find({
+      createdAt: { $gte: start, $lte: end },
+    }).select("_id");
+    const companyIds = companies.map((c) => c._id);
+
+    if (companyIds.length === 0) return res.json({ msg: "No companies found" });
+
+    const projects = await Project.find({ company: { $in: companyIds } });
+    const projectIds = projects.map((p) => p._id);
+    const forms = await Form.find({ project: { $in: projectIds } });
+    const formIds = forms.map((f) => f._id);
+
+    await AdClick.deleteMany({ form: { $in: formIds } });
+    await Response.deleteMany({ form: { $in: formIds } });
+    await Form.deleteMany({ project: { $in: projectIds } });
+    await Project.deleteMany({ company: { $in: companyIds } });
+    await User.deleteMany({ company: { $in: companyIds } });
+    const result = await Company.deleteMany({ _id: { $in: companyIds } });
+
+    res.json({ msg: `Deleted ${result.deletedCount} companies.` });
+  } catch (err) {
+    console.error("Mass delete error:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
+router.post("/companies/impersonate", async (req, res) => {
+  const { companyId, secret } = req.body;
+  if (secret !== process.env.ADMIN_IMPERSONATION_KEY) {
+    return res.status(401).json({ msg: "Invalid impersonation secret" });
+  }
+  try {
+    const company = await Company.findById(companyId);
+    if (!company) return res.status(404).json({ msg: "Company not found" });
+    const payload = { company: { id: company.id } };
+    jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" },
+      (err, token) => {
+        if (err) throw err;
+        res.json({ token, authEntityType: "company" });
+      },
+    );
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+
+router.delete("/companies/:id", async (req, res) => {
+  try {
+    const companyId = req.params.id;
+    const projects = await Project.find({ company: companyId });
+    const projectIds = projects.map((p) => p._id);
+    const forms = await Form.find({ project: { $in: projectIds } });
+    const formIds = forms.map((f) => f._id);
+
+    await Response.deleteMany({ form: { $in: formIds } });
+    await Form.deleteMany({ project: { $in: projectIds } });
+    await Project.deleteMany({ company: companyId });
+    await User.deleteMany({ company: companyId });
+    await Company.findByIdAndDelete(companyId);
+
+    res.json({ msg: "Company deleted" });
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+router.delete("/forms/:id/responses-cleanup", async (req, res) => {
+  const { startDate, endDate } = req.body;
+  try {
+    const query = { form: req.params.id };
+    if (startDate || endDate) {
+      query.submittedAt = {};
+      if (startDate) query.submittedAt.$gte = new Date(startDate);
+      if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59, 999);
+        query.submittedAt.$lte = end;
+      }
+    }
+    const result = await Response.deleteMany(query);
+    res.json({ msg: `Deleted ${result.deletedCount} responses.` });
+  } catch (err) {
+    console.error("Response cleanup error:", err);
     res.status(500).send("Server Error");
   }
 });
@@ -93,32 +278,10 @@ router.put("/forms/:id/ad-indicator", async (req, res) => {
   const { adIndicator } = req.body;
   try {
     const sponsor = await Sponsor.findOne({ adIndicator });
-    if (!sponsor) {
-      return res.status(400).json({ msg: "Invalid sponsor indicator" });
-    }
-    if (!sponsor.isAdActive) {
-      return res
-        .status(400)
-        .json({ msg: "This sponsor is not active for ads" });
-    }
-    const form = await Form.findByIdAndUpdate(
-      req.params.id,
-      { $set: { adIndicator } },
-      { new: true },
-    );
-    res.json(form);
-  } catch (err) {
-    res.status(500).send("Server Error");
-  }
-});
+    if (!sponsor) return res.status(400).json({ msg: "Invalid sponsor" });
 
-router.get("/companies", async (req, res) => {
-  try {
-    const companies = await Company.find()
-      .select("-password")
-      .populate("projectsCount")
-      .sort({ createdAt: -1 });
-    res.json(companies);
+    await Form.findByIdAndUpdate(req.params.id, { $set: { adIndicator } });
+    res.json({ msg: "Updated" });
   } catch (err) {
     res.status(500).send("Server Error");
   }
@@ -145,6 +308,7 @@ router.get("/sponsors", async (req, res) => {
     res.status(500).send("Server Error");
   }
 });
+
 router.post(
   "/sponsors",
   upload.fields([
@@ -154,14 +318,13 @@ router.post(
   async (req, res) => {
     try {
       const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
-      let smallBannerUrl = "";
-      let largeBannerUrl = "";
-      if (req.files["smallBanner"]) {
-        smallBannerUrl = `uploads/banners/${req.files["smallBanner"][0].filename}`;
-      }
-      if (req.files["largeBanner"]) {
-        largeBannerUrl = `uploads/banners/${req.files["largeBanner"][0].filename}`;
-      }
+      let smallBannerUrl = req.files["smallBanner"]
+        ? `uploads/banners/${req.files["smallBanner"][0].filename}`
+        : "";
+      let largeBannerUrl = req.files["largeBanner"]
+        ? `uploads/banners/${req.files["largeBanner"][0].filename}`
+        : "";
+
       const newSponsor = new Sponsor({
         name,
         url,
@@ -174,110 +337,24 @@ router.post(
       await newSponsor.save();
       res.json(newSponsor);
     } catch (err) {
-      console.error(err);
       res.status(500).send(err.message);
     }
   },
 );
-router.put(
-  "/sponsors/:id",
-  upload.fields([
-    { name: "smallBanner", maxCount: 1 },
-    { name: "largeBanner", maxCount: 1 },
-  ]),
-  async (req, res) => {
-    try {
-      const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
 
-      const sponsor = await Sponsor.findById(req.params.id);
-      if (!sponsor) return res.status(404).json({ msg: "Sponsor not found" });
-
-      if (name) sponsor.name = name;
-      if (url) sponsor.url = url;
-      if (adIndicator) sponsor.adIndicator = adIndicator;
-
-      if (isAdActive !== undefined) sponsor.isAdActive = isAdActive === "true";
-      if (showInFooter !== undefined)
-        sponsor.showInFooter = showInFooter === "true";
-
-      if (req.files["smallBanner"]) {
-        sponsor.smallBannerUrl = `uploads/banners/${req.files["smallBanner"][0].filename}`;
-      }
-      if (req.files["largeBanner"]) {
-        sponsor.largeBannerUrl = `uploads/banners/${req.files["largeBanner"][0].filename}`;
-      }
-
-      await sponsor.save();
-      res.json(sponsor);
-    } catch (err) {
-      console.error(err);
-      res.status(500).send("Server Error");
-    }
-  },
-);
+router.put("/sponsors/:id", async (req, res) => {
+  try {
+    await Sponsor.findByIdAndUpdate(req.params.id, req.body);
+    res.json({ msg: "Updated" });
+  } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
 
 router.delete("/sponsors/:id", async (req, res) => {
   try {
     await Sponsor.findByIdAndDelete(req.params.id);
-    res.json({ msg: "Sponsor removed" });
-  } catch (err) {
-    res.status(500).send("Server Error");
-  }
-});
-
-router.delete("/companies/:id", async (req, res) => {
-  try {
-    const companyId = req.params.id;
-
-    const projects = await Project.find({ company: companyId });
-    const projectIds = projects.map((p) => p._id);
-
-    const forms = await Form.find({ project: { $in: projectIds } });
-    const formIds = forms.map((f) => f._id);
-
-    await Response.deleteMany({ form: { $in: formIds } });
-    await Form.deleteMany({ project: { $in: projectIds } });
-    await Project.deleteMany({ company: companyId });
-    await User.deleteMany({ company: companyId });
-    await Company.findByIdAndDelete(companyId);
-
-    res.json({ msg: "Company and all related data deleted" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Server Error");
-  }
-});
-
-router.post("/companies/impersonate", async (req, res) => {
-  const { companyId, secret } = req.body;
-
-  if (secret !== process.env.ADMIN_IMPERSONATION_KEY) {
-    return res.status(401).json({ msg: "Invalid impersonation secret" });
-  }
-
-  try {
-    const company = await Company.findById(companyId);
-    if (!company) return res.status(404).json({ msg: "Company not found" });
-
-    const payload = { company: { id: company.id } };
-    jwt.sign(
-      payload,
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-      (err, token) => {
-        if (err) throw err;
-        res.json({ token, authEntityType: "company" });
-      },
-    );
-  } catch (err) {
-    res.status(500).send("Server Error");
-  }
-});
-
-router.get("/auth-logs", async (req, res) => {
-  try {
-    const logs = await AuthLog.find().sort({ timestamp: -1 }).limit(500);
-    res.json(logs);
+    res.json({ msg: "Deleted" });
   } catch (err) {
     res.status(500).send("Server Error");
   }

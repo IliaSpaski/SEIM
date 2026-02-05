@@ -260,7 +260,19 @@ const be = {
         filterRoleCompany: "Кампаніі",
         filterRoleUser: "Карыстальнікі",
         openForm: "Адкрыць форму",
-        noData: "Няма даных"
+        noData: "Няма даных",
+        treeAnalytics: "Глыбокая аналітыка",
+        cleanup: "Ачыстка",
+        refreshData: "Абнавіць даныя",
+        ddosCleanupZone: "Зона ачысткі",
+        massDeleteDesc: "Выдаліць усе кампаніі",
+        executeDelete: "ВЫКАНАЦЬ ВЫДАЛЕННЕ",
+        clicks: "клікаў",
+        reportTitle: "Отчет глубокой аналитики",
+        generatedAt: "Сгенерировано",
+        period: "Период",
+        confidential: "КОНФИДЕНЦИАЛЬНО",
+        dataAuthentic: "Эти данные достоверны..."
     },
     formBuilder: {
         formBuilder: "Канструктар форм",
@@ -361,8 +373,8 @@ const be = {
         privacySettings: "Налады прыватнасці",
         collectIpAddresses: "Збіраць IP-адрасы",
         collectIpAddressesHelp: "Уключэнне гэтай опцыі можа запатрабаваць дадатковай згоды рэспандэнтаў.",
-        limitOneResponsePerIp: "Абмежаваць: 1 адказ з аднаго IP", 
-        limitOneResponsePerIpHelp: "Карыстальнік не зможа адправіць форму паўторна з той жа прылады/сеткі.", 
+        limitOneResponsePerIp: "Абмежаваць: 1 адказ з аднаго IP",
+        limitOneResponsePerIpHelp: "Карыстальнік не зможа адправіць форму паўторна з той жа прылады/сеткі.",
         displayPiiConsent: "Паказваць згоду на апрацоўку персанальных даных",
         displayPiiConsentHelp: "Устаўляе шаблон згоды на апрацоўку ПД непасрэдна ў форму. Тэкст ніжэй:",
         piiConsentDocumentTitle: "Згода на апрацоўку персанальных даных",
@@ -383,7 +395,7 @@ const be = {
         dates: "Даты актыўнасці"
     },
     publicForm: {
-        limitPerIpReached: "Вы ўжо запоўнілі гэтую форму. Паўторная адпраўка з вашага IP-адрасу забаронена.", 
+        limitPerIpReached: "Вы ўжо запоўнілі гэтую форму. Паўторная адпраўка з вашага IP-адрасу забаронена.",
         fillRequired: "Калі ласка, адкажыце на абавязковае пытанне: \"{{questionText}}\"",
         submitError: "Памылка пры адпраўцы адказаў.",
         formNotFound: "Форма не знойдзена або больш недаступная.",
@@ -481,10 +493,10 @@ const be = {
     settings: {
         generalSettings: "Агульныя налады аккаунта і сэрвісу.",
         stub: "Заглушка",
-        theme: "Тэма афармлення (У распрацоўцы)",
+        theme: "Тэма афармлення",
         language: "Мова",
         notifications: "Апавяшчэнні",
-        accountSecurity: "Бяспека акаўнта (У распрацоўцы)",
+        accountSecurity: "Бяспека акаўнта",
         darkMode: "Цёмны рэжым",
         lightMode: "Светлы рэжым",
         russian: "Руская",
