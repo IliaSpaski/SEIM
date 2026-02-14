@@ -9,6 +9,7 @@ import PublicQuestionBlock from '../components/PublicForm/PublicQuestionBlock';
 import { QUESTION_TYPES } from '../constants';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Layout/Loader';
+import API from '../api/api'; 
 
 const PublicFormView: FC = () => {
     const { shareSlug } = useParams<{ shareSlug: string }>();
@@ -100,7 +101,6 @@ const PublicFormView: FC = () => {
     const handleAdClick = async () => {
         if (!form || !form.sponsor) return;
         try {
-            // Отправляем "в фоне", не блокируем переход
             await API.post('/public/forms/ad-click', {
                 formId: form._id,
                 sponsorId: form.sponsor._id
