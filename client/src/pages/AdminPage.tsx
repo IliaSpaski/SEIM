@@ -546,7 +546,7 @@ const AdminPage = () => {
                     )}
                 </div>
             </div>
-            <Footer />
+        
         </div>
     );
 };
