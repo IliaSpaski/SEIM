@@ -1,12 +1,14 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import API from '../api/api';
 import Header from '../components/Layout/Header';
+import Footer from '../components/Layout/Footer';
 import utilStyles from '../styles/Utils.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import modalStyles from '../styles/Modals.module.css';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
+
 interface ISponsor {
     _id: string;
     name: string;
@@ -20,7 +22,6 @@ interface ISponsor {
 
 interface IAdminForm {
     _id: string;
-    responsesCount: number;
     title: string;
     adIndicator: string;
     shareSlug: string;
@@ -28,6 +29,7 @@ interface IAdminForm {
     createdAt: string;
     owner: { email: string; name: string };
     project: { name: string };
+    responsesCount: number;
 }
 
 interface IAdminCompany {
@@ -55,7 +57,6 @@ interface IAdStat {
     count: number;
 }
 
-
 const AdminPage = () => {
     const { t } = useI18n();
     const { fetchAuthEntity } = useAuth();
@@ -63,29 +64,28 @@ const AdminPage = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
     const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'adStats'>('forms');
-    const [adStats, setAdStats] = useState<IAdStat[]>([]);
-
 
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
     const [companies, setCompanies] = useState<IAdminCompany[]>([]);
     const [authLogs, setAuthLogs] = useState<IAuthLog[]>([]);
-
-    const [editingSponsorId, setEditingSponsorId] = useState<string | null>(null);
-    const [newSponsor, setNewSponsor] = useState({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
-    const [smallFile, setSmallFile] = useState<File | null>(null);
-    const [largeFile, setLargeFile] = useState<File | null>(null);
-    const smallFileRef = useRef<HTMLInputElement>(null);
-    const largeFileRef = useRef<HTMLInputElement>(null);
+    const [adStats, setAdStats] = useState<IAdStat[]>([]);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [logFilterRole, setLogFilterRole] = useState<'all' | 'user' | 'company'>('all');
     const [logFilterStatus, setLogFilterStatus] = useState<'all' | 'success' | 'failed'>('all');
     const [logSortOrder, setLogSortOrder] = useState<'desc' | 'asc'>('desc');
 
+    const [companiesPage, setCompaniesPage] = useState(1);
+    const ITEMS_PER_PAGE = 20;
+
     const [impersonateModalOpen, setImpersonateModalOpen] = useState(false);
     const [impersonateCompanyId, setImpersonateCompanyId] = useState<string | null>(null);
     const [impersonationSecret, setImpersonationSecret] = useState('');
+
+    const [newSponsor, setNewSponsor] = useState({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
+    const [smallFile, setSmallFile] = useState<File | null>(null);
+    const [largeFile, setLargeFile] = useState<File | null>(null);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -130,32 +130,9 @@ const AdminPage = () => {
         return forms.filter(f =>
             f.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             f.owner?.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            f.project?.name?.toLowerCase().includes(searchQuery.toLowerCase())
+            f.project?.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
     }, [forms, searchQuery]);
-
-    const filteredCompanies = useMemo(() => {
-        return companies.filter(c =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.email.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-    }, [companies, searchQuery]);
-
-    const filteredLogs = useMemo(() => {
-        let logs = authLogs.filter(l =>
-            l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            l.ip.includes(searchQuery)
-        );
-        if (logFilterRole !== 'all') logs = logs.filter(l => l.role === logFilterRole);
-        if (logFilterStatus !== 'all') logs = logs.filter(l => l.status === logFilterStatus);
-
-        return logs.sort((a, b) => {
-            const dateA = new Date(a.timestamp).getTime();
-            const dateB = new Date(b.timestamp).getTime();
-            return logSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
-        });
-    }, [authLogs, searchQuery, logFilterRole, logFilterStatus, logSortOrder]);
-
 
     const handleAdChange = async (formId: string, newIndicator: string) => {
         try {
@@ -167,6 +144,19 @@ const AdminPage = () => {
             alert(err.response?.data?.msg || t('admin.error'));
         }
     };
+    const filteredCompanies = useMemo(() => {
+        return companies.filter(c =>
+            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            c.email.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [companies, searchQuery]);
+
+    const paginatedCompanies = useMemo(() => {
+        const startIndex = (companiesPage - 1) * ITEMS_PER_PAGE;
+        return filteredCompanies.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+    }, [filteredCompanies, companiesPage]);
+
+    const totalCompanyPages = Math.ceil(filteredCompanies.length / ITEMS_PER_PAGE);
 
     const handleDeleteCompany = async (id: string) => {
         if (!window.confirm(t('admin.confirmDeleteCompany'))) return;
@@ -207,7 +197,28 @@ const AdminPage = () => {
         }
     };
 
-    const handleSaveSponsor = async (e: React.FormEvent) => {
+    const filteredLogs = useMemo(() => {
+        let logs = authLogs.filter(l =>
+            l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            l.ip.includes(searchQuery)
+        );
+
+        if (logFilterRole !== 'all') {
+            logs = logs.filter(l => l.role === logFilterRole);
+        }
+        if (logFilterStatus !== 'all') {
+            logs = logs.filter(l => l.status === logFilterStatus);
+        }
+
+        return logs.sort((a, b) => {
+            const dateA = new Date(a.timestamp).getTime();
+            const dateB = new Date(b.timestamp).getTime();
+            return logSortOrder === 'asc' ? dateA - dateB : dateB - dateA;
+        });
+    }, [authLogs, searchQuery, logFilterRole, logFilterStatus, logSortOrder]);
+
+
+    const handleCreateSponsor = async (e: React.FormEvent) => {
         e.preventDefault();
         const formData = new FormData();
         formData.append('name', newSponsor.name);
@@ -219,48 +230,16 @@ const AdminPage = () => {
         if (largeFile) formData.append('largeBanner', largeFile);
 
         try {
-            if (editingSponsorId) {
-                await API.put(`/admin/sponsors/${editingSponsorId}`, formData, {
-                    headers: { 'x-admin-key': adminKey, 'Content-Type': 'multipart/form-data' }
-                });
-                setSuccessMsg('Sponsor updated!');
-            } else {
-                await API.post('/admin/sponsors', formData, {
-                    headers: { 'x-admin-key': adminKey, 'Content-Type': 'multipart/form-data' }
-                });
-                setSuccessMsg(t('admin.sponsorCreated'));
-            }
-            resetSponsorForm();
+            await API.post('/admin/sponsors', formData, { headers: { 'x-admin-key': adminKey, 'Content-Type': 'multipart/form-data' } });
+            setSuccessMsg(t('admin.sponsorCreated'));
+            setNewSponsor({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
+            setSmallFile(null); setLargeFile(null);
             fetchData();
-        } catch (err) {
-            alert(t('admin.error'));
-        }
+        } catch (err) { alert(t('admin.error')); }
     };
-
-    const handleEditSponsor = (sponsor: ISponsor) => {
-        setNewSponsor({
-            name: sponsor.name,
-            url: sponsor.url,
-            adIndicator: sponsor.adIndicator,
-            isAdActive: sponsor.isAdActive,
-            showInFooter: sponsor.showInFooter
-        });
-        setEditingSponsorId(sponsor._id);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    const resetSponsorForm = () => {
-        setEditingSponsorId(null);
-        setNewSponsor({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
-        setSmallFile(null); setLargeFile(null);
-        if (smallFileRef.current) smallFileRef.current.value = '';
-        if (largeFileRef.current) largeFileRef.current.value = '';
-    };
-
     const toggleSponsorStatus = async (id: string, field: 'isAdActive' | 'showInFooter', value: boolean) => {
         try { await API.put(`/admin/sponsors/${id}`, { [field]: value }, { headers: { 'x-admin-key': adminKey } }); fetchData(); } catch (err) { alert(t('admin.error')); }
     };
-
     const handleDeleteSponsor = async (id: string) => {
         if (!window.confirm('Delete?')) return;
         try { await API.delete(`/admin/sponsors/${id}`, { headers: { 'x-admin-key': adminKey } }); fetchData(); } catch (err) { alert('Error'); }
@@ -287,11 +266,12 @@ const AdminPage = () => {
                 <div className={dashboardStyles.dashboardArea} style={{ maxWidth: '1200px', width: '100%' }}>
                     <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
 
+                    {/* TABS */}
                     <div style={{ marginBottom: '20px', borderBottom: '1px solid var(--color-border)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                        {['forms', 'companies', 'authLogs', 'sponsors'].map(tab => (
+                        {['forms', 'companies', 'authLogs', 'sponsors', 'adStats'].map(tab => (
                             <button
                                 key={tab}
-                                onClick={() => { setActiveTab(tab as any); setSearchQuery(''); }}
+                                onClick={() => { setActiveTab(tab as any); setSearchQuery(''); setCompaniesPage(1); }}
                                 style={{
                                     padding: '10px 20px',
                                     border: 'none',
@@ -309,6 +289,7 @@ const AdminPage = () => {
 
                     {successMsg && <div className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMsg}</div>}
 
+                    {/* SEARCH BAR (Common for tabs with search) */}
                     {['forms', 'companies', 'authLogs'].includes(activeTab) && (
                         <div style={{ marginBottom: '20px' }}>
                             <input
@@ -316,10 +297,12 @@ const AdminPage = () => {
                                 className="input"
                                 placeholder={t('admin.search')}
                                 value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
+                                onChange={e => { setSearchQuery(e.target.value); setCompaniesPage(1); }}
                             />
                         </div>
                     )}
+
+                    {/* --- FORMS TAB --- */}
                     {activeTab === 'forms' && (
                         <div style={{ overflowX: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
@@ -328,10 +311,10 @@ const AdminPage = () => {
                                         <th style={{ padding: '10px' }}>{t('admin.formTitle')}</th>
                                         <th style={{ padding: '10px' }}>{t('admin.projectName')}</th>
                                         <th style={{ padding: '10px' }}>{t('admin.owner')}</th>
+                                        <th style={{ padding: '10px' }}>Responses</th>
                                         <th style={{ padding: '10px' }}>{t('admin.createdDate')}</th>
                                         <th style={{ padding: '10px' }}>{t('admin.currentAd')}</th>
                                         <th style={{ padding: '10px' }}>Link</th>
-                                        <th style={{ padding: '10px' }}>Responses</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -340,6 +323,7 @@ const AdminPage = () => {
                                             <td style={{ padding: '10px' }}>{form.title}</td>
                                             <td style={{ padding: '10px' }}>{form.project?.name || '-'}</td>
                                             <td style={{ padding: '10px' }}>{form.owner?.name} <br /> <small>{form.owner?.email}</small></td>
+                                            <td style={{ padding: '10px', textAlign: 'center' }}>{form.responsesCount || 0}</td>
                                             <td style={{ padding: '10px' }}>{new Date(form.createdAt).toLocaleDateString()}</td>
                                             <td style={{ padding: '10px' }}>
                                                 <select className="input" value={form.adIndicator || ''} onChange={(e) => handleAdChange(form._id, e.target.value)} style={{ fontSize: '0.9em' }}>
@@ -352,7 +336,6 @@ const AdminPage = () => {
                                                     <i className="fas fa-external-link-alt"></i>
                                                 </a>
                                             </td>
-                                            <td style={{ padding: '10px', textAlign: 'center' }}>{form.responsesCount || 0}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -360,42 +343,69 @@ const AdminPage = () => {
                         </div>
                     )}
 
+                    {/* --- COMPANIES TAB (С ПАГИНАЦИЕЙ) --- */}
                     {activeTab === 'companies' && (
-                        <div style={{ overflowX: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
-                                <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
-                                    <tr>
-                                        <th style={{ padding: '10px' }}>{t('company.companyName')}</th>
-                                        <th style={{ padding: '10px' }}>Email</th>
-                                        <th style={{ padding: '10px', textAlign: 'center' }}>{t('company.employees')}</th>
-                                        <th style={{ padding: '10px', textAlign: 'center' }}>{t('dashboard.myProjects')}</th>
-                                        <th style={{ padding: '10px', textAlign: 'right' }}>{t('admin.registeredAt')}</th>
-                                        <th style={{ padding: '10px', textAlign: 'center' }}>{t('admin.action')}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredCompanies.map(comp => (
-                                        <tr key={comp._id} style={{ borderBottom: '1px solid var(--color-border)' }}>
-                                            <td style={{ padding: '10px' }}>{comp.name}</td>
-                                            <td style={{ padding: '10px' }}>{comp.email}</td>
-                                            <td style={{ padding: '10px', textAlign: 'center' }}>{comp.employeesCount || 0}</td>
-                                            <td style={{ padding: '10px', textAlign: 'center' }}>{comp.projectsCount || 0}</td>
-                                            <td style={{ padding: '10px', textAlign: 'right' }}>{new Date(comp.createdAt).toLocaleDateString()}</td>
-                                            <td style={{ padding: '10px', textAlign: 'center', display: 'flex', gap: '10px', justifyContent: 'center' }}>
-                                                <button onClick={() => handleImpersonateClick(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`} title={t('admin.impersonate')}>
-                                                    <i className="fas fa-user-secret"></i>
-                                                </button>
-                                                <button onClick={() => handleDeleteCompany(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonDanger} ${utilStyles.buttonSm}`} title={t('admin.deleteCompany')}>
-                                                    <i className="fas fa-trash"></i>
-                                                </button>
-                                            </td>
+                        <div>
+                            <div style={{ overflowX: 'auto' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
+                                    <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
+                                        <tr>
+                                            <th style={{ padding: '10px', textAlign: 'left' }}>{t('company.companyName')}</th>
+                                            <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
+                                            <th style={{ padding: '10px', textAlign: 'center' }}>{t('company.employees')}</th>
+                                            <th style={{ padding: '10px', textAlign: 'center' }}>{t('dashboard.myProjects')}</th>
+                                            <th style={{ padding: '10px', textAlign: 'right' }}>{t('admin.registeredAt')}</th>
+                                            <th style={{ padding: '10px', textAlign: 'center' }}>{t('admin.action')}</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {paginatedCompanies.map(comp => (
+                                            <tr key={comp._id} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                                <td style={{ padding: '10px' }}>{comp.name}</td>
+                                                <td style={{ padding: '10px' }}>{comp.email}</td>
+                                                <td style={{ padding: '10px', textAlign: 'center' }}>{comp.employeesCount || 0}</td>
+                                                <td style={{ padding: '10px', textAlign: 'center' }}>{comp.projectsCount || 0}</td>
+                                                <td style={{ padding: '10px', textAlign: 'right' }}>{new Date(comp.createdAt).toLocaleDateString()}</td>
+                                                <td style={{ padding: '10px', textAlign: 'center', display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                                                    <button onClick={() => handleImpersonateClick(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`} title={t('admin.impersonate')}>
+                                                        <i className="fas fa-user-secret"></i>
+                                                    </button>
+                                                    <button onClick={() => handleDeleteCompany(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonDanger} ${utilStyles.buttonSm}`} title={t('admin.deleteCompany')}>
+                                                        <i className="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Контролы пагинации */}
+                            {totalCompanyPages > 1 && (
+                                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px' }}>
+                                    <button
+                                        className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}
+                                        onClick={() => setCompaniesPage(p => Math.max(1, p - 1))}
+                                        disabled={companiesPage === 1}
+                                    >
+                                        &lt; {t('common.back')}
+                                    </button>
+                                    <span style={{ color: 'var(--color-text-main)' }}>
+                                        {companiesPage} / {totalCompanyPages}
+                                    </span>
+                                    <button
+                                        className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}
+                                        onClick={() => setCompaniesPage(p => Math.min(totalCompanyPages, p + 1))}
+                                        disabled={companiesPage === totalCompanyPages}
+                                    >
+                                        {t('common.next')} &gt;
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     )}
 
+                    {/* --- AUTH LOGS TAB --- */}
                     {activeTab === 'authLogs' && (
                         <div>
                             <div style={{ display: 'flex', gap: '15px', marginBottom: '15px', flexWrap: 'wrap' }}>
@@ -447,63 +457,7 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {activeTab === 'sponsors' && (
-                        <div>
-                            <h3>{editingSponsorId ? 'Edit Sponsor' : t('admin.createSponsor')}</h3>
-                            <form onSubmit={handleSaveSponsor} className={utilStyles.card} style={{ marginBottom: '30px', border: editingSponsorId ? '2px solid var(--color-primary)' : '1px solid var(--color-border)' }}>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                    <input className="input" placeholder={t('admin.name')} value={newSponsor.name} onChange={e => setNewSponsor({ ...newSponsor, name: e.target.value })} required />
-                                    <input className="input" placeholder={t('admin.url')} value={newSponsor.url} onChange={e => setNewSponsor({ ...newSponsor, url: e.target.value })} required />
-                                    <input className="input" placeholder={t('admin.indicator')} value={newSponsor.adIndicator} onChange={e => setNewSponsor({ ...newSponsor, adIndicator: e.target.value })} required />
-
-                                    <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                                        <label><input type="checkbox" checked={newSponsor.isAdActive} onChange={e => setNewSponsor({ ...newSponsor, isAdActive: e.target.checked })} /> {t('admin.activeAd')}</label>
-                                        <label><input type="checkbox" checked={newSponsor.showInFooter} onChange={e => setNewSponsor({ ...newSponsor, showInFooter: e.target.checked })} /> {t('admin.footerLink')}</label>
-                                    </div>
-
-                                    <div>
-                                        <label>{t('admin.smallBanner')}</label>
-                                        <input type="file" className="input" ref={smallFileRef} onChange={e => setSmallFile(e.target.files ? e.target.files[0] : null)} />
-                                        {editingSponsorId && <small style={{ display: 'block', color: 'gray' }}>Leave empty to keep current.</small>}
-                                    </div>
-                                    <div>
-                                        <label>{t('admin.largeBanner')}</label>
-                                        <input type="file" className="input" ref={largeFileRef} onChange={e => setLargeFile(e.target.files ? e.target.files[0] : null)} />
-                                        {editingSponsorId && <small style={{ display: 'block', color: 'gray' }}>Leave empty to keep current.</small>}
-                                    </div>
-                                </div>
-                                <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
-                                    <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{editingSponsorId ? 'Update' : t('admin.create')}</button>
-                                    {editingSponsorId && <button type="button" onClick={resetSponsorForm} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>}
-                                </div>
-                            </form>
-
-                            <h3>{t('admin.existingSponsors')}</h3>
-                            <div className={utilStyles.grid} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
-                                {sponsors.map(sponsor => (
-                                    <div key={sponsor._id} className={utilStyles.card} style={{ opacity: editingSponsorId === sponsor._id ? 0.5 : 1 }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-                                            <h4>{sponsor.name}</h4>
-                                            <div style={{ display: 'flex', gap: '5px' }}>
-                                                <button onClick={() => handleEditSponsor(sponsor)} style={{ border: 'none', background: 'none', color: 'var(--color-primary)', cursor: 'pointer' }}><i className="fas fa-edit"></i></button>
-                                                <button onClick={() => handleDeleteSponsor(sponsor._id)} style={{ border: 'none', background: 'none', color: 'red', cursor: 'pointer' }}><i className="fas fa-trash"></i></button>
-                                            </div>
-                                        </div>
-                                        <p style={{ fontSize: '0.9em', color: '#666' }}>{sponsor.adIndicator}</p>
-                                        <div style={{ margin: '10px 0' }}>
-                                            <label style={{ display: 'block' }}><input type="checkbox" checked={sponsor.isAdActive} onChange={e => toggleSponsorStatus(sponsor._id, 'isAdActive', e.target.checked)} /> {t('admin.activeAd')}</label>
-                                            <label style={{ display: 'block' }}><input type="checkbox" checked={sponsor.showInFooter} onChange={e => toggleSponsorStatus(sponsor._id, 'showInFooter', e.target.checked)} /> {t('admin.footerLink')}</label>
-                                        </div>
-                                        <div style={{ display: 'flex', gap: '10px' }}>
-                                            {sponsor.smallBannerUrl && <img src={sponsor.smallBannerUrl} alt="small" style={{ height: '40px', border: '1px solid #ddd' }} />}
-                                            {sponsor.largeBannerUrl && <img src={sponsor.largeBannerUrl} alt="large" style={{ height: '40px', border: '1px solid #ddd' }} />}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
+                    {/* --- AD STATS TAB --- */}
                     {activeTab === 'adStats' && (
                         <div style={{ overflowX: 'auto' }}>
                             <h3>Ad Performance</h3>
@@ -529,13 +483,59 @@ const AdminPage = () => {
                         </div>
                     )}
 
+                    {/* --- SPONSORS TAB --- */}
+                    {activeTab === 'sponsors' && (
+                        <div>
+                            <h3>{t('admin.createSponsor')}</h3>
+                            <form onSubmit={handleCreateSponsor} className={utilStyles.card} style={{ marginBottom: '30px' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                    <input className="input" placeholder={t('admin.name')} value={newSponsor.name} onChange={e => setNewSponsor({ ...newSponsor, name: e.target.value })} required />
+                                    <input className="input" placeholder={t('admin.url')} value={newSponsor.url} onChange={e => setNewSponsor({ ...newSponsor, url: e.target.value })} required />
+                                    <input className="input" placeholder={t('admin.indicator')} value={newSponsor.adIndicator} onChange={e => setNewSponsor({ ...newSponsor, adIndicator: e.target.value })} required />
+                                    <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                                        <label><input type="checkbox" checked={newSponsor.isAdActive} onChange={e => setNewSponsor({ ...newSponsor, isAdActive: e.target.checked })} /> {t('admin.activeAd')}</label>
+                                        <label><input type="checkbox" checked={newSponsor.showInFooter} onChange={e => setNewSponsor({ ...newSponsor, showInFooter: e.target.checked })} /> {t('admin.footerLink')}</label>
+                                    </div>
+                                    <div><label>{t('admin.smallBanner')}</label><input type="file" className="input" onChange={e => setSmallFile(e.target.files ? e.target.files[0] : null)} /></div>
+                                    <div><label>{t('admin.largeBanner')}</label><input type="file" className="input" onChange={e => setLargeFile(e.target.files ? e.target.files[0] : null)} /></div>
+                                </div>
+                                <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ marginTop: '15px' }}>{t('admin.create')}</button>
+                            </form>
+                            <h3>{t('admin.existingSponsors')}</h3>
+                            <div className={utilStyles.grid} style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+                                {sponsors.map(sponsor => (
+                                    <div key={sponsor._id} className={utilStyles.card}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <h4>{sponsor.name}</h4>
+                                            <button onClick={() => handleDeleteSponsor(sponsor._id)} style={{ border: 'none', background: 'none', color: 'red', cursor: 'pointer' }}><i className="fas fa-trash"></i></button>
+                                        </div>
+                                        <p style={{ fontSize: '0.9em', color: '#666' }}>{sponsor.adIndicator}</p>
+                                        <div style={{ margin: '10px 0' }}>
+                                            <label style={{ display: 'block' }}><input type="checkbox" checked={sponsor.isAdActive} onChange={e => toggleSponsorStatus(sponsor._id, 'isAdActive', e.target.checked)} /> {t('admin.activeAd')}</label>
+                                            <label style={{ display: 'block' }}><input type="checkbox" checked={sponsor.showInFooter} onChange={e => toggleSponsorStatus(sponsor._id, 'showInFooter', e.target.checked)} /> {t('admin.footerLink')}</label>
+                                        </div>
+                                        {sponsor.smallBannerUrl && <img src={sponsor.smallBannerUrl} alt="small" style={{ height: '50px', marginRight: '10px' }} />}
+                                        {sponsor.largeBannerUrl && <img src={sponsor.largeBannerUrl} alt="large" style={{ height: '50px' }} />}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL FOR IMPERSONATION */}
                     {impersonateModalOpen && (
                         <div className={modalStyles.modalOverlay}>
                             <div className={modalStyles.modal}>
                                 <h3 className={modalStyles.modalTitle}>{t('admin.impersonate')}</h3>
                                 <p className={modalStyles.modalDescription}>{t('admin.enterImpersonationKey')}</p>
                                 <form onSubmit={submitImpersonation}>
-                                    <input type="password" className="input" value={impersonationSecret} onChange={e => setImpersonationSecret(e.target.value)} autoFocus />
+                                    <input
+                                        type="password"
+                                        className="input"
+                                        value={impersonationSecret}
+                                        onChange={e => setImpersonationSecret(e.target.value)}
+                                        autoFocus
+                                    />
                                     <div className={modalStyles.modalActions}>
                                         <button type="button" onClick={() => setImpersonateModalOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>{t('common.cancel')}</button>
                                         <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{t('admin.login')}</button>
@@ -546,6 +546,7 @@ const AdminPage = () => {
                     )}
                 </div>
             </div>
+            <Footer />
         </div>
     );
 };

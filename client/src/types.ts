@@ -69,6 +69,8 @@ export interface IForm {
     displayPiiConsentBlock?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
+    lastResponseAt?: string;
+    limitOneResponsePerIp?: boolean;
     responsesCount?: number;
 }
 export interface IProject {

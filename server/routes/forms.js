@@ -44,12 +44,34 @@ router.get("/project/:projectId", auth, async (req, res) => {
         .status(404)
         .json({ msg: "Project not found or unauthorized access" });
     }
-
-    const forms = await Form.find({ project: projectId })
+    let forms = await Form.find({ project: projectId })
       .populate("responsesCount")
       .populate("owner", "name email")
-      .sort({ createdAt: -1 });
-    res.json(forms);
+      .lean();
+    const formsWithLastResponse = await Promise.all(
+      forms.map(async (form) => {
+        const lastResponse = await Response.findOne({ form: form._id })
+          .sort({ submittedAt: -1 })
+          .select("submittedAt");
+
+        return {
+          ...form,
+          lastResponseAt: lastResponse ? lastResponse.submittedAt : null,
+        };
+      }),
+    );
+
+    formsWithLastResponse.sort((a, b) => {
+      const dateA = a.lastResponseAt
+        ? new Date(a.lastResponseAt)
+        : new Date(a.createdAt);
+      const dateB = b.lastResponseAt
+        ? new Date(b.lastResponseAt)
+        : new Date(b.createdAt);
+      return dateB - dateA;
+    });
+
+    res.json(formsWithLastResponse);
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server Error");
@@ -295,6 +317,7 @@ router.put("/:id", auth, async (req, res) => {
     postSubmitMessage,
     displayPiiConsentBlock,
     adIndicator,
+    limitOneResponsePerIp,
   } = req.body;
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -310,6 +333,8 @@ router.put("/:id", auth, async (req, res) => {
   if (endDate !== undefined) formFields.endDate = endDate;
   if (collectIpAddress !== undefined)
     formFields.collectIpAddress = collectIpAddress;
+  if (limitOneResponsePerIp !== undefined)
+    formFields.limitOneResponsePerIp = limitOneResponsePerIp;
   if (postSubmitMessage !== undefined)
     formFields.postSubmitMessage = postSubmitMessage;
   if (displayPiiConsentBlock !== undefined)
@@ -465,8 +490,7 @@ router.get("/:formId/responses/export/csv", auth, async (req, res) => {
 
             if (Array.isArray(rawValue)) {
               return rawValue.join(" | ");
-            }
-            else if (rawValue instanceof Date) {
+            } else if (rawValue instanceof Date) {
               return new Date(rawValue).toLocaleString("ru-RU");
             } else if (typeof rawValue === "string") {
               return rawValue.replace(/(\r\n|\n|\r)/gm, " ");

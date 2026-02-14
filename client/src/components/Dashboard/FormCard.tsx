@@ -26,6 +26,10 @@ const FormCard: FC<FormCardProps> = ({ form, onDelete, isCompanyView = false, on
         }
     };
 
+    const lastActivityDate = form.lastResponseAt
+        ? new Date(form.lastResponseAt).toLocaleDateString() + ' ' + new Date(form.lastResponseAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : t('common.na');
+
     const ownerName = typeof form.owner === 'object' ? (form.owner as IUserMin).name || (form.owner as IUserMin).email : t('common.na');
 
     return (
@@ -35,7 +39,7 @@ const FormCard: FC<FormCardProps> = ({ form, onDelete, isCompanyView = false, on
             <p className={utilStyles.cardMeta}>
                 {t('dashboard.responses')}: {form.responsesCount !== undefined ? form.responsesCount : 0} <br />
                 {t('form.createdBy')}: {ownerName} <br />
-                {t('dashboard.lastResponse')}: {form.updatedAt ? new Date(form.updatedAt).toLocaleDateString() : t('common.na')}
+                {t('dashboard.lastResponse')}: {lastActivityDate}
             </p>
             <div className={utilStyles.cardActions}>
                 {form._id && (

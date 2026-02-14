@@ -361,6 +361,8 @@ const be = {
         privacySettings: "Налады прыватнасці",
         collectIpAddresses: "Збіраць IP-адрасы",
         collectIpAddressesHelp: "Уключэнне гэтай опцыі можа запатрабаваць дадатковай згоды рэспандэнтаў.",
+        limitOneResponsePerIp: "Абмежаваць: 1 адказ з аднаго IP", 
+        limitOneResponsePerIpHelp: "Карыстальнік не зможа адправіць форму паўторна з той жа прылады/сеткі.", 
         displayPiiConsent: "Паказваць згоду на апрацоўку персанальных даных",
         displayPiiConsentHelp: "Устаўляе шаблон згоды на апрацоўку ПД непасрэдна ў форму. Тэкст ніжэй:",
         piiConsentDocumentTitle: "Згода на апрацоўку персанальных даных",
@@ -381,6 +383,7 @@ const be = {
         dates: "Даты актыўнасці"
     },
     publicForm: {
+        limitPerIpReached: "Вы ўжо запоўнілі гэтую форму. Паўторная адпраўка з вашага IP-адрасу забаронена.", 
         fillRequired: "Калі ласка, адкажыце на абавязковае пытанне: \"{{questionText}}\"",
         submitError: "Памылка пры адпраўцы адказаў.",
         formNotFound: "Форма не знойдзена або больш недаступная.",

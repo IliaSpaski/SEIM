@@ -5,7 +5,7 @@ const Response = require("../models/Response");
 const User = require("../models/User");
 const Sponsor = require("../models/Sponsor");
 const { sendEmail } = require("../utils/emailService");
-const AdClick = require('../models/AdClick');
+const AdClick = require("../models/AdClick");
 
 const getBaseUrl = (req) => {
   return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
@@ -13,21 +13,20 @@ const getBaseUrl = (req) => {
     : `${req.protocol}://${req.get("host")}`;
 };
 
-router.post('/ad-click', async (req, res) => {
-    const { formId, sponsorId } = req.body;
-    try {
-        await new AdClick({
-            form: formId,
-            sponsor: sponsorId,
-            ip: req.ip
-        }).save();
-        res.status(200).send('OK');
-    } catch (err) {
-        console.error("Ad click logging error", err);
-        res.status(200).send('Error logged'); 
-    }
+router.post("/ad-click", async (req, res) => {
+  const { formId, sponsorId } = req.body;
+  try {
+    await new AdClick({
+      form: formId,
+      sponsor: sponsorId,
+      ip: req.ip,
+    }).save();
+    res.status(200).send("OK");
+  } catch (err) {
+    console.error("Ad click logging error", err);
+    res.status(200).send("Error logged");
+  }
 });
-
 
 router.get("/sponsors", async (req, res) => {
   try {
@@ -124,10 +123,21 @@ router.post("/:shareSlug/submit", async (req, res) => {
       }
     }
 
+    if (form.limitOneResponsePerIp) {
+      const existingResponse = await Response.findOne({
+        form: form._id,
+        ipAddress: ipAddress,
+      });
+
+      if (existingResponse) {
+        return res.status(403).json({ msg: "limitPerIpReached" }); 
+      }
+    }
+
     const newResponse = new Response({
       form: form._id,
       answers,
-      ipAddress: form.collectIpAddress ? ipAddress : undefined,
+      ipAddress: (form.collectIpAddress || form.limitOneResponsePerIp) ? ipAddress : undefined
     });
 
     await newResponse.save();

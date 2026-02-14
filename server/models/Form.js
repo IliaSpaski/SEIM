@@ -83,6 +83,7 @@ const FormSchema = new mongoose.Schema(
     startDate: { type: Date },
     endDate: { type: Date },
     collectIpAddress: { type: Boolean, default: false },
+    limitOneResponsePerIp: { type: Boolean, default: false },
     postSubmitMessage: { type: String, default: "Спасибо за ваш ответ!" },
     displayPiiConsentBlock: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now },

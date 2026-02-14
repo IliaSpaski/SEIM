@@ -23,6 +23,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
         endDate: form.endDate,
         postSubmitMessage: form.postSubmitMessage,
         collectIpAddress: form.collectIpAddress,
+        limitOneResponsePerIp: form.limitOneResponsePerIp,
         displayPiiConsentBlock: form.displayPiiConsentBlock,
     });
     const [localError, setLocalError] = useState<string>('');
@@ -37,6 +38,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
             endDate: form.endDate,
             postSubmitMessage: form.postSubmitMessage,
             collectIpAddress: form.collectIpAddress,
+            limitOneResponsePerIp: form.limitOneResponsePerIp,
             displayPiiConsentBlock: form.displayPiiConsentBlock,
         });
     }, [form]);
@@ -44,7 +46,26 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
         if (type === 'checkbox') {
-            setSettings(prev => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }));
+            const checked = (e.target as HTMLInputElement).checked;
+
+
+            if (name === 'limitOneResponsePerIp' && checked) {
+                setSettings(prev => ({
+                    ...prev,
+                    [name]: checked,
+                    collectIpAddress: true
+                }));
+            }
+            else if (name === 'collectIpAddress' && !checked) {
+                setSettings(prev => ({
+                    ...prev,
+                    [name]: checked,
+                    limitOneResponsePerIp: false
+                }));
+            }
+            else {
+                setSettings(prev => ({ ...prev, [name]: checked }));
+            }
         } else if (name === 'responseLimit') {
             setSettings(prev => ({ ...prev, [name]: value === '' ? undefined : Number(value) }));
         } else {
@@ -169,9 +190,21 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                             name="collectIpAddress"
                             checked={settings.collectIpAddress || false}
                             onChange={handleChange}
+                            disabled={settings.limitOneResponsePerIp}
                         />
                         <label htmlFor="collectIpAddress">{t('formSettings.collectIpAddresses')}</label>
                         <small className="help-text">{t('formSettings.collectIpAddressesHelp')}</small>
+                    </div>
+                    <div className="form-group checkbox-group">
+                        <input
+                            type="checkbox"
+                            id="limitOneResponsePerIp"
+                            name="limitOneResponsePerIp"
+                            checked={settings.limitOneResponsePerIp || false}
+                            onChange={handleChange}
+                        />
+                        <label htmlFor="limitOneResponsePerIp">{t('formSettings.limitOneResponsePerIp')}</label>
+                        <small className="help-text">{t('formSettings.limitOneResponsePerIpHelp')}</small>
                     </div>
                     <div className="form-group checkbox-group">
                         <input

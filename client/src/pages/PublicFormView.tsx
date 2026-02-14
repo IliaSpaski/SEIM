@@ -9,7 +9,7 @@ import PublicQuestionBlock from '../components/PublicForm/PublicQuestionBlock';
 import { QUESTION_TYPES } from '../constants';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Layout/Loader';
-import API from '../api/api'; 
+import API from '../api/api';
 
 const PublicFormView: FC = () => {
     const { shareSlug } = useParams<{ shareSlug: string }>();
@@ -94,8 +94,12 @@ const PublicFormView: FC = () => {
             const data = await formService.submitPublic(shareSlug!, formattedAnswers);
             setSubmitMessage(data.msg); setForm(null); setAnswers({}); setAgreedToPii(false);
         } catch (err: any) {
-            setError(err.response?.data?.msg || t('publicForm.submitError'));
-        } finally { setSubmitLoading(false); }
+            if (err.response?.data?.msg === 'limitPerIpReached') {
+                setError(t('publicForm.limitPerIpReached'));
+            } else {
+                setError(err.response?.data?.msg || t('publicForm.submitError'));
+            }
+        }
     };
 
     const handleAdClick = async () => {
