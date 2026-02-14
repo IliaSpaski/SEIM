@@ -275,8 +275,8 @@ const ru = {
         generatedAt: "Сгенерировано",
         period: "Период",
         confidential: "КОНФИДЕНЦИАЛЬНО",
-        dataAuthentic: "Эти данные достоверны..."
-
+        dataAuthentic: "Эти данные достоверны...",
+        systemAnswers: "Системные ответы",
     },
     formBuilder: {
         formBuilder: "Конструктор форм",

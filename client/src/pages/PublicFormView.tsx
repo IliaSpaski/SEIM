@@ -22,6 +22,8 @@ const PublicFormView: FC = () => {
     const [agreedToPii, setAgreedToPii] = useState<boolean>(false);
     const { toggleGuestTheme } = useAuth();
     const { t } = useI18n();
+    const [currentTheme, setCurrentTheme] = useState('light');
+    const [sysQAnswer, setSysQAnswer] = useState('');
 
     const isQuestionVisible = useCallback((question: IQuestion) => {
         if (!question.conditionalLogic || !question.conditionalLogic.enabled) return true;
@@ -32,6 +34,22 @@ const PublicFormView: FC = () => {
         if (operator === 'neq') return String(triggerAnswer) !== value;
         return true;
     }, [answers]);
+
+
+    useEffect(() => {
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
+        setCurrentTheme(theme);
+
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'attributes' && mutation.attributeName === 'data-theme') {
+                    setCurrentTheme(document.documentElement.getAttribute('data-theme') || 'light');
+                }
+            });
+        });
+        observer.observe(document.documentElement, { attributes: true });
+        return () => observer.disconnect();
+    }, []);
 
     const fetchForm = useCallback(async () => {
         if (!shareSlug) return;
@@ -71,8 +89,14 @@ const PublicFormView: FC = () => {
     }, []);
 
     const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault(); setError(''); setSubmitMessage(''); setSubmitLoading(true);
-        if (!form) { setError(t('publicForm.formNotFound')); setSubmitLoading(false); return; }
+        e.preventDefault();
+        setError('');
+        setSubmitMessage('');
+        setSubmitLoading(true);
+        if (!form) {
+            setError(t('publicForm.formNotFound'));
+            setSubmitLoading(false); return;
+        }
 
         for (const question of form.questions) {
             const skipTypes = [QUESTION_TYPES.SECTION, QUESTION_TYPES.DESCRIPTION, QUESTION_TYPES.IMAGE_VIDEO] as QuestionType[];
@@ -89,6 +113,12 @@ const PublicFormView: FC = () => {
         const formattedAnswers: IAnswer[] = Object.entries(answers).map(([questionId, answer]) => ({
             questionId, answer: answer as string | string[] | number | Date | null | undefined
         }));
+        if (form?.systemQuestionEnabled && sysQAnswer) {
+            formattedAnswers.push({
+                questionId: 'SYSTEM_QUESTION',
+                answer: sysQAnswer
+            });
+        }
 
         try {
             const data = await formService.submitPublic(shareSlug!, formattedAnswers);
@@ -116,8 +146,14 @@ const PublicFormView: FC = () => {
 
     const renderAd = (isMobile: boolean) => {
         if (!form?.sponsor) return null;
-        const imageUrl = isMobile ? form.sponsor.smallBannerUrl : form.sponsor.largeBannerUrl;
 
+        const isDark = currentTheme === 'dark';
+        let imageUrl = isMobile
+            ? (isDark ? form.sponsor.smallBannerDarkUrl : form.sponsor.smallBannerUrl)
+            : (isDark ? form.sponsor.largeBannerDarkUrl : form.sponsor.largeBannerUrl);
+        if (!imageUrl) {
+            imageUrl = isMobile ? form.sponsor.smallBannerUrl : form.sponsor.largeBannerUrl;
+        }
         if (!imageUrl) return null;
 
         return (
@@ -183,6 +219,24 @@ const PublicFormView: FC = () => {
                     <div className={publicFormStyles.mobilePromoContainer}>
                         {renderAd(true)}
                     </div>
+
+                    {form?.systemQuestionEnabled && (
+                        <div className={publicFormStyles.publicFormQuestionBlock} style={{ borderLeft: '4px solid var(--color-primary)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                <h4 className={publicFormStyles.publicFormQuestionText} style={{ marginBottom: 0 }}>
+                                    {form.systemQuestionText}
+                                </h4>
+                                <span className={utilStyles.tag} style={{ backgroundColor: '#718096', fontSize: '0.7em' }}>System</span>
+                            </div>
+                            <input
+                                type="text"
+                                className="input"
+                                value={sysQAnswer}
+                                onChange={e => setSysQAnswer(e.target.value)}
+                                placeholder="Your answer..."
+                            />
+                        </div>
+                    )}
 
                     <button type="submit" disabled={submitLoading} className={`${utilStyles.button} ${utilStyles.buttonPrimary} ${publicFormStyles.publicFormSubmitButton}`}>
                         {submitLoading ? t('common.submitting') : t('common.submit')}

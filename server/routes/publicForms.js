@@ -130,14 +130,22 @@ router.post("/:shareSlug/submit", async (req, res) => {
       });
 
       if (existingResponse) {
-        return res.status(403).json({ msg: "limitPerIpReached" }); 
+        return res.status(403).json({ msg: "limitPerIpReached" });
       }
     }
 
+    const processedAnswers = answers.map((a) => ({
+      ...a,
+      isSystem: a.questionId === "SYSTEM_QUESTION",
+    }));
+
     const newResponse = new Response({
       form: form._id,
-      answers,
-      ipAddress: (form.collectIpAddress || form.limitOneResponsePerIp) ? ipAddress : undefined
+      answers: processedAnswers, 
+      ipAddress:
+        form.collectIpAddress || form.limitOneResponsePerIp
+          ? ipAddress
+          : undefined,
     });
 
     await newResponse.save();

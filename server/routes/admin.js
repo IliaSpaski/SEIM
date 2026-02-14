@@ -13,6 +13,7 @@ const adminAuth = require("../middleware/adminAuth");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const mongoose = require('mongoose'); 
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -34,12 +35,12 @@ const getBaseUrl = (req) => {
 };
 
 router.use(adminAuth);
-
-
 router.get("/all-forms", async (req, res) => {
   try {
     const forms = await Form.find()
-      .select("title shareSlug adIndicator owner project createdAt status")
+      .select(
+        "title shareSlug adIndicator owner project createdAt status systemQuestionEnabled systemQuestionText",
+      )
       .populate("owner", "email name")
       .populate("project", "name")
       .populate("responsesCount")
@@ -147,7 +148,7 @@ router.get("/advanced-analytics", async (req, res) => {
           companyCreatedAt: { $first: "$createdAt" },
           formsData: {
             $push: {
-              _id: "$forms._id", 
+              _id: "$forms._id",
               title: "$forms.title",
               createdAt: "$forms.createdAt",
               adIndicator: "$forms.adIndicator",
@@ -163,7 +164,7 @@ router.get("/advanced-analytics", async (req, res) => {
 
     const cleanedAnalytics = analytics.map((comp) => ({
       ...comp,
-      formsData: comp.formsData.filter((f) => f._id), 
+      formsData: comp.formsData.filter((f) => f._id),
     }));
 
     res.json(cleanedAnalytics);
@@ -232,7 +233,6 @@ router.post("/companies/impersonate", async (req, res) => {
   }
 });
 
-
 router.delete("/companies/:id", async (req, res) => {
   try {
     const companyId = req.params.id;
@@ -255,8 +255,26 @@ router.delete("/companies/:id", async (req, res) => {
 
 router.delete("/forms/:id/responses-cleanup", async (req, res) => {
   const { startDate, endDate } = req.body;
+  const inputId = req.params.id;
+
   try {
-    const query = { form: req.params.id };
+    let form;
+    if (mongoose.Types.ObjectId.isValid(inputId)) {
+      form = await Form.findById(inputId);
+    }
+
+    if (!form) {
+      form = await Form.findOne({ shareSlug: inputId });
+    }
+
+    if (!form) {
+      return res
+        .status(404)
+        .json({ msg: "Form not found by provided ID or Slug" });
+    }
+
+    const query = { form: form._id };
+
     if (startDate || endDate) {
       query.submittedAt = {};
       if (startDate) query.submittedAt.$gte = new Date(startDate);
@@ -266,10 +284,37 @@ router.delete("/forms/:id/responses-cleanup", async (req, res) => {
         query.submittedAt.$lte = end;
       }
     }
+
     const result = await Response.deleteMany(query);
-    res.json({ msg: `Deleted ${result.deletedCount} responses.` });
+    res.json({
+      msg: `Deleted ${result.deletedCount} responses for form "${form.title}".`,
+    });
   } catch (err) {
     console.error("Response cleanup error:", err);
+    res.status(500).send("Server Error");
+  }
+});
+
+router.put("/forms/:id/admin-settings", async (req, res) => {
+  const { adIndicator, systemQuestionEnabled, systemQuestionText } = req.body;
+  try {
+    const updateData = {};
+
+    if (adIndicator !== undefined) {
+      const sponsor = await Sponsor.findOne({ adIndicator });
+      if (!sponsor && adIndicator !== "")
+        return res.status(400).json({ msg: "Invalid sponsor" });
+      updateData.adIndicator = adIndicator;
+    }
+
+    if (systemQuestionEnabled !== undefined)
+      updateData.systemQuestionEnabled = systemQuestionEnabled;
+    if (systemQuestionText !== undefined)
+      updateData.systemQuestionText = systemQuestionText;
+
+    await Form.findByIdAndUpdate(req.params.id, { $set: updateData });
+    res.json({ msg: "Form settings updated" });
+  } catch (err) {
     res.status(500).send("Server Error");
   }
 });
@@ -302,6 +347,16 @@ router.get("/sponsors", async (req, res) => {
           ? s.largeBannerUrl
           : `${getBaseUrl(req)}/${s.largeBannerUrl}`
         : null,
+      smallBannerDarkUrl: s.smallBannerDarkUrl
+        ? s.smallBannerDarkUrl.startsWith("http")
+          ? s.smallBannerDarkUrl
+          : `${getBaseUrl(req)}/${s.smallBannerDarkUrl}`
+        : null,
+      largeBannerDarkUrl: s.largeBannerDarkUrl
+        ? s.largeBannerDarkUrl.startsWith("http")
+          ? s.largeBannerDarkUrl
+          : `${getBaseUrl(req)}/${s.largeBannerDarkUrl}`
+        : null,
     }));
     res.json(sponsorsWithUrls);
   } catch (err) {
@@ -314,15 +369,24 @@ router.post(
   upload.fields([
     { name: "smallBanner", maxCount: 1 },
     { name: "largeBanner", maxCount: 1 },
+    { name: "smallBannerDark", maxCount: 1 },
+    { name: "largeBannerDark", maxCount: 1 },
   ]),
   async (req, res) => {
     try {
       const { name, url, adIndicator, isAdActive, showInFooter } = req.body;
+
       let smallBannerUrl = req.files["smallBanner"]
         ? `uploads/banners/${req.files["smallBanner"][0].filename}`
         : "";
       let largeBannerUrl = req.files["largeBanner"]
         ? `uploads/banners/${req.files["largeBanner"][0].filename}`
+        : "";
+      let smallBannerDarkUrl = req.files["smallBannerDark"]
+        ? `uploads/banners/${req.files["smallBannerDark"][0].filename}`
+        : "";
+      let largeBannerDarkUrl = req.files["largeBannerDark"]
+        ? `uploads/banners/${req.files["largeBannerDark"][0].filename}`
         : "";
 
       const newSponsor = new Sponsor({
@@ -333,6 +397,8 @@ router.post(
         showInFooter: showInFooter === "true",
         smallBannerUrl,
         largeBannerUrl,
+        smallBannerDarkUrl,
+        largeBannerDarkUrl,
       });
       await newSponsor.save();
       res.json(newSponsor);
@@ -356,6 +422,120 @@ router.delete("/sponsors/:id", async (req, res) => {
     await Sponsor.findByIdAndDelete(req.params.id);
     res.json({ msg: "Deleted" });
   } catch (err) {
+    res.status(500).send("Server Error");
+  }
+});
+
+router.get("/system-answers", async (req, res) => {
+  try {
+    const data = await Response.aggregate([
+      { $unwind: "$answers" },
+      { $match: { "answers.isSystem": true } },
+      {
+        $lookup: {
+          from: "forms",
+          localField: "form",
+          foreignField: "_id",
+          as: "formInfo",
+        },
+      },
+      { $unwind: "$formInfo" },
+      {
+        $lookup: {
+          from: "projects",
+          localField: "formInfo.project",
+          foreignField: "_id",
+          as: "projectInfo",
+        },
+      },
+      { $unwind: "$projectInfo" },
+      {
+        $lookup: {
+          from: "companies",
+          localField: "projectInfo.company",
+          foreignField: "_id",
+          as: "companyInfo",
+        },
+      },
+      { $unwind: "$companyInfo" },
+      {
+        $project: {
+          companyName: "$companyInfo.name",
+          formTitle: "$formInfo.title",
+          questionText: "$formInfo.systemQuestionText",
+          answer: "$answers.answer",
+          submittedAt: "$submittedAt",
+        },
+      },
+      { $sort: { submittedAt: -1 } },
+    ]);
+
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server Error");
+  }
+});
+
+const { Parser } = require("json2csv");
+
+router.get("/system-answers/csv", async (req, res) => {
+  try {
+    const data = await Response.aggregate([
+      { $unwind: "$answers" },
+      { $match: { "answers.isSystem": true } },
+      {
+        $lookup: {
+          from: "forms",
+          localField: "form",
+          foreignField: "_id",
+          as: "formInfo",
+        },
+      },
+      { $unwind: "$formInfo" },
+      {
+        $lookup: {
+          from: "projects",
+          localField: "formInfo.project",
+          foreignField: "_id",
+          as: "projectInfo",
+        },
+      },
+      { $unwind: "$projectInfo" },
+      {
+        $lookup: {
+          from: "companies",
+          localField: "projectInfo.company",
+          foreignField: "_id",
+          as: "companyInfo",
+        },
+      },
+      { $unwind: "$companyInfo" },
+      {
+        $project: {
+          Company: "$companyInfo.name",
+          Form: "$formInfo.title",
+          Question: "$formInfo.systemQuestionText",
+          Answer: "$answers.answer",
+          Date: {
+            $dateToString: {
+              format: "%Y-%m-%d %H:%M:%S",
+              date: "$submittedAt",
+            },
+          },
+        },
+      },
+      { $sort: { Date: -1 } },
+    ]);
+
+    const json2csvParser = new Parser({ withBOM: true, delimiter: ";" });
+    const csv = json2csvParser.parse(data);
+
+    res.header("Content-Type", "text/csv; charset=utf-8");
+    res.attachment("system_answers_report.csv");
+    res.send(csv);
+  } catch (err) {
+    console.error(err);
     res.status(500).send("Server Error");
   }
 });

@@ -341,7 +341,7 @@ const Analytics: FC = () => {
                                             const labels = Object.keys(q.distribution);
                                             const data = Object.values(q.distribution);
                                             const colors = generateColors(labels.length);
-
+                                            const totalResp = formResponsesBreakdown.totalResponses;
                                             if (labels.length === 0) return null;
 
                                             return (
@@ -395,6 +395,14 @@ const Analytics: FC = () => {
                                                                 }}
                                                             />
                                                         )}
+
+                                                    </div>
+                                                    <div style={{ marginTop: '15px', width: '100%', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
+                                                        {Object.entries(q.distribution).map(([label, count]) => (
+                                                            <div key={label} style={{ padding: '5px 10px', backgroundColor: 'var(--color-bg-medium)', borderRadius: '5px', fontSize: '0.9em' }}>
+                                                                <strong>{label}:</strong> {count} ({((count / totalResp) * 100).toFixed(1)}%)
+                                                            </div>
+                                                        ))}
                                                     </div>
                                                 </div>
                                             );
@@ -411,8 +419,8 @@ const Analytics: FC = () => {
                         )}
                     </section>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 

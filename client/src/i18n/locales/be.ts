@@ -272,7 +272,8 @@ const be = {
         generatedAt: "Сгенерировано",
         period: "Период",
         confidential: "КОНФИДЕНЦИАЛЬНО",
-        dataAuthentic: "Эти данные достоверны..."
+        dataAuthentic: "Эти данные достоверны...",
+        systemAnswers: "Системные ответы",
     },
     formBuilder: {
         formBuilder: "Канструктар форм",

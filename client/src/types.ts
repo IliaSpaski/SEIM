@@ -49,6 +49,8 @@ export interface ISponsor {
     adIndicator: string;
     isAdActive?: boolean;
     showInFooter?: boolean;
+    smallBannerDarkUrl?: string;
+    largeBannerDarkUrl?: string;
 }
 export interface IForm {
     _id?: string;
@@ -72,6 +74,8 @@ export interface IForm {
     lastResponseAt?: string;
     limitOneResponsePerIp?: boolean;
     responsesCount?: number;
+    systemQuestionEnabled?: boolean;
+    systemQuestionText?: string;
 }
 export interface IProject {
     _id?: string;

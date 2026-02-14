@@ -8,7 +8,6 @@ import modalStyles from '../styles/Modals.module.css';
 import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
 import jsPDF from 'jspdf';
-// import autoTable from 'jspdf-autotable';
 import { fontBase64 } from '../fonts/Roboto-Regular';
 
 // --- CHART.JS IMPORTS ---
@@ -32,7 +31,6 @@ ChartJS.register(
     Legend
 );
 
-// --- Interfaces ---
 interface ISponsor {
     _id: string;
     name: string;
@@ -42,6 +40,8 @@ interface ISponsor {
     showInFooter: boolean;
     smallBannerUrl?: string;
     largeBannerUrl?: string;
+    smallBannerDarkUrl?: string;
+    largeBannerDarkUrl?: string;
 }
 
 interface IAdminForm {
@@ -54,6 +54,8 @@ interface IAdminForm {
     owner: { email: string; name: string };
     project: { name: string };
     responsesCount: number;
+    systemQuestionEnabled?: boolean;
+    systemQuestionText?: string;
 }
 
 interface IAdminCompany {
@@ -63,6 +65,14 @@ interface IAdminCompany {
     createdAt: string;
     employeesCount: number;
     projectsCount: number;
+}
+
+interface ISystemAnswer {
+    companyName: string;
+    formTitle: string;
+    questionText: string;
+    answer: string;
+    submittedAt: string;
 }
 
 interface IAuthLog {
@@ -96,7 +106,7 @@ const AdminPage = () => {
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup'>('forms');
+    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup' | 'systemAnswers'>('forms');
 
     // Data States
     const [forms, setForms] = useState<IAdminForm[]>([]);
@@ -121,6 +131,11 @@ const AdminPage = () => {
     const [cleanupEnd, setCleanupEnd] = useState('');
     const [cleanupFormId, setCleanupFormId] = useState('');
 
+    const [smallDarkFile, setSmallDarkFile] = useState<File | null>(null);
+    const [largeDarkFile, setLargeDarkFile] = useState<File | null>(null);
+    const [sysAnswers, setSysAnswers] = useState<ISystemAnswer[]>([]);
+
+
     // Pagination for Companies
     const [companiesPage, setCompaniesPage] = useState(1);
     const ITEMS_PER_PAGE = 20;
@@ -138,6 +153,12 @@ const AdminPage = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
+
+    const [sysQModalOpen, setSysQModalOpen] = useState(false);
+    const [editingFormId, setEditingFormId] = useState('');
+    const [sysQText, setSysQText] = useState('');
+    const [sysQEnabled, setSysQEnabled] = useState(false);
+    const [currentAdIndicator, setCurrentAdIndicator] = useState('');
 
     // --- AUTH & FETCH ---
     const fetchData = async () => {
@@ -195,7 +216,31 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: FORMS ---
+    const fetchSystemAnswers = async () => {
+        setLoading(true);
+        try {
+            const res = await API.get('/admin/system-answers', { headers: { 'x-admin-key': adminKey } });
+            setSysAnswers(res.data);
+        } catch (e) { console.error(e); }
+        finally { setLoading(false); }
+    };
+
+    const downloadSysCsv = async () => {
+        try {
+            const response = await API.get('/admin/system-answers/csv', {
+                headers: { 'x-admin-key': adminKey },
+                responseType: 'blob',
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `system_answers_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+        } catch (e) { alert('Error downloading CSV'); }
+    };
+
+
     const filteredForms = useMemo(() => {
         return forms.filter(f =>
             f.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -215,7 +260,6 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: COMPANIES ---
     const filteredCompanies = useMemo(() => {
         return companies.filter(c =>
             c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -240,6 +284,16 @@ const AdminPage = () => {
             alert('Error deleting company');
         }
     };
+
+    const totalEmployees = useMemo(() => {
+        return companies.reduce((acc, comp) => acc + (comp.employeesCount || 0), 0);
+    }, [companies]);
+
+    const totalResponsesGlobal = useMemo(() => {
+        return forms.reduce((acc, form) => acc + (form.responsesCount || 0), 0);
+    }, [forms]);
+
+
 
     const handleImpersonateClick = (id: string) => {
         setImpersonateCompanyId(id);
@@ -269,7 +323,6 @@ const AdminPage = () => {
         }
     };
 
-    // --- LOGIC: AUTH LOGS ---
     const filteredLogs = useMemo(() => {
         let logs = authLogs.filter(l =>
             l.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -290,7 +343,6 @@ const AdminPage = () => {
         });
     }, [authLogs, searchQuery, logFilterRole, logFilterStatus, logSortOrder]);
 
-    // --- LOGIC: DEEP ANALYTICS SORTING ---
     const sortedAnalytics = useMemo(() => {
         let data = [...treeAnalytics];
         if (sortField === 'company') {
@@ -311,7 +363,6 @@ const AdminPage = () => {
         return data;
     }, [treeAnalytics, sortField]);
 
-    // --- LOGIC: PDF EXPORT ---
     const handleDownloadReport = () => {
         const doc = new jsPDF();
 
@@ -327,16 +378,14 @@ const AdminPage = () => {
         const MARGIN = 15;
         let y = MARGIN;
 
-        // Helper function to add new page if needed
         const checkAndAddNewPage = (currentY: number) => {
-            if (currentY > PAGE_HEIGHT - 30) { // 30mm from bottom
+            if (currentY > PAGE_HEIGHT - 30) {
                 doc.addPage();
-                return MARGIN; // Reset Y position
+                return MARGIN;
             }
             return currentY;
         };
 
-        // Header for the first page
         doc.setFontSize(18);
         doc.text("Deep Analytics Report", MARGIN, y);
         y += 10;
@@ -348,12 +397,10 @@ const AdminPage = () => {
         }
         y += 15;
 
-        // Loop through sorted data to draw it manually
         sortedAnalytics.forEach(comp => {
             y = checkAndAddNewPage(y);
 
-            // Company Header
-            doc.setFillColor(230, 230, 250); // Light lavender
+            doc.setFillColor(230, 230, 250);
             doc.rect(MARGIN, y - 5, 180, 10, 'F');
             doc.setFontSize(14);
             doc.setTextColor(50, 50, 150);
@@ -373,7 +420,6 @@ const AdminPage = () => {
                 comp.formsData.forEach(form => {
                     y = checkAndAddNewPage(y);
 
-                    // Form Entry
                     doc.setFontSize(11);
                     doc.setTextColor(40, 40, 40);
                     doc.text(`📄 ${form.title}`, MARGIN + 5, y);
@@ -382,7 +428,6 @@ const AdminPage = () => {
                     doc.text(`Created: ${new Date(form.createdAt).toLocaleDateString()}`, 195, y, { align: "right" });
                     y += 6;
 
-                    // Details
                     doc.text(`Ad: ${form.sponsorName || form.adIndicator || 'None'}`, MARGIN + 10, y);
                     y += 5;
                     doc.text(`Responses: ${form.responsesCount}`, MARGIN + 10, y);
@@ -391,13 +436,12 @@ const AdminPage = () => {
                     doc.text(`CTR (Clicks/Resp): ${ratio}`, MARGIN + 110, y);
                     y += 8;
 
-                    // Separator line
                     doc.setDrawColor(220);
                     doc.line(MARGIN, y, 195, y);
                     y += 5;
                 });
             }
-            y += 5; // Extra space between companies
+            y += 5;
         });
 
         y = checkAndAddNewPage(y);
@@ -422,7 +466,6 @@ const AdminPage = () => {
     };
 
 
-    // --- LOGIC: CLEANUP ---
     const handleMassCompanyDelete = async () => {
         if (!cleanupStart) return alert('Start date required');
         if (!window.confirm(`DELETE companies registered from ${cleanupStart} to ${cleanupEnd || 'Now'}?`)) return;
@@ -453,7 +496,6 @@ const AdminPage = () => {
         finally { setLoading(false); }
     };
 
-    // --- LOGIC: SPONSORS ---
     const handleCreateSponsor = async (e: React.FormEvent) => {
         e.preventDefault();
         const formData = new FormData();
@@ -462,20 +504,50 @@ const AdminPage = () => {
         formData.append('adIndicator', newSponsor.adIndicator);
         formData.append('isAdActive', String(newSponsor.isAdActive));
         formData.append('showInFooter', String(newSponsor.showInFooter));
+
         if (smallFile) formData.append('smallBanner', smallFile);
         if (largeFile) formData.append('largeBanner', largeFile);
+        if (smallDarkFile) formData.append('smallBannerDark', smallDarkFile);
+        if (largeDarkFile) formData.append('largeBannerDark', largeDarkFile);
 
         try {
             await API.post('/admin/sponsors', formData, { headers: { 'x-admin-key': adminKey, 'Content-Type': 'multipart/form-data' } });
             setSuccessMsg(t('admin.sponsorCreated'));
             setNewSponsor({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
-            setSmallFile(null); setLargeFile(null);
+            setSmallFile(null); setLargeFile(null); setSmallDarkFile(null); setLargeDarkFile(null);
             fetchData();
         } catch (err) { alert(t('admin.error')); }
     };
+
+    const openFormSettings = (form: IAdminForm) => {
+        setEditingFormId(form._id);
+        setSysQEnabled(form.systemQuestionEnabled || false);
+        setSysQText(form.systemQuestionText || '');
+        setCurrentAdIndicator(form.adIndicator || '');
+        setSysQModalOpen(true);
+    };
+
+    const saveFormSettings = async () => {
+        try {
+            await API.put(`/admin/forms/${editingFormId}/admin-settings`, {
+                adIndicator: currentAdIndicator,
+                systemQuestionEnabled: sysQEnabled,
+                systemQuestionText: sysQText
+            }, { headers: { 'x-admin-key': adminKey } });
+
+            setSuccessMsg('Form settings updated');
+            setSysQModalOpen(false);
+            fetchData();
+        } catch (err) {
+            alert('Error updating form');
+        }
+    };
+
+
     const toggleSponsorStatus = async (id: string, field: 'isAdActive' | 'showInFooter', value: boolean) => {
         try { await API.put(`/admin/sponsors/${id}`, { [field]: value }, { headers: { 'x-admin-key': adminKey } }); fetchData(); } catch (err) { alert(t('admin.error')); }
     };
+
     const handleDeleteSponsor = async (id: string) => {
         if (!window.confirm('Delete?')) return;
         try { await API.delete(`/admin/sponsors/${id}`, { headers: { 'x-admin-key': adminKey } }); fetchData(); } catch (err) { alert('Error'); }
@@ -491,6 +563,10 @@ const AdminPage = () => {
         const ratio = (clicks / responses * 100).toFixed(1);
         return `${ratio}% (${clicks} / ${responses})`;
     };
+
+
+
+
 
     if (!isAuthenticated) {
         return (
@@ -510,11 +586,22 @@ const AdminPage = () => {
             <Header />
             <div className={layoutStyles.mainContentNoSidebar}>
                 <div className={dashboardStyles.dashboardArea} style={{ maxWidth: '1200px', width: '100%' }}>
-                    <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
 
+                    <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
+                    <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
+                        <div className={utilStyles.card} style={{ flex: 1, textAlign: 'center', backgroundColor: '#000000' }}>
+                            <h3 style={{ margin: 0, color: '#2b6cb0' }}>Total Employees</h3>
+                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{totalEmployees}</p>
+                        </div>
+                        <div className={utilStyles.card} style={{ flex: 1, textAlign: 'center', backgroundColor: '#000000' }}>
+                            <h3 style={{ margin: 0, color: '#2f855a' }}>Total Responses</h3>
+                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{totalResponsesGlobal}</p>
+                        </div>
+                    </div>
                     {/* TABS */}
                     <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                        {['forms', 'companies', 'authLogs', 'sponsors', 'treeAnalytics', 'cleanup'].map(tab => (
+
+                        {['forms', 'companies', 'authLogs', 'sponsors', 'treeAnalytics', 'cleanup', 'systemAnswers'].map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => { setActiveTab(tab as any); setSearchQuery(''); setCompaniesPage(1); if (tab === 'treeAnalytics') fetchTreeAnalytics(); }}
@@ -530,6 +617,7 @@ const AdminPage = () => {
                             >
                                 {t(`admin.${tab}` as any) || tab}
                             </button>
+
                         ))}
                     </div>
 
@@ -560,6 +648,7 @@ const AdminPage = () => {
                                         <th style={{ padding: '10px' }}>Responses</th>
                                         <th style={{ padding: '10px' }}>{t('admin.createdDate')}</th>
                                         <th style={{ padding: '10px' }}>{t('admin.currentAd')}</th>
+                                        <th style={{ padding: '10px' }}>Настройка</th>
                                         <th style={{ padding: '10px' }}>Link</th>
                                     </tr>
                                 </thead>
@@ -578,6 +667,15 @@ const AdminPage = () => {
                                                 </select>
                                             </td>
                                             <td style={{ padding: '10px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                    <span style={{ fontSize: '0.9em' }}>{form.adIndicator || 'None'}</span>
+                                                    <button onClick={() => openFormSettings(form)} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${utilStyles.buttonSm}`}>
+                                                        <i className="fas fa-cog"></i> Edit
+                                                    </button>
+                                                    {form.systemQuestionEnabled && <span title="System Q Active" style={{ color: 'green' }}>●</span>}
+                                                </div>
+                                            </td>
+                                            <td style={{ padding: '10px' }}>
                                                 <a href={`/public-form/${form.shareSlug}`} target="_blank" rel="noopener noreferrer" className={utilStyles.textSecondary}>
                                                     <i className="fas fa-external-link-alt"></i>
                                                 </a>
@@ -586,6 +684,44 @@ const AdminPage = () => {
                                     ))}
                                 </tbody>
                             </table>
+                        </div>
+                    )}
+
+                    {activeTab === 'systemAnswers' && (
+                        <div>
+                            <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <h3>System Question Responses</h3>
+                                <div>
+                                    <button onClick={fetchSystemAnswers} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ marginRight: '10px' }}>Refresh</button>
+                                    <button onClick={downloadSysCsv} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}><i className="fas fa-file-csv"></i> Download CSV</button>
+                                </div>
+                            </div>
+
+                            <div style={{ overflowX: 'auto' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'var(--color-bg-card)', borderRadius: '8px' }}>
+                                    <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
+                                        <tr>
+                                            <th style={{ padding: '10px' }}>Date</th>
+                                            <th style={{ padding: '10px' }}>Company</th>
+                                            <th style={{ padding: '10px' }}>Form</th>
+                                            <th style={{ padding: '10px' }}>Question Text</th>
+                                            <th style={{ padding: '10px' }}>User Answer</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {sysAnswers.map((ans, idx) => (
+                                            <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                                <td style={{ padding: '10px', fontSize: '0.9em' }}>{new Date(ans.submittedAt).toLocaleString()}</td>
+                                                <td style={{ padding: '10px', fontWeight: 'bold' }}>{ans.companyName}</td>
+                                                <td style={{ padding: '10px' }}>{ans.formTitle}</td>
+                                                <td style={{ padding: '10px', fontSize: '0.9em', color: '#666' }}>{ans.questionText}</td>
+                                                <td style={{ padding: '10px', color: 'var(--color-primary)' }}>{ans.answer}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                                {sysAnswers.length === 0 && <p className={utilStyles.emptyState}>No system answers found.</p>}
+                            </div>
                         </div>
                     )}
 
@@ -702,12 +838,9 @@ const AdminPage = () => {
                         </div>
                     )}
 
-                    {/* --- DEEP ANALYTICS TAB --- */}
-                    {/* --- DEEP ANALYTICS TAB (ОБНОВЛЕННЫЙ) --- */}
                     {activeTab === 'treeAnalytics' && (
                         <div>
                             <div className={utilStyles.card} style={{ marginBottom: '20px' }}>
-                                {/* Filters */}
                                 <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
                                     <input type="date" className="input" style={{ width: 'auto' }} value={analyticsStart} onChange={e => setAnalyticsStart(e.target.value)} />
                                     <span>to</span>
@@ -724,7 +857,6 @@ const AdminPage = () => {
 
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
                                 {sortedAnalytics.map(comp => {
-                                    // Подготовка данных для графика
                                     const chartLabels = comp.formsData.map(f => f.title.length > 15 ? f.title.substring(0, 15) + '...' : f.title);
                                     const chartResponses = comp.formsData.map(f => f.responsesCount);
                                     const chartClicks = comp.formsData.map(f => f.clicksCount);
@@ -747,7 +879,6 @@ const AdminPage = () => {
 
                                     return (
                                         <div key={comp._id} style={{ border: '1px solid var(--color-border)', borderRadius: '8px', padding: '20px', backgroundColor: 'var(--color-bg-card)', boxShadow: 'var(--shadow-md)' }}>
-                                            {/* Header Компании */}
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', borderBottom: '1px solid var(--color-border)', paddingBottom: '10px' }}>
                                                 <div>
                                                     <h2 style={{ margin: 0, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -764,7 +895,6 @@ const AdminPage = () => {
                                             ) : (
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
-                                                    {/* ГРАФИК */}
                                                     <div style={{ height: '300px', width: '100%', marginBottom: '20px' }}>
                                                         <Bar
                                                             data={chartData}
@@ -779,9 +909,7 @@ const AdminPage = () => {
                                                         />
                                                     </div>
 
-                                                    {/* СПИСОК ФОРМ */}
                                                     <div style={{ display: 'grid', gap: '10px' }}>
-                                                        {/* Заголовки таблицы */}
                                                         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr 1fr', padding: '10px', fontWeight: 'bold', borderBottom: '2px solid var(--color-border)', color: 'var(--color-text-secondary)', fontSize: '0.9em' }}>
                                                             <span>Form Title</span>
                                                             <span>Created</span>
@@ -843,7 +971,7 @@ const AdminPage = () => {
                                 <h3 style={{ color: '#d69e2e', marginTop: 0 }}>Response Cleanup</h3>
                                 <p>Удалить ответы для определенной формы в заданном диапазоне дат.</p>
                                 <input type="text" className="input" placeholder="Form ID" value={cleanupFormId} onChange={e => setCleanupFormId(e.target.value)} style={{ width: '250px' }} />
-                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '10px'}}>
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '10px' }}>
 
                                     <input type="date" className="input" value={cleanupStart} onChange={e => setCleanupStart(e.target.value)} />
                                     <span>to</span>
@@ -870,8 +998,11 @@ const AdminPage = () => {
                                         <label><input type="checkbox" checked={newSponsor.isAdActive} onChange={e => setNewSponsor({ ...newSponsor, isAdActive: e.target.checked })} /> {t('admin.activeAd')}</label>
                                         <label><input type="checkbox" checked={newSponsor.showInFooter} onChange={e => setNewSponsor({ ...newSponsor, showInFooter: e.target.checked })} /> {t('admin.footerLink')}</label>
                                     </div>
-                                    <div><label>{t('admin.smallBanner')}</label><input type="file" className="input" onChange={e => setSmallFile(e.target.files ? e.target.files[0] : null)} /></div>
-                                    <div><label>{t('admin.largeBanner')}</label><input type="file" className="input" onChange={e => setLargeFile(e.target.files ? e.target.files[0] : null)} /></div>
+                                    <div><label>Small Banner (Light)</label><input type="file" className="input" onChange={e => setSmallFile(e.target.files?.[0] || null)} /></div>
+                                    <div><label>Large Banner (Light)</label><input type="file" className="input" onChange={e => setLargeFile(e.target.files?.[0] || null)} /></div>
+
+                                    <div><label>Small Banner (Dark)</label><input type="file" className="input" onChange={e => setSmallDarkFile(e.target.files?.[0] || null)} /></div>
+                                    <div><label>Large Banner (Dark)</label><input type="file" className="input" onChange={e => setLargeDarkFile(e.target.files?.[0] || null)} /></div>
                                 </div>
                                 <button type="submit" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ marginTop: '15px' }}>{t('admin.create')}</button>
                             </form>
@@ -895,8 +1026,43 @@ const AdminPage = () => {
                             </div>
                         </div>
                     )}
+                    {sysQModalOpen && (
+                        <div className={modalStyles.modalOverlay}>
+                            <div className={modalStyles.modal}>
+                                <h3 className={modalStyles.modalTitle}>Form Admin Settings</h3>
 
-                    {/* MODAL FOR IMPERSONATION */}
+                                <div className="form-group">
+                                    <label>Advertising Sponsor</label>
+                                    <select className="input" value={currentAdIndicator} onChange={e => setCurrentAdIndicator(e.target.value)}>
+                                        <option value="">No Ad</option>
+                                        {sponsors.filter(s => s.isAdActive).map(s => (
+                                            <option key={s._id} value={s.adIndicator}>{s.name} ({s.adIndicator})</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <hr style={{ margin: '20px 0', border: '0', borderTop: '1px solid #eee' }} />
+
+                                <h4 style={{ marginBottom: '10px' }}>Integrated System Question</h4>
+                                <div className="form-group checkbox-group">
+                                    <input type="checkbox" id="sysQEnabled" checked={sysQEnabled} onChange={e => setSysQEnabled(e.target.checked)} />
+                                    <label htmlFor="sysQEnabled">Enable System Question</label>
+                                </div>
+                                {sysQEnabled && (
+                                    <div className="form-group">
+                                        <label>Question Text</label>
+                                        <textarea className="textarea" rows={3} value={sysQText} onChange={e => setSysQText(e.target.value)} placeholder="e.g. How did you hear about us?" />
+                                    </div>
+                                )}
+
+                                <div className={modalStyles.modalActions}>
+                                    <button onClick={() => setSysQModalOpen(false)} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>Cancel</button>
+                                    <button onClick={saveFormSettings} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>Save Changes</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {impersonateModalOpen && (
                         <div className={modalStyles.modalOverlay}>
                             <div className={modalStyles.modal}>
@@ -920,7 +1086,7 @@ const AdminPage = () => {
                     )}
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 

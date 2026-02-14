@@ -77,12 +77,12 @@ const HomePage: FC = () => {
                     <div className={styles.container}>
                         <h2 className={styles.sectionTitle}>{t('home.videoTitle')}</h2>
                         <div className={styles.videoWrapper}>
-                            <video controls poster="/">
+                            <video controls poster="/video_instruction.png">
                                 <source src="/video_instruction.mp4" type="video/mp4" />
                                 {t('home.videoNotSupported')}
                             </video>
                         </div>
-                        <a href="#" className={styles.manualLink}>{t('home.downloadManual')}</a>
+                        <a href="/Мануал.pdf" className={styles.manualLink}>{t('home.downloadManual')}</a>
                     </div>
                 </section>
             </main>
