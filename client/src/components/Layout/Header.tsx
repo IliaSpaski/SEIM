@@ -72,7 +72,10 @@ const Header: FC = () => {
                             <span className={styles.headerUsername}>{displayName}</span>
                         </div>
                         <LanguageSwitcher />
-                        <button onClick={logout} className={styles.headerLogoutButton}>
+                        <button
+                            onClick={() => logout()}
+                            className={styles.headerLogoutButton}
+                        >
                             {t('common.logout')}
                         </button>
                     </div>

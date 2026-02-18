@@ -540,4 +540,24 @@ router.get("/system-answers/csv", async (req, res) => {
   }
 });
 
+router.get('/stats', async (req, res) => {
+    try {
+        const totalUsers = await User.countDocuments({}); 
+        const totalCompanies = await Company.countDocuments({});
+        const totalForms = await Form.countDocuments({});
+        const totalResponses = await Response.countDocuments({});
+
+        res.json({
+            users: totalUsers,
+            companies: totalCompanies,
+            forms: totalForms,
+            responses: totalResponses
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+
+
 module.exports = router;

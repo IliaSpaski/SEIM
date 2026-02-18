@@ -16,6 +16,7 @@ const {
 const { sendEmail } = require("../utils/emailService");
 const { body } = require("express-validator");
 const PendingRegistration = require("../models/PendingRegistration");
+const auth = require("../middleware/auth");
 
 const logAuth = async (email, role, ip, userAgent, status, details) => {
   try {
@@ -110,6 +111,27 @@ router.post("/register-user-init", validate, async (req, res) => {
   }
 });
 
+router.post("/logout", auth, async (req, res) => {
+  try {
+    const email =
+      req.authEntityType === "user" ? req.user.email : req.company.email;
+
+    await new AuthLog({
+      email: email,
+      role: req.authEntityType,
+      ip: req.ip,
+      userAgent: req.get("User-Agent"),
+      status: "success",
+      details: req.body.reason || "Manual Logout",
+    }).save();
+
+    res.json({ msg: "Logged out" });
+  } catch (err) {
+    console.error("Logout log error:", err);
+    res.status(200).send("OK");
+  }
+});
+
 router.post("/register-verify", async (req, res) => {
   const { email, code } = req.body;
 
@@ -120,10 +142,10 @@ router.post("/register-verify", async (req, res) => {
     }
 
     const company = new Company({
-      email: pending.email, 
+      email: pending.email,
       password: pending.password,
       name: pending.name,
-      type: pending.type, 
+      type: pending.type,
       settings: { theme: "light", language: "ru" },
     });
     await company.save();
@@ -135,7 +157,7 @@ router.post("/register-verify", async (req, res) => {
       const user = new User({
         company: company._id,
         email: pending.email,
-        password: pending.password, 
+        password: pending.password,
         name: pending.name,
         settings: { theme: "light", language: "ru" },
         isActive: true,
@@ -200,15 +222,32 @@ router.post("/login", loginRules, validate, async (req, res) => {
   const ip = req.ip || req.connection.remoteAddress;
   const userAgent = req.get("User-Agent") || "Unknown";
 
+  // const logAuth = async (role, status, details) => {
+  //   try {
+  //     await new AuthLog({
+  //       email,
+  //       role: role || "unknown",
+  //       ip: req.ip,
+  //       userAgent: req.get("User-Agent"),
+  //       status,
+  //       details,
+  //     }).save();
+  //   } catch (e) {}
+  // };
+
   try {
     let entity = await Company.findOne({ email });
     let entityType = "company";
+
+
+    if (entity && entity.type === "individual") {
+      entity = null;
+    }
 
     if (!entity) {
       entity = await User.findOne({ email });
       entityType = "user";
     }
-
     if (!entity) {
       await logAuth(
         email,

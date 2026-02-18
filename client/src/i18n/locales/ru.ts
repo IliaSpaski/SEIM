@@ -210,9 +210,9 @@ const ru = {
         videoTitle: "Видеоинструкция",
         videoNotSupported: "Ваш браузер не поддерживает видео.",
         downloadManual: "Скачать полное руководство пользователя (PDF)",
-        userRegistration: "Личный аккаунт", 
+        userRegistration: "Личный аккаунт",
         demoPlaceholder: "Перетащите элементы из меню слева сюда",
-        
+
     },
     contacts: {
         title: "Свяжитесь с нами",
@@ -285,6 +285,8 @@ const ru = {
         confidential: "КОНФИДЕНЦИАЛЬНО",
         dataAuthentic: "Эти данные достоверны...",
         systemAnswers: "Системные ответы",
+        typeIndividual: "Личный",
+        typeCorporate: "Компания",
     },
     formBuilder: {
         formBuilder: "Конструктор форм",

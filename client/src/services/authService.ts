@@ -51,6 +51,13 @@ export const authService = {
     verifyRegistration: async (email: string, code: string) => {
         const res = await API.post('/auth/register-verify', { email, code });
         return res.data;
-    }
+    }, 
+    logoutLog: async (reason: string = 'Manual Logout') => {
+        try {
+            await API.post('/auth/logout', { reason });
+        } catch (e) {
+            console.error("Logout logging failed", e);
+        }
+    },
 
 };

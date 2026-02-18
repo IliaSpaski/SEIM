@@ -5,6 +5,7 @@ import { IUser, ICompany, IAuthContext } from '../types';
 import { useI18n } from '../i18n/i18nContext';
 import { authService } from '../services/authService';
 import { AUTH_ROLES } from '../constants';
+import { jwtDecode } from "jwt-decode";
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined);
 
@@ -29,17 +30,49 @@ export const AuthProvider: FC<{ children: React.ReactNode }> = ({ children }) =>
         localStorage.setItem('guestTheme', newTheme);
     };
 
-    const logout = useCallback(() => {
+    const logout = useCallback(async (arg?: string | any) => {
+
+        const reason = (typeof arg === 'string') ? arg : 'Manual Logout';
+
+        if (localStorage.getItem('token')) {
+            await authService.logoutLog(reason);
+        }
+
         setToken(null);
         setUser(null);
         setCompany(null);
         setAuthEntityType(null);
         localStorage.removeItem('token');
         localStorage.removeItem('authEntityType');
-        localStorage.removeItem('userSettings');
+
         delete API.defaults.headers.common['Authorization'];
         navigate('/login');
     }, [navigate]);
+
+
+    useEffect(() => {
+        if (token) {
+            try {
+                const decoded: any = jwtDecode(token);
+                const currentTime = Date.now() / 1000;
+
+                if (decoded.exp < currentTime) {
+                    logout('Session Expired (On Load)');
+                } else {
+                    const timeUntilExpiry = (decoded.exp - currentTime) * 1000;
+
+                    const timeoutId = setTimeout(() => {
+                        logout('Auto Logout (Session Expired)');
+                    }, timeUntilExpiry - 10000);
+
+                    return () => clearTimeout(timeoutId);
+                }
+            } catch (e) {
+                logout('Invalid Token');
+            }
+        }
+    }, [token, logout]);
+
 
     const fetchAuthEntity = useCallback(async () => {
         const currentToken = localStorage.getItem('token');

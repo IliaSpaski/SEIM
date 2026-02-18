@@ -62,6 +62,7 @@ interface IAdminCompany {
     _id: string;
     name: string;
     email: string;
+    type?: 'corporate' | 'individual';
     createdAt: string;
     employeesCount: number;
     projectsCount: number;
@@ -160,27 +161,36 @@ const AdminPage = () => {
     const [sysQEnabled, setSysQEnabled] = useState(false);
     const [currentAdIndicator, setCurrentAdIndicator] = useState('');
 
-    // --- AUTH & FETCH ---
+    const [globalStats, setGlobalStats] = useState({
+        users: 0,
+        companies: 0,
+        forms: 0,
+        responses: 0
+    });
+
     const fetchData = async () => {
         setLoading(true);
         try {
             const headers = { 'x-admin-key': adminKey };
-            const [formsRes, sponsorsRes, companiesRes, logsRes] = await Promise.all([
+            const [formsRes, sponsorsRes, companiesRes, logsRes, statsRes] = await Promise.all([
                 API.get('/admin/all-forms', { headers }),
                 API.get('/admin/sponsors', { headers }),
                 API.get('/admin/companies', { headers }),
-                API.get('/admin/auth-logs', { headers })
+                API.get('/admin/auth-logs', { headers }),
+                API.get('/admin/stats', { headers })
             ]);
             setForms(formsRes.data);
             setSponsors(sponsorsRes.data);
             setCompanies(companiesRes.data);
             setAuthLogs(logsRes.data);
+            setGlobalStats(statsRes.data);
             setLoading(false);
         } catch (err) {
             console.error(err);
             setLoading(false);
         }
     };
+
 
     const checkAuth = async () => {
         try {
@@ -284,15 +294,6 @@ const AdminPage = () => {
             alert('Error deleting company');
         }
     };
-
-    const totalEmployees = useMemo(() => {
-        return companies.reduce((acc, comp) => acc + (comp.employeesCount || 0), 0);
-    }, [companies]);
-
-    const totalResponsesGlobal = useMemo(() => {
-        return forms.reduce((acc, form) => acc + (form.responsesCount || 0), 0);
-    }, [forms]);
-
 
 
     const handleImpersonateClick = (id: string) => {
@@ -590,12 +591,14 @@ const AdminPage = () => {
                     <h1 className={dashboardStyles.mainTitle}>{t('admin.title')}</h1>
                     <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
                         <div className={utilStyles.card} style={{ flex: 1, textAlign: 'center', backgroundColor: '#000000' }}>
-                            <h3 style={{ margin: 0, color: '#2b6cb0' }}>Total Employees</h3>
-                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{totalEmployees}</p>
+                            <h3 style={{ margin: 0, color: '#2b6cb0' }}>Total Users (Accounts)</h3>
+                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{globalStats.users}</p>
+                            <small style={{ color: '#666' }}>Companies: {globalStats.companies}</small>
                         </div>
                         <div className={utilStyles.card} style={{ flex: 1, textAlign: 'center', backgroundColor: '#000000' }}>
                             <h3 style={{ margin: 0, color: '#2f855a' }}>Total Responses</h3>
-                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{totalResponsesGlobal}</p>
+                            <p style={{ fontSize: '2em', fontWeight: 'bold', margin: '10px 0 0' }}>{globalStats.responses}</p>
+                            <small style={{ color: '#666' }}>Forms: {globalStats.forms}</small>
                         </div>
                     </div>
                     {/* TABS */}
@@ -733,6 +736,7 @@ const AdminPage = () => {
                                     <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
                                         <tr>
                                             <th style={{ padding: '10px', textAlign: 'left' }}>{t('company.companyName')}</th>
+                                            <th style={{ padding: '10px', textAlign: 'center' }}>Type</th> {/* НОВАЯ КОЛОНКА */}
                                             <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
                                             <th style={{ padding: '10px', textAlign: 'center' }}>{t('company.employees')}</th>
                                             <th style={{ padding: '10px', textAlign: 'center' }}>{t('dashboard.myProjects')}</th>
@@ -744,11 +748,25 @@ const AdminPage = () => {
                                         {paginatedCompanies.map(comp => (
                                             <tr key={comp._id} style={{ borderBottom: '1px solid var(--color-border)' }}>
                                                 <td style={{ padding: '10px' }}>{comp.name}</td>
+
+                                                <td style={{ padding: '10px', textAlign: 'center' }}>
+                                                    {comp.type === 'individual' ? (
+                                                        <span className={utilStyles.tag} style={{ backgroundColor: '#ecc94b', color: '#744210' }}>
+                                                            <i className="fas fa-user" style={{ marginRight: 5 }}></i> Individual
+                                                        </span>
+                                                    ) : (
+                                                        <span className={utilStyles.tag} style={{ backgroundColor: '#4299e1', color: 'white' }}>
+                                                            <i className="fas fa-building" style={{ marginRight: 5 }}></i> Corporate
+                                                        </span>
+                                                    )}
+                                                </td>
+
                                                 <td style={{ padding: '10px' }}>{comp.email}</td>
                                                 <td style={{ padding: '10px', textAlign: 'center' }}>{comp.employeesCount || 0}</td>
                                                 <td style={{ padding: '10px', textAlign: 'center' }}>{comp.projectsCount || 0}</td>
                                                 <td style={{ padding: '10px', textAlign: 'right' }}>{new Date(comp.createdAt).toLocaleDateString()}</td>
                                                 <td style={{ padding: '10px', textAlign: 'center', display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                                                 
                                                     <button onClick={() => handleImpersonateClick(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`} title={t('admin.impersonate')}>
                                                         <i className="fas fa-user-secret"></i>
                                                     </button>
@@ -761,7 +779,6 @@ const AdminPage = () => {
                                     </tbody>
                                 </table>
                             </div>
-
                             {totalCompanyPages > 1 && (
                                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px' }}>
                                     <button
