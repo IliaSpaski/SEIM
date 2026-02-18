@@ -31,6 +31,8 @@ import layoutStyles from './styles/Layout.module.css';
 import AdminPage from './pages/AdminPage';
 import CookieBanner from './components/Layout/CookieBanner';
 import Loader from './components/Layout/Loader';
+import UserRegister from './components/Auth/UserRegister';
+import RegisterSelection from './pages/RegisterSelection'; 
 import './index.css';
 
 interface PrivateRouteProps {
@@ -65,6 +67,8 @@ const AppContent: FC = () => {
             <Route path="/admin" element={<AdminPage />} />
 
             <Route path="/login" element={<Login />} />
+             <Route path="/register-select" element={<RegisterSelection />} />
+            <Route path="/register" element={<UserRegister />} />   
             <Route path="/register-company" element={<CompanyRegister />} />
             <Route path="/about-developer" element={<AboutDeveloper />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

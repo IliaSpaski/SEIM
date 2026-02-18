@@ -51,14 +51,13 @@ const CompanyRegister: FC = () => {
         }
     };
 
-    // Step 2: Verify Code
     const onVerifySubmit = async (e: FormEvent) => {
         e.preventDefault();
         setLoading(true);
         setError('');
 
         try {
-            const res = await API.post('/auth/register-company-verify', { email, code });
+            const res = await API.post('/auth/register-verify', { email, code });
             await setAuthSuccess(res.data.token, 'company');
             navigate('/');
         } catch (err: any) {

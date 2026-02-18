@@ -130,6 +130,7 @@ export interface ICompany {
     createdAt?: Date;
     projectsCount?: number;
     employeesCount?: number;
+    type?: 'corporate' | 'individual'; 
 }
 export interface IAuthContext {
     token: string | null;

@@ -181,7 +181,10 @@ const Login: FC = () => {
 
             {step === 1 && (
                 <p className={styles.authPrompt}>
-                    {t('auth.noCompanyAccount')} <Link to="/register-company" className={`${styles.authLink} ${styles.authLinkRegister}`}>{t('auth.registerCompany')}</Link>
+                    {t('auth.noAccount')}
+                    <Link to="/register-select" className={`${styles.authLink} ${styles.authLinkRegister}`}> 
+                        {t('auth.register')}
+                    </Link>
                 </p>
             )}
         </div>

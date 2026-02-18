@@ -43,6 +43,14 @@ export const authService = {
     disable2fa: async () => {
         const res = await API.post('/auth/2fa/disable');
         return res.data;
+    },
+    registerUserInit: async (email: string, password: string, name: string) => {
+        const res = await API.post('/auth/register-user-init', { email, password, name });
+        return res.data;
+    },
+    verifyRegistration: async (email: string, code: string) => {
+        const res = await API.post('/auth/register-verify', { email, code });
+        return res.data;
     }
 
 };

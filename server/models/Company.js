@@ -25,6 +25,11 @@ const CompanySchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    type: {
+      type: String,
+      enum: ["corporate", "individual"],
+      default: "corporate",
+    },
     avatarUrl: {
       type: String,
       default: null,

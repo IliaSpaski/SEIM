@@ -31,3 +31,57 @@
   margin-top: var(--spacing-lg);
   color: var(--color-text-light);
 }
+
+.selectionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.selectionCard {
+  background-color: var(--color-bg-medium);
+  border: 2px solid transparent;
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.selectionCard:hover {
+  background-color: var(--color-bg-input);
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.selectionIcon {
+  font-size: 2.5em;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.selectionTitle {
+  font-weight: 600;
+  font-size: 1.1em;
+  color: var(--color-text-main);
+  margin-bottom: var(--spacing-xs);
+}
+
+.selectionDesc {
+  font-size: 0.85em;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .selectionGrid {
+    grid-template-columns: 1fr;
+  }
+}

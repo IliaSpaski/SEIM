@@ -67,9 +67,11 @@ const CompanyDashboard: FC = () => {
                     <section className={dashboardStyles.dashboardSection}>
                         <div className={dashboardStyles.dashboardSectionHeader}>
                             <h2 className={dashboardStyles.sectionTitle}>{t('company.allCompanyProjects')}</h2>
-                            <Link to={`/company/${company._id}/employees`} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
-                                {t('company.manageEmployees')}
-                            </Link>
+                            {company?.type !== 'individual' && (
+                                <Link to={`/company/${company._id}/employees`} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
+                                    {t('company.manageEmployees')}
+                                </Link>
+                            )}
                         </div>
                         {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
                         {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}

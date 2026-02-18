@@ -75,7 +75,7 @@ const ru = {
     },
     auth: {
         login: "Вход",
-        register: "Регистрация",
+        register: " Регистрация",
         email: "Email",
         password: "Пароль",
         confirmPassword: "Подтверждение пароля",
@@ -99,6 +99,11 @@ const ru = {
         twoFactorTitle: "Двухфакторная аутентификация",
         enter2faCode: "Введите 6-значный код",
         verify: "Подтвердить",
+        selectAccountType: "Выберите тип аккаунта",
+        individual: "Личный",
+        individualDesc: "Для себя. Создавайте формы и опросы.",
+        company: "Компания",
+        companyDesc: "Для команд. Управление сотрудниками.",
     },
     dashboard: {
         dashboard: "Панель управления",
@@ -204,7 +209,10 @@ const ru = {
         dragDropDemo: "Перетащите элементы сюда (Демо)",
         videoTitle: "Видеоинструкция",
         videoNotSupported: "Ваш браузер не поддерживает видео.",
-        downloadManual: "Скачать полное руководство пользователя (PDF)"
+        downloadManual: "Скачать полное руководство пользователя (PDF)",
+        userRegistration: "Личный аккаунт", 
+        demoPlaceholder: "Перетащите элементы из меню слева сюда",
+        
     },
     contacts: {
         title: "Свяжитесь с нами",

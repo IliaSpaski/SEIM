@@ -75,7 +75,7 @@ const be = {
     },
     auth: {
         login: "Уваход",
-        register: "Рэгістрацыя",
+        register: " Рэгістрацыя",
         email: "Электронная пошта",
         password: "Пароль",
         confirmPassword: "Пацверджанне пароля",
@@ -98,7 +98,12 @@ const be = {
         accountDeactivated: "Ваш акаўнт дэактываваны. Калі ласка, звяжыцеся з адміністратарам вашай кампаніі.",
         twoFactorTitle: "Двухфактарная аўтэнтыфікацыя",
         enter2faCode: "Увядзіце 6-значны код",
-        verify: "Пацвердзіць",
+        verify: "Пацвердзіць", 
+        selectAccountType: "Выберыце тып акаўнта",
+        individual: "Асабісты",
+        individualDesc: "Для сябе. Стварайце формы і апытанні.",
+        company: "Кампанія",
+        companyDesc: "Для каманд. Кіраванне супрацоўнікамі.",
     },
     dashboard: {
         dashboard: "Панэль кіравання",
@@ -204,7 +209,9 @@ const be = {
         dragDropDemo: "Перацягніце элементы сюды (Дэма)",
         videoTitle: "Відэаінструкцыя",
         videoNotSupported: "Ваш браўзер не падтрымлівае відэа.",
-        downloadManual: "Спампаваць поўнае кіраўніцтва карыстальніка (PDF)"
+        downloadManual: "Спампаваць поўнае кіраўніцтва карыстальніка (PDF)",
+        userRegistration: "Асабісты акаўнт",
+        demoPlaceholder: "Перацягніце элементы з меню злева сюды",
     },
     contacts: {
         title: "Звяжыцеся з намі",

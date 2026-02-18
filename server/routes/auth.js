@@ -73,34 +73,93 @@ router.post(
   },
 );
 
-router.post("/register-company-verify", async (req, res) => {
+router.post("/register-user-init", validate, async (req, res) => {
+  const { email, password, name } = req.body;
+
+  try {
+    const companyExists = await Company.findOne({ email });
+    const userExists = await User.findOne({ email });
+
+    if (companyExists || userExists) {
+      return res
+        .status(400)
+        .json({ msg: "Account with this email already exists" });
+    }
+
+    const verificationCode = Math.floor(
+      100000 + Math.random() * 900000,
+    ).toString();
+
+    await PendingRegistration.findOneAndUpdate(
+      { email },
+      {
+        name,
+        email,
+        password,
+        verificationCode,
+        type: "individual",
+      },
+      { upsert: true, new: true },
+    );
+
+    await sendEmail(email, "Код подтверждения", `<h1>${verificationCode}</h1>`);
+    res.json({ msg: "Code sent" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server error");
+  }
+});
+
+router.post("/register-verify", async (req, res) => {
   const { email, code } = req.body;
+
   try {
     const pending = await PendingRegistration.findOne({ email });
-
-    if (!pending)
-      return res.status(400).json({ msg: "Code expired or email invalid" });
-    if (pending.verificationCode !== code)
+    if (!pending || pending.verificationCode !== code) {
       return res.status(400).json({ msg: "Invalid code" });
+    }
 
     const company = new Company({
-      email: pending.email,
-      password: pending.password, 
+      email: pending.email, 
+      password: pending.password,
       name: pending.name,
+      type: pending.type, 
       settings: { theme: "light", language: "ru" },
     });
-
     await company.save();
+
+    let targetId = company.id;
+    let targetType = "company";
+
+    if (pending.type === "individual") {
+      const user = new User({
+        company: company._id,
+        email: pending.email,
+        password: pending.password, 
+        name: pending.name,
+        settings: { theme: "light", language: "ru" },
+        isActive: true,
+      });
+      await user.save();
+
+      targetId = user.id;
+      targetType = "user";
+    }
+
     await PendingRegistration.deleteOne({ email });
 
-    const payload = { company: { id: company.id } };
+    const payload =
+      targetType === "user"
+        ? { user: { id: targetId } }
+        : { company: { id: targetId } };
+
     jwt.sign(
       payload,
       process.env.JWT_SECRET,
       { expiresIn: "5h" },
       (err, token) => {
         if (err) throw err;
-        res.json({ token, authEntityType: "company" });
+        res.json({ token, authEntityType: targetType });
       },
     );
   } catch (err) {
@@ -108,56 +167,6 @@ router.post("/register-company-verify", async (req, res) => {
     res.status(500).send("Server Error");
   }
 });
-// router.post(
-//   "/register-company",
-//   registerCompanyRules,
-//   validate,
-//   async (req, res) => {
-//     const { email, password, name } = req.body;
-
-//     try {
-//       let company = await Company.findOne({ email });
-
-//       if (company) {
-//         return res
-//           .status(400)
-//           .json({ msg: "Company with this email already exists" });
-//       }
-
-//       company = new Company({
-//         email,
-//         password,
-//         name,
-//         settings: {
-//           theme: "light",
-//           language: "ru",
-//           twoFactorAuthEnabled: false,
-//         },
-//       });
-
-//       await company.save();
-
-//       const payload = {
-//         company: {
-//           id: company.id,
-//         },
-//       };
-
-//       jwt.sign(
-//         payload,
-//         process.env.JWT_SECRET,
-//         { expiresIn: "5h" },
-//         (err, token) => {
-//           if (err) throw err;
-//           res.json({ token, authEntityType: "company" });
-//         },
-//       );
-//     } catch (err) {
-//       console.error(err.message);
-//       res.status(500).send("Server error");
-//     }
-//   },
-// );
 
 /**
  * @swagger
