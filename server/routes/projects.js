@@ -7,6 +7,8 @@ const User = require("../models/User");
 const mongoose = require("mongoose");
 const { checkUserProjectAccess } = require("../utils/permissions");
 const { validate, projectRules } = require("../middleware/validation");
+const AdClick = require("../models/AdClick");
+const Response = require("../models/Response");
 
 /**
  * @swagger
@@ -251,7 +253,13 @@ router.delete("/:id", auth, async (req, res) => {
       return res.status(404).json({ msg: "Project not found or unauthorized" });
     }
 
+    const forms = await Form.find({ project: id });
+    const formIds = forms.map((f) => f._id);
+    await AdClick.deleteMany({ form: { $in: formIds } });
+    await Response.deleteMany({ form: { $in: formIds } });
     await Form.deleteMany({ project: id });
+
+    // Затем удаляем сам проект
     await Project.findOneAndDelete({ _id: id });
 
     res.status(200).json({ msg: "Project and associated forms removed" });

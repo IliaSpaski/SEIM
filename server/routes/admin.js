@@ -13,7 +13,9 @@ const adminAuth = require("../middleware/adminAuth");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const mongoose = require('mongoose'); 
+const mongoose = require("mongoose");
+const { getBaseUrl } = require("../utils/helpers");
+const { uploadBanner } = require("../config/multerConfig");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -27,12 +29,6 @@ const storage = multer.diskStorage({
   },
 });
 const upload = multer({ storage: storage });
-
-const getBaseUrl = (req) => {
-  return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
-    ? process.env.PUBLIC_DOMAIN
-    : `${req.protocol}://${req.get("host")}`;
-};
 
 router.use(adminAuth);
 router.get("/all-forms", async (req, res) => {
@@ -191,16 +187,19 @@ router.delete("/companies/mass-delete", async (req, res) => {
 
     if (companyIds.length === 0) return res.json({ msg: "No companies found" });
 
-    const projects = await Project.find({ company: { $in: companyIds } });
+    const companyId = req.params.id;
+    const projects = await Project.find({ company: companyId });
     const projectIds = projects.map((p) => p._id);
     const forms = await Form.find({ project: { $in: projectIds } });
     const formIds = forms.map((f) => f._id);
 
-    await AdClick.deleteMany({ form: { $in: formIds } });
+    await AdClick.deleteMany({ form: { $in: formIds } }); 
     await Response.deleteMany({ form: { $in: formIds } });
     await Form.deleteMany({ project: { $in: projectIds } });
-    await Project.deleteMany({ company: { $in: companyIds } });
-    await User.deleteMany({ company: { $in: companyIds } });
+    await Project.deleteMany({ company: companyId });
+    await User.deleteMany({ company: companyId });
+    await Company.findByIdAndDelete(companyId);
+
     const result = await Company.deleteMany({ _id: { $in: companyIds } });
 
     res.json({ msg: `Deleted ${result.deletedCount} companies.` });
@@ -366,7 +365,7 @@ router.get("/sponsors", async (req, res) => {
 
 router.post(
   "/sponsors",
-  upload.fields([
+  uploadBanner.fields([
     { name: "smallBanner", maxCount: 1 },
     { name: "largeBanner", maxCount: 1 },
     { name: "smallBannerDark", maxCount: 1 },
@@ -540,24 +539,23 @@ router.get("/system-answers/csv", async (req, res) => {
   }
 });
 
-router.get('/stats', async (req, res) => {
-    try {
-        const totalUsers = await User.countDocuments({}); 
-        const totalCompanies = await Company.countDocuments({});
-        const totalForms = await Form.countDocuments({});
-        const totalResponses = await Response.countDocuments({});
+router.get("/stats", async (req, res) => {
+  try {
+    const totalUsers = await User.countDocuments({});
+    const totalCompanies = await Company.countDocuments({});
+    const totalForms = await Form.countDocuments({});
+    const totalResponses = await Response.countDocuments({});
 
-        res.json({
-            users: totalUsers,
-            companies: totalCompanies,
-            forms: totalForms,
-            responses: totalResponses
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).send('Server Error');
-    }
+    res.json({
+      users: totalUsers,
+      companies: totalCompanies,
+      forms: totalForms,
+      responses: totalResponses,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Server Error");
+  }
 });
-
 
 module.exports = router;

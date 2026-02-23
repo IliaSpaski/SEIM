@@ -15,7 +15,6 @@ interface IDemoElement {
 
 const HomePage: FC = () => {
     const { t } = useI18n();
-
     const [demoItems, setDemoItems] = useState<IDemoElement[]>([]);
     const [isDragOver, setIsDragOver] = useState(false);
 
@@ -24,56 +23,37 @@ const HomePage: FC = () => {
         e.dataTransfer.effectAllowed = 'copy';
     };
 
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault();
-        setIsDragOver(true);
-    };
-
-    const handleDragLeave = () => {
-        setIsDragOver(false);
-    };
+    const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); };
+    const handleDragLeave = () => { setIsDragOver(false); };
 
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         setIsDragOver(false);
         const type = e.dataTransfer.getData('type') as DemoItemType;
-
         if (type) {
             const newItem: IDemoElement = {
                 id: Date.now(),
                 type,
-                label: type === 'text' ? 'Ваше имя?' : type === 'choice' ? 'Выберите вариант' : 'Дата встречи'
+                label: type === 'text' ? 'Ваше имя' : type === 'choice' ? 'Выберите вариант' : 'Дата встречи'
             };
             setDemoItems(prev => [...prev, newItem]);
         }
     };
 
     const renderDemoItem = (item: IDemoElement) => {
-        switch (item.type) {
-            case 'text':
-                return (
-                    <div key={item.id} className={styles.demoFormItem}>
-                        <span className={styles.demoLabel}>Текст: {item.label}</span>
-                        <div className={styles.demoInputMock} />
+        return (
+            <div key={item.id} className={styles.demoFormItem}>
+                <span className={styles.demoLabel}>{item.label} <span style={{ color: 'red' }}>*</span></span>
+                {item.type === 'text' && <div className={styles.demoInputMock}></div>}
+                {item.type === 'date' && <div className={styles.demoInputMock} style={{ width: '150px' }}></div>}
+                {item.type === 'choice' && (
+                    <div style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
+                        <div className={styles.demoCheckboxMock}><div className={styles.demoCheckboxRadio} /> Вариант 1</div>
+                        <div className={styles.demoCheckboxMock}><div className={styles.demoCheckboxRadio} /> Вариант 2</div>
                     </div>
-                );
-            case 'choice':
-                return (
-                    <div key={item.id} className={styles.demoFormItem}>
-                        <span className={styles.demoLabel}>Выбор: {item.label}</span>
-                        <div className={styles.demoCheckboxMock}><div className={styles.demoCheckboxSquare} /> Вариант 1</div>
-                        <div className={styles.demoCheckboxMock}><div className={styles.demoCheckboxSquare} /> Вариант 2</div>
-                    </div>
-                );
-            case 'date':
-                return (
-                    <div key={item.id} className={styles.demoFormItem}>
-                        <span className={styles.demoLabel}>Дата: {item.label}</span>
-                        <div className={styles.demoInputMock} style={{ width: '150px' }} />
-                    </div>
-                );
-            default: return null;
-        }
+                )}
+            </div>
+        );
     };
 
     return (
@@ -86,22 +66,14 @@ const HomePage: FC = () => {
                         <h1 className={styles.heroTitle}>
                             {t('home.welcomeTitle')} <span className={styles.brandName}>{t('home.brandName')}</span>
                         </h1>
-                        <p className={styles.heroSubtitle}>
-                            {t('home.subtitle')}
-                        </p>
+                        <p className={styles.heroSubtitle}>{t('home.subtitle')}</p>
+
                         <div className={styles.ctaButtons}>
-                            <Link to="/login" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ fontSize: '1.1em', padding: '12px 24px' }}>
-                                {t('home.startWork')} 
+                            <Link to="/login" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ fontSize: '1.1em', padding: '14px 32px' }}>
+                                Войти
                             </Link>
-
-                            <Link to="/register" className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ fontSize: '1.1em', padding: '12px 24px', backgroundColor: 'var(--color-bg-card)' }}>
-                                <i className="fas fa-user" style={{ marginRight: 8 }}></i>
-                                {t('home.userRegistration')}
-                            </Link>
-
-                            <Link to="/register-company" className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ fontSize: '1.1em', padding: '12px 24px' }}>
-                                <i className="fas fa-building" style={{ marginRight: 8 }}></i>
-                                {t('home.companyRegistration')}
+                            <Link to="/register-select" className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ fontSize: '1.1em', padding: '14px 32px', backgroundColor: 'var(--color-bg-card)' }}>
+                                Зарегистрироваться
                             </Link>
                         </div>
                     </div>
@@ -136,47 +108,20 @@ const HomePage: FC = () => {
                         <div className={styles.demoContainer}>
                             <div className={styles.demoBuilder}>
                                 <div className={styles.demoSidebar}>
-                                    <div
-                                        className={styles.demoSidebarItem}
-                                        draggable
-                                        onDragStart={(e) => handleDragStart(e, 'text')}
-                                    >
-                                        <i className="fas fa-font"></i> Текст
-                                    </div>
-                                    <div
-                                        className={styles.demoSidebarItem}
-                                        draggable
-                                        onDragStart={(e) => handleDragStart(e, 'choice')}
-                                    >
-                                        <i className="fas fa-list-ul"></i> Выбор
-                                    </div>
-                                    <div
-                                        className={styles.demoSidebarItem}
-                                        draggable
-                                        onDragStart={(e) => handleDragStart(e, 'date')}
-                                    >
-                                        <i className="fas fa-calendar"></i> Дата
-                                    </div>
-
-                                    <div style={{ marginTop: 'auto', fontSize: '0.85em', color: 'var(--color-text-secondary)', textAlign: 'center' }}>
-                                        Перетащите элементы вправо &rarr;
-                                    </div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'text')}><i className="fas fa-font"></i> Текст</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'choice')}><i className="fas fa-list-ul"></i> Выбор</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'date')}><i className="fas fa-calendar"></i> Дата</div>
+                                    <div style={{ marginTop: 'auto', fontSize: '0.85em', color: 'var(--color-text-secondary)', textAlign: 'center' }}>Перетащите вправо &rarr;</div>
                                 </div>
 
-                                <div
-                                    className={`${styles.demoWorkspace} ${isDragOver ? styles.dragOver : ''}`}
-                                    onDragOver={handleDragOver}
-                                    onDragLeave={handleDragLeave}
-                                    onDrop={handleDrop}
-                                >
+                                <div className={`${styles.demoWorkspace} ${isDragOver ? styles.dragOver : ''}`} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
                                     {demoItems.length === 0 ? (
-                                        <div className={styles.demoPlaceholder}>
-                                            {t('home.demoPlaceholder')}
-                                        </div>
+                                        <div className={styles.demoPlaceholder}>{t('home.demoPlaceholder')}</div>
                                     ) : (
-                                        <div>
-                                            <h3 style={{ borderBottom: '1px solid #ccc', paddingBottom: 10, marginBottom: 20 }}>Черновик формы</h3>
+                                        <div className={styles.demoFormWrapper}>
+                                            <h3 style={{ borderBottom: '2px solid var(--color-primary)', paddingBottom: 10, marginBottom: 20, color: 'var(--color-primary)' }}>Новая форма</h3>
                                             {demoItems.map(item => renderDemoItem(item))}
+                                            <div className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ marginTop: '20px', width: 'max-content' }}>Отправить</div>
                                         </div>
                                     )}
                                 </div>

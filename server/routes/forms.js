@@ -8,6 +8,7 @@ const shortid = require("shortid");
 const mongoose = require("mongoose");
 const { Parser } = require("json2csv");
 const { checkUserProjectAccess } = require("../utils/permissions");
+const AdClick = require("../models/AdClick");
 
 router.get("/project/:projectId", auth, async (req, res) => {
   try {
@@ -424,6 +425,7 @@ router.delete("/:id", auth, async (req, res) => {
         .json({ msg: "Access denied: Not authorized to delete this form" });
     }
 
+    await AdClick.deleteMany({ form: id });
     await Response.deleteMany({ form: id });
     await Form.findOneAndDelete({ _id: id });
 

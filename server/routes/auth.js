@@ -61,11 +61,15 @@ router.post(
         { upsert: true, new: true },
       );
 
-      await sendEmail(
-        email,
-        "Код подтверждения SEIM",
-        `<h1>${verificationCode}</h1>`,
-      );
+      try {
+        await sendEmail(
+          email,
+          "Код подтверждения",
+          `<h1>${verificationCode}</h1>`,
+        );
+      } catch (emailError) {
+        console.error("Failed to send email, but user registered:", emailError);
+      }
       res.json({ msg: "Code sent" });
     } catch (err) {
       console.error("Register Init Error:", err);
@@ -239,7 +243,6 @@ router.post("/login", loginRules, validate, async (req, res) => {
     let entity = await Company.findOne({ email });
     let entityType = "company";
 
-
     if (entity && entity.type === "individual") {
       entity = null;
     }
@@ -300,6 +303,15 @@ router.post("/login", loginRules, validate, async (req, res) => {
     entity.loginAttempts = 0;
     entity.lockUntil = null;
     await entity.save();
+
+    if (!isMatch) {
+      entity.loginAttempts += 1;
+      if (entity.loginAttempts >= 5) {
+        entity.lockUntil = Date.now() + 15 * 60 * 1000; // лок на 15 мин
+      }
+      await entity.save();
+      return res.status(400).json({ msg: "Invalid Credentials" });
+    }
 
     if (entity.settings && entity.settings.twoFactorAuthEnabled) {
       await logAuth(

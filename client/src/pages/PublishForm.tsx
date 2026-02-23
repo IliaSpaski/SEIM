@@ -5,6 +5,7 @@ import Sidebar from '../components/Layout/Sidebar';
 import API from '../api/api';
 import { IForm } from '../types';
 import { useI18n } from '../i18n/i18nContext';
+import { QRCodeCanvas } from 'qrcode.react';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
@@ -44,8 +45,20 @@ const PublishForm: FC = () => {
             setSuccessMessage(t(messageKey));
             setTimeout(() => setSuccessMessage(''), 3000);
         } catch (err) {
-            console.error('Failed to copy text: ', err);
             setError(t('common.copyFailed'));
+        }
+    };
+
+    const downloadQR = () => {
+        const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
+        if (canvas) {
+            const pngUrl = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+            const downloadLink = document.createElement("a");
+            downloadLink.href = pngUrl;
+            downloadLink.download = `QR_${form?.title || 'Form'}.png`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
         }
     };
 
@@ -67,29 +80,37 @@ const PublishForm: FC = () => {
                     {successMessage && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{successMessage}</p>}
                     {error && <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>}
 
-                    <section className={dashboardStyles.dashboardSection}>
-                        <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.formLink')}</h2>
-                        <div className={publishFormStyles.shareItem}>
-                            <input type="text" value={formLink} readOnly className="input" />
-                            <button onClick={() => handleCopy(formLink, 'publishForm.linkCopied')} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{t('publishForm.copyLink')}</button>
-                        </div>
-                    </section>
+                    <div className={utilStyles.grid} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
 
-                    <section className={dashboardStyles.dashboardSection}>
-                        <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.embedCode')}</h2>
-                        <div className={publishFormStyles.shareItem}>
-                            <textarea value={embedCode} readOnly className="textarea" rows={4}></textarea>
-                            <button onClick={() => handleCopy(embedCode, 'publishForm.embedCopied')} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{t('publishForm.copyEmbedCode')}</button>
-                        </div>
-                    </section>
+                        <div>
+                            <section className={dashboardStyles.dashboardSection}>
+                                <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.formLink')}</h2>
+                                <div className={publishFormStyles.shareItem}>
+                                    <input type="text" value={formLink} readOnly className="input" />
+                                    <button onClick={() => handleCopy(formLink, 'publishForm.linkCopied')} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{t('publishForm.copyLink')}</button>
+                                </div>
+                            </section>
 
-                    <section className={dashboardStyles.dashboardSection}>
-                        <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.shareByEmail')}</h2>
-                        <a href={`mailto:?subject=${encodeURIComponent(t('publishForm.checkOutMyForm', { formTitle: form.title }))}&body=${encodeURIComponent(t('publishForm.fillOutForm', { formLink }))}`}
-                            className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
-                            {t('publishForm.sendEmail')}
-                        </a>
-                    </section>
+                            <section className={dashboardStyles.dashboardSection}>
+                                <h2 className={dashboardStyles.sectionTitle}>{t('publishForm.embedCode')}</h2>
+                                <div className={publishFormStyles.shareItem}>
+                                    <textarea value={embedCode} readOnly className="textarea" rows={4}></textarea>
+                                    <button onClick={() => handleCopy(embedCode, 'publishForm.embedCopied')} className={`${utilStyles.button} ${utilStyles.buttonPrimary}`}>{t('publishForm.copyEmbedCode')}</button>
+                                </div>
+                            </section>
+                        </div>
+
+                        <section className={dashboardStyles.dashboardSection} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                            <h2 className={dashboardStyles.sectionTitle}>QR-код формы</h2>
+                            <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid var(--color-border)', marginBottom: '20px' }}>
+                                <QRCodeCanvas id="qr-canvas" value={formLink} size={200} level="H" includeMargin={true} />
+                            </div>
+                            <button onClick={downloadQR} className={`${utilStyles.button} ${utilStyles.buttonSecondary}`}>
+                                <i className="fas fa-download"></i> Скачать QR-код
+                            </button>
+                        </section>
+
+                    </div>
                 </div>
             </div>
         </div>

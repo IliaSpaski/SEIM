@@ -3,6 +3,8 @@ const router = express.Router();
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const { getBaseUrl } = require("../utils/helpers");
+const { uploadResponse } = require("../config/multerConfig");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -49,13 +51,8 @@ const upload = multer({
   fileFilter: fileFilter,
   limits: { fileSize: 1024 * 1024 * 10 },
 });
-const getBaseUrl = (req) => {
-  return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
-    ? process.env.PUBLIC_DOMAIN
-    : `${req.protocol}://${req.get("host")}`;
-};
 
-router.post("/response", upload.single("file"), (req, res) => {
+router.post("/response", uploadResponse.single("file"), (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ msg: "No file uploaded" });

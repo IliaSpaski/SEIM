@@ -11,6 +11,7 @@ import dashboardStyles from '../styles/Dashboard.module.css';
 import singleResponseViewStyles from '../styles/SingleResponseView.module.css';
 import Loader from '../components/Layout/Loader';
 import { QUESTION_TYPES } from '../constants';
+import API from '../api/api';
 
 const SingleResponseView: FC = () => {
     const { formId, responseId } = useParams<{ formId: string; responseId: string }>();
@@ -31,7 +32,6 @@ const SingleResponseView: FC = () => {
             setLoading(true);
             const formData = await formService.getById(formId);
             setForm(formData);
-            const API = require('../api/api').default;
             const responseRes = await API.get(`/forms/${formId}/responses/${responseId}`);
 
             setResponse(responseRes.data);

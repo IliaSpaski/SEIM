@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/i18nContext';
 import styles from '../../styles/Layout.module.css';
 import LanguageSwitcher from './LanguageSwitcher';
+
 const Header: FC = () => {
     const { logout, user, company, authEntityType } = useAuth();
     const { t } = useI18n();
@@ -45,19 +46,25 @@ const Header: FC = () => {
             setLogoClickCount(0);
         }
     };
+    const toggleMobileMenu = () => {
+        document.body.classList.toggle('mobile-menu-open');
+    };
+
 
     return (
         <header className={styles.header}>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+                {(user || company) && (
+                    <button className={styles.mobileMenuBtn} onClick={toggleMobileMenu}>
+                        <i className="fas fa-bars"></i>
+                    </button>
+                )}
                 <Link to={dashboardLink} className={styles.headerLogoContainer} onClick={handleLogoClick}>
-                    <img
-                        src="/buffalo.gif"
-                        alt="Buffalo Logo"
-                        className={styles.headerAnimatedLogo}
-                    />
+                    <img src="/logo.png" alt="Logo" className={styles.headerAnimatedLogo} />
                     <span className={styles.headerLogo}>BelForms</span>
                 </Link>
             </div>
+
             <div className={styles.headerRightSection}>
                 {(user || company) ? (
                     <div className={styles.headerUserInfoWrapper}>
@@ -65,17 +72,14 @@ const Header: FC = () => {
                             {avatarSrc ? (
                                 <img src={avatarSrc} alt="Avatar" className={styles.headerAvatar} />
                             ) : (
-                                <div className={styles.headerAvatar} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6b46c1', color: 'white' }}>
+                                <div className={styles.headerAvatar} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-primary)', color: 'white' }}>
                                     {displayName[0]?.toUpperCase() || '?'}
                                 </div>
                             )}
                             <span className={styles.headerUsername}>{displayName}</span>
                         </div>
                         <LanguageSwitcher />
-                        <button
-                            onClick={() => logout()}
-                            className={styles.headerLogoutButton}
-                        >
+                        <button onClick={() => logout()} className={styles.headerLogoutButton}>
                             {t('common.logout')}
                         </button>
                     </div>
@@ -91,5 +95,6 @@ const Header: FC = () => {
         </header>
     );
 };
+
 
 export default Header;

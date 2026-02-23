@@ -10,6 +10,7 @@ import { QUESTION_TYPES } from '../constants';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Layout/Loader';
 import API from '../api/api';
+import DOMPurify from 'dompurify';
 
 const PublicFormView: FC = () => {
     const { shareSlug } = useParams<{ shareSlug: string }>();
@@ -175,7 +176,7 @@ const PublicFormView: FC = () => {
 
     if (loading) return <Loader />;
     if (error && !form) return <p className={`${utilStyles.alert} ${utilStyles.alertError}`}>{error}</p>;
-    if (submitMessage) return <div className={`${utilStyles.alert} ${utilStyles.alertSuccess} ${publicFormStyles.publicFormSuccessMessage}`} dangerouslySetInnerHTML={{ __html: submitMessage }}></div>;
+    if (submitMessage) return <div className={`${utilStyles.alert} ${utilStyles.alertSuccess} ${publicFormStyles.publicFormSuccessMessage}`} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(submitMessage) }}></div>;
     if (!form) return <p className={utilStyles.emptyState}>{t('publicForm.formNotFound')}</p>;
 
     return (
@@ -208,7 +209,7 @@ const PublicFormView: FC = () => {
                     {form.displayPiiConsentBlock && (
                         <div className={`${publicFormStyles.publicFormQuestionBlock} ${publicFormStyles.publicFormPiiConsentBlock}`}>
                             <h4 className={publicFormStyles.publicFormQuestionText}>{t('formSettings.piiConsentDocumentTitle')}</h4>
-                            <div className={publicFormStyles.publicFormPiiConsentText} dangerouslySetInnerHTML={{ __html: t('formSettings.piiConsentDocumentText', { respondentName: t('common.respondentNamePlaceholder') }) }}></div>
+                            <div className={publicFormStyles.publicFormPiiConsentText} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(t('formSettings.piiConsentDocumentText', { respondentName: t('common.respondentNamePlaceholder') })) }}></div>
                             <div className="checkbox-group" style={{ marginTop: 'var(--spacing-md)' }}>
                                 <input type="checkbox" id="agreedToPii" checked={agreedToPii} onChange={(e) => setAgreedToPii(e.target.checked)} required />
                                 <label htmlFor="agreedToPii">{t('publicForm.piiConsentCheckbox')}</label>

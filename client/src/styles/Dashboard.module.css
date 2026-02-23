@@ -48,3 +48,32 @@
 .formCard :global(.cardActions) > * {
   width: 100%;
 }
+@media (max-width: 768px) {
+  .dashboardArea {
+    padding: var(--spacing-md); 
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboardSection {
+    padding: var(--spacing-md); 
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .mainTitle {
+    font-size: 1.5em;
+    margin-bottom: var(--spacing-md);
+    word-break: break-word;
+  }
+
+  .dashboardSectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+  
+  .dashboardSectionHeader button,
+  .dashboardSectionHeader a {
+    width: 100%; 
+  }
+}

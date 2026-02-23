@@ -10,7 +10,6 @@ import { useAuth } from '../context/AuthContext';
 import jsPDF from 'jspdf';
 import { fontBase64 } from '../fonts/Roboto-Regular';
 
-// --- CHART.JS IMPORTS ---
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -109,25 +108,21 @@ const AdminPage = () => {
 
     const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup' | 'systemAnswers'>('forms');
 
-    // Data States
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
     const [companies, setCompanies] = useState<IAdminCompany[]>([]);
     const [authLogs, setAuthLogs] = useState<IAuthLog[]>([]);
     const [treeAnalytics, setTreeAnalytics] = useState<ICompanyAnalytics[]>([]);
 
-    // Search & Filter States
     const [searchQuery, setSearchQuery] = useState('');
     const [logFilterRole, setLogFilterRole] = useState<'all' | 'user' | 'company'>('all');
     const [logFilterStatus, setLogFilterStatus] = useState<'all' | 'success' | 'failed'>('all');
     const [logSortOrder, setLogSortOrder] = useState<'desc' | 'asc'>('desc');
 
-    // Deep Analytics Filters
     const [analyticsStart, setAnalyticsStart] = useState('');
     const [analyticsEnd, setAnalyticsEnd] = useState('');
     const [sortField, setSortField] = useState<'company' | 'responses' | 'clicks'>('company');
 
-    // Cleanup States
     const [cleanupStart, setCleanupStart] = useState('');
     const [cleanupEnd, setCleanupEnd] = useState('');
     const [cleanupFormId, setCleanupFormId] = useState('');
@@ -137,16 +132,13 @@ const AdminPage = () => {
     const [sysAnswers, setSysAnswers] = useState<ISystemAnswer[]>([]);
 
 
-    // Pagination for Companies
     const [companiesPage, setCompaniesPage] = useState(1);
     const ITEMS_PER_PAGE = 20;
 
-    // Impersonation Modal
     const [impersonateModalOpen, setImpersonateModalOpen] = useState(false);
     const [impersonateCompanyId, setImpersonateCompanyId] = useState<string | null>(null);
     const [impersonationSecret, setImpersonationSecret] = useState('');
 
-    // New Sponsor Form
     const [newSponsor, setNewSponsor] = useState({ name: '', url: '', adIndicator: '', isAdActive: true, showInFooter: false });
     const [smallFile, setSmallFile] = useState<File | null>(null);
     const [largeFile, setLargeFile] = useState<File | null>(null);
@@ -736,7 +728,7 @@ const AdminPage = () => {
                                     <thead style={{ backgroundColor: 'var(--color-bg-medium)' }}>
                                         <tr>
                                             <th style={{ padding: '10px', textAlign: 'left' }}>{t('company.companyName')}</th>
-                                            <th style={{ padding: '10px', textAlign: 'center' }}>Type</th> {/* НОВАЯ КОЛОНКА */}
+                                            <th style={{ padding: '10px', textAlign: 'center' }}>Type</th>
                                             <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
                                             <th style={{ padding: '10px', textAlign: 'center' }}>{t('company.employees')}</th>
                                             <th style={{ padding: '10px', textAlign: 'center' }}>{t('dashboard.myProjects')}</th>

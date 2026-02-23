@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/i18nContext';
 import modalStyles from '../../styles/Modals.module.css';
 import utilStyles from '../../styles/Utils.module.css';
 import settingsModalStyles from '../../styles/FormSettingsModal.module.css';
+import DOMPurify from 'dompurify';
 
 interface FormSettingsModalProps {
     form: IForm;
@@ -220,7 +221,7 @@ const FormSettingsModal: FC<FormSettingsModalProps> = ({ form, onSave, onClose, 
                     {settings.displayPiiConsentBlock && (
                         <div className={settingsModalStyles.piiConsentBlockPreview}>
                             <h5 className={settingsModalStyles.piiConsentTitle}>{t('formSettings.piiConsentDocumentTitle')}</h5>
-                            <div className={settingsModalStyles.piiConsentText} dangerouslySetInnerHTML={{ __html: t('formSettings.piiConsentDocumentText', { respondentName: t('common.respondentNamePlaceholder') }) }}></div>
+                            <div className={settingsModalStyles.piiConsentText} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(t('formSettings.piiConsentDocumentText', { respondentName: t('common.respondentNamePlaceholder') })) }}></div>
                         </div>
                     )}
 

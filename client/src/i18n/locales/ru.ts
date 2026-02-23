@@ -205,7 +205,7 @@ const ru = {
         featureAnalyticsDesc: "Подробные графики и экспорт ответов в CSV для глубокого анализа.",
         featureSecurityTitle: "Безопасность",
         featureSecurityDesc: "Защита персональных данных и соответствие стандартам.",
-        builderTitle: "Интуитивный конструктор",
+        builderTitle: "Попробуйте создать форму",
         dragDropDemo: "Перетащите элементы сюда (Демо)",
         videoTitle: "Видеоинструкция",
         videoNotSupported: "Ваш браузер не поддерживает видео.",
