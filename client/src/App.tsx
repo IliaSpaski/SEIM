@@ -32,8 +32,11 @@ import AdminPage from './pages/AdminPage';
 import CookieBanner from './components/Layout/CookieBanner';
 import Loader from './components/Layout/Loader';
 import UserRegister from './components/Auth/UserRegister';
-import RegisterSelection from './pages/RegisterSelection'; 
+import RegisterSelection from './pages/RegisterSelection';
+import CspiInterviewerPage from './pages/CspiInterviewerPage';
+import CspiAdminPage from './pages/CspiAdminPage';
 import './index.css';
+import API from './api/api';
 
 interface PrivateRouteProps {
     children: React.ReactNode;
@@ -58,17 +61,27 @@ const PrivateRoute: FC<PrivateRouteProps> = ({ children, allowedRoles }) => {
 };
 const AppContent: FC = () => {
     const { authEntityType, loading } = useAuth();
-
     const { t } = useI18n();
+    React.useEffect(() => {
+        const today = new Date().toISOString().split('T')[0];
+        const lastVisit = sessionStorage.getItem('visited_today');
+        
+        if (lastVisit !== today) {
+            API.post('/tracking/visit').catch(() => {});
+            sessionStorage.setItem('visited_today', today);
+        }
+    }, []);
+
     return (
         <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/contacts" element={<ContactPage />} />
             <Route path="/admin" element={<AdminPage />} />
-
+            <Route path="/cspi/interviewer" element={<CspiInterviewerPage />} />
+            <Route path="/cspi/admin" element={<CspiAdminPage />} />
             <Route path="/login" element={<Login />} />
-             <Route path="/register-select" element={<RegisterSelection />} />
-            <Route path="/register" element={<UserRegister />} />   
+            <Route path="/register-select" element={<RegisterSelection />} />
+            <Route path="/register" element={<UserRegister />} />
             <Route path="/register-company" element={<CompanyRegister />} />
             <Route path="/about-developer" element={<AboutDeveloper />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />

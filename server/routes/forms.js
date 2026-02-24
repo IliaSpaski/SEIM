@@ -9,6 +9,7 @@ const mongoose = require("mongoose");
 const { Parser } = require("json2csv");
 const { checkUserProjectAccess } = require("../utils/permissions");
 const AdClick = require("../models/AdClick");
+const { trackEvent } = require("../utils/analyticsTracker");
 
 router.get("/project/:projectId", auth, async (req, res) => {
   try {
@@ -298,6 +299,7 @@ router.post("/project/:projectId", auth, async (req, res) => {
     });
 
     const form = await newForm.save();
+    await trackEvent("form_create");
     res.json(form);
   } catch (err) {
     console.error(err.message);

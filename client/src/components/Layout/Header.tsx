@@ -6,13 +6,12 @@ import styles from '../../styles/Layout.module.css';
 import LanguageSwitcher from './LanguageSwitcher';
 
 const Header: FC = () => {
-    const { logout, user, company, authEntityType } = useAuth();
+    const { logout, user, company, authEntityType, toggleGuestTheme } = useAuth();
     const { t } = useI18n();
     const navigate = useNavigate();
 
     const [logoClickCount, setLogoClickCount] = useState(0);
     const lastClickTime = useRef(0);
-
     let displayName = t('common.guest');
     let avatarSrc = '';
     let dashboardLink = '/';
@@ -66,6 +65,9 @@ const Header: FC = () => {
             </div>
 
             <div className={styles.headerRightSection}>
+                <button onClick={toggleGuestTheme} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }} title={t('common.toggleTheme')}>
+                    <i className="fas fa-adjust"></i>
+                </button>
                 {(user || company) ? (
                     <div className={styles.headerUserInfoWrapper}>
                         <div className={styles.headerUserInfo}>

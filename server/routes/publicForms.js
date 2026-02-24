@@ -5,6 +5,7 @@ const Response = require("../models/Response");
 const User = require("../models/User");
 const Sponsor = require("../models/Sponsor");
 const AdClick = require("../models/AdClick");
+const { trackEvent } = require("../utils/analyticsTracker");
 
 const getBaseUrl = (req) => {
   return process.env.NODE_ENV === "production" && process.env.PUBLIC_DOMAIN
@@ -148,6 +149,7 @@ router.post("/:shareSlug/submit", async (req, res) => {
     });
 
     await newResponse.save();
+    await trackEvent("form_submit");
     res.status(200).json({ msg: form.postSubmitMessage });
   } catch (err) {
     console.error(err.message);

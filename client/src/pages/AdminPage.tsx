@@ -9,26 +9,15 @@ import { useI18n } from '../i18n/i18nContext';
 import { useAuth } from '../context/AuthContext';
 import jsPDF from 'jspdf';
 import { fontBase64 } from '../fonts/Roboto-Regular';
-
+import { Line } from 'react-chartjs-2';
 import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend,
+    Chart as ChartJS, CategoryScale, LinearScale, BarElement,
+    Title, Tooltip, Legend, PointElement, LineElement
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend
-);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, PointElement, LineElement);
+
 
 interface ISponsor {
     _id: string;
@@ -106,7 +95,8 @@ const AdminPage = () => {
     const [adminKey, setAdminKey] = useState(localStorage.getItem('adminKey') || '');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup' | 'systemAnswers'>('forms');
+    const [activeTab, setActiveTab] = useState<'forms' | 'sponsors' | 'companies' | 'authLogs' | 'treeAnalytics' | 'cleanup' | 'systemAnswers' | 'siteStats'>('forms');
+    const [siteStats, setSiteStats] = useState<any[]>([]);
 
     const [forms, setForms] = useState<IAdminForm[]>([]);
     const [sponsors, setSponsors] = useState<ISponsor[]>([]);
@@ -164,18 +154,20 @@ const AdminPage = () => {
         setLoading(true);
         try {
             const headers = { 'x-admin-key': adminKey };
-            const [formsRes, sponsorsRes, companiesRes, logsRes, statsRes] = await Promise.all([
+            const [formsRes, sponsorsRes, companiesRes, logsRes, statsRes, siteStatsRes] = await Promise.all([
                 API.get('/admin/all-forms', { headers }),
                 API.get('/admin/sponsors', { headers }),
                 API.get('/admin/companies', { headers }),
                 API.get('/admin/auth-logs', { headers }),
-                API.get('/admin/stats', { headers })
+                API.get('/admin/stats', { headers }),
+                API.get('/tracking/site-stats', { headers })
             ]);
             setForms(formsRes.data);
             setSponsors(sponsorsRes.data);
             setCompanies(companiesRes.data);
             setAuthLogs(logsRes.data);
             setGlobalStats(statsRes.data);
+            setSiteStats(siteStatsRes.data);
             setLoading(false);
         } catch (err) {
             console.error(err);
@@ -596,7 +588,7 @@ const AdminPage = () => {
                     {/* TABS */}
                     <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
 
-                        {['forms', 'companies', 'authLogs', 'sponsors', 'treeAnalytics', 'cleanup', 'systemAnswers'].map(tab => (
+                        {['forms', 'companies', 'authLogs', 'sponsors', 'treeAnalytics', 'cleanup', 'systemAnswers', 'siteStats'].map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => { setActiveTab(tab as any); setSearchQuery(''); setCompaniesPage(1); if (tab === 'treeAnalytics') fetchTreeAnalytics(); }}
@@ -758,7 +750,7 @@ const AdminPage = () => {
                                                 <td style={{ padding: '10px', textAlign: 'center' }}>{comp.projectsCount || 0}</td>
                                                 <td style={{ padding: '10px', textAlign: 'right' }}>{new Date(comp.createdAt).toLocaleDateString()}</td>
                                                 <td style={{ padding: '10px', textAlign: 'center', display: 'flex', gap: '10px', justifyContent: 'center' }}>
-                                                 
+
                                                     <button onClick={() => handleImpersonateClick(comp._id)} className={`${utilStyles.button} ${utilStyles.buttonInfo} ${utilStyles.buttonSm}`} title={t('admin.impersonate')}>
                                                         <i className="fas fa-user-secret"></i>
                                                     </button>
@@ -1032,6 +1024,48 @@ const AdminPage = () => {
                                         {sponsor.largeBannerUrl && <img src={sponsor.largeBannerUrl} alt="large" style={{ height: '50px' }} />}
                                     </div>
                                 ))}
+                            </div>
+                        </div>
+                    )}
+                    {/* --- ГРАФИК ТРАФИКА --- */}
+                    {activeTab === 'siteStats' && (
+                        <div className={utilStyles.card}>
+                            <h3>Статистика активности за 30 дней</h3>
+                            <div style={{ height: '400px', width: '100%', marginTop: '20px' }}>
+                                <Line
+                                    data={{
+                                        labels: siteStats.map(s => s.date),
+                                        datasets: [
+                                            {
+                                                label: 'Уникальные визиты',
+                                                data: siteStats.map(s => s.visits),
+                                                borderColor: '#3b82f6', 
+                                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                                tension: 0.3, fill: true
+                                            },
+                                            {
+                                                label: 'Создано форм',
+                                                data: siteStats.map(s => s.formCreates),
+                                                borderColor: '#10b981', 
+                                                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                                                tension: 0.3, fill: true
+                                            },
+                                            {
+                                                label: 'Пройдено форм (ответы)',
+                                                data: siteStats.map(s => s.formSubmits),
+                                                borderColor: '#f59e0b', 
+                                                backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                                                tension: 0.3, fill: true
+                                            }
+                                        ]
+                                    }}
+                                    options={{
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: { legend: { position: 'top' } },
+                                        scales: { y: { beginAtZero: true } }
+                                    }}
+                                />
                             </div>
                         </div>
                     )}

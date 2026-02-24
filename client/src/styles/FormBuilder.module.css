@@ -165,3 +165,71 @@
   opacity: 0.9;
   background-color: var(--color-tertiary-hover) !important;
 }
+
+@media (max-width: 1024px) {
+  .formBuilderLayout {
+    flex-direction: column;
+  }
+  
+  .formBuilderPanelLeft,
+  .formBuilderPanelRight {
+    width: 100%;
+    position: relative;
+    top: 0;
+    max-height: none;
+  }
+
+  .formBuilderWorkspace {
+    width: 100%;
+  }
+
+  .formBuilderPanelLeft {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  
+  .formBuilderPanelLeft > .panelTitle {
+    grid-column: 1 / -1; 
+    margin-bottom: 5px;
+  }
+
+  .formBuilderPanelLeft > .aiAssistantButton {
+    grid-column: 1 / -1; 
+    margin-top: 10px;
+  }
+  
+  .questionTypePanelButton {
+    margin-bottom: 0; 
+  }
+}
+
+@media (max-width: 768px) {
+  .formBuilderTopBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .titleContainer {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .formBuilderTitleInput {
+    max-width: none;
+    flex-grow: 1;
+  }
+
+  .formBuilderTopBarActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+
+  .formBuilderTopBarActions button,
+  .formBuilderTopBarActions a {
+    flex: 1 1 calc(50% - 10px); 
+    text-align: center;
+  }
+}

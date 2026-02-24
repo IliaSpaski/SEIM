@@ -57,7 +57,11 @@ const Footer: FC = () => {
                     <Link to="/contacts" className={styles.footerLink}>Обратная связь</Link>
                 </div>
 
-                <p>&copy; {currentYear} BelForms. {t('footer.allRightsReserved')}.</p>
+                <p>
+                    &copy; {currentYear}{' '}
+                    <Link to="/" style={{ color: 'inherit', textDecoration: 'none', fontWeight: 'bold' }}>BelForms</Link>
+                    . {t('footer.allRightsReserved')}.
+                </p>
             </div>
         </footer>
     );
