@@ -262,6 +262,7 @@
 @media (max-width: 1024px) {
   .formBuilderLayout {
     flex-direction: column;
+    align-items: normal;
   }
   .toggleLeftBtn {
     display: inline-flex !important;

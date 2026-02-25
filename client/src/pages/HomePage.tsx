@@ -58,7 +58,7 @@ const HomePage: FC = () => {
 
     const handleAddItemClick = (type: DemoItemType) => {
         createDemoItem(type);
-        setIsDemoSidebarOpen(false); 
+        setIsDemoSidebarOpen(false);
     };
 
     const renderBuilderItem = (item: IDemoElement) => {
@@ -214,7 +214,7 @@ const HomePage: FC = () => {
                                 <div style={{ textAlign: 'center', marginBottom: '10px', fontSize: '0.9em', color: 'var(--color-success)', fontWeight: 'bold' }}>
                                     <i className="fas fa-eye"></i> Как видит Респондент
                                 </div>
-                                <div className={publicFormStyles.publicFormContainer} style={{ margin: 0, width: '85%', pointerEvents: 'none' }}>
+                                <div className={publicFormStyles.publicFormContainer} style={{ margin: '0 auto', width: '85%', pointerEvents: 'none' }}>
                                     <h2 className={publicFormStyles.publicFormTitle} style={{ fontSize: '1.8em' }}>Тестовая форма</h2>
                                     <div className={publicFormStyles.publicForm}>
                                         {demoItems.length === 0 ? (
@@ -228,8 +228,19 @@ const HomePage: FC = () => {
                                     </div>
                                 </div>
                             </div>
-
                         </div>
+                    </div>
+                </section>
+                <section className={styles.section}>
+                    <div className={styles.container}>
+                        <h2 className={styles.sectionTitle}>{t('home.videoTitle')}</h2>
+                        <div className={styles.videoWrapper}>
+                            <video controls poster="/video_instruction.png">
+                                <source src="/video_instruction.mp4" type="video/mp4" />
+                                {t('home.videoNotSupported')}
+                            </video>
+                        </div>
+                        <a href="/Мануал.pdf" className={styles.manualLink}>{t('home.downloadManual')}</a>
                     </div>
                 </section>
             </main>

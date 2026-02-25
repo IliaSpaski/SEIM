@@ -253,13 +253,14 @@
 
 .demoDualContainer {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* grid-template-columns: 1fr 1fr; */
   gap: var(--spacing-xl);
   align-items: flex-start;
   background-color: var(--color-bg-medium);
   padding: var(--spacing-xl);
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--color-border);
+  grid-template-columns: 1fr;
 }
 
 .demoBuilderSide {

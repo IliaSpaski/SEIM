@@ -248,6 +248,12 @@
   }
 }
 
+@media (max-width: 768px) {
+  .publicFormSubmitButton {
+    width: auto;
+  }
+}
+
 .publicFormPrivacyWarning {
   margin-top: var(--spacing-md);
   font-size: 0.9em;

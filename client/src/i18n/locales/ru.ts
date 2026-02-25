@@ -25,7 +25,7 @@ const ru = {
         locale: "ru-RU", copyFailed: "Не удалось скопировать текст.", next: "Далее", viewDetails: "Просмотреть"
     },
     auth: {
-        login: "Вход", register: "Регистрация", email: "Email", password: "Пароль", confirmPassword: "Подтверждение пароля",
+        login: "Вход", register: " Регистрация", email: "Email", password: "Пароль", confirmPassword: "Подтверждение пароля",
         agreeTermsPrefix: "Я соглашаюсь с ", agreeTermsAnd: " и ", agreeTermsSuffix: " сервиса.",
         privacyPolicy: "Политика конфиденциальности", termsOfService: "Условия использования",
         passwordMismatch: "Пароли не совпадают", agreeTermsRequired: "Вы должны согласиться с политиками.",

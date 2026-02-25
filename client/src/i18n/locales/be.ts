@@ -25,7 +25,7 @@ const be = {
         locale: "be-BY", copyFailed: "Не ўдалося скапіяваць.", next: "Далей", viewDetails: "Праглядзець"
     },
     auth: {
-        login: "Уваход", register: "Рэгістрацыя", email: "Email", password: "Пароль", confirmPassword: "Пацверджанне пароля",
+        login: "Уваход", register: " Рэгістрацыя", email: "Email", password: "Пароль", confirmPassword: "Пацверджанне пароля",
         agreeTermsPrefix: "Я згодны з ", agreeTermsAnd: " і ", agreeTermsSuffix: " сэрвісу.",
         privacyPolicy: "Палітыка прыватнасці", termsOfService: "Умовы выкарыстання",
         passwordMismatch: "Паролі не супадаюць", agreeTermsRequired: "Вы павінны пагадзіцца з палітыкамі.",
