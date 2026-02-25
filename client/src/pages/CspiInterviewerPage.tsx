@@ -37,7 +37,6 @@ const CspiInterviewerPage: FC = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
             
 
             await API.post(`/cspi/profiles`, formData, {
