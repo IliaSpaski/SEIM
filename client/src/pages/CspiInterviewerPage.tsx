@@ -3,7 +3,6 @@ import API from '../api/api';
 import utilStyles from '../styles/Utils.module.css';
 import layoutStyles from '../styles/Layout.module.css';
 import dashboardStyles from '../styles/Dashboard.module.css';
-import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
 const CspiInterviewerPage: FC = () => {
@@ -39,8 +38,9 @@ const CspiInterviewerPage: FC = () => {
         setLoading(true);
         try {
             const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+            
 
-            await axios.post(`${baseURL}/cspi/profiles`, formData, {
+            await API.post(`/cspi/profiles`, formData, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'

@@ -208,6 +208,19 @@ const be = {
         twoFactorAuthCompanyHelp: "Уключыць двухфактарную аўтэнтыфікацыю для дадатковай абароны акаўнта кампаніі.",
         sendEmailNotifications: "Адпраўляць апавяшчэнні на Email"
     },
+    aboutDeveloper: {
+        title: "Пра распрацоўшчыка",
+        infoSectionTitle: "Інфармацыя пра распрацоўшчыка",
+        developerName: "Імя распрацоўшчыка",
+        nameValue: "Ілья",
+        projectCreated: "Праект створаны",
+        projectDate: "Лістапад 2025",
+        contactEmail: "Кантактны Email",
+        emailValue: "spaskyilya@gmail.com",
+        techStack: "Тэхналогіі",
+        projectDescriptionTitle: "Удзельнічалі ў распрацоўцы",
+        projectDescriptionText: "Удзельнічалі"
+    },
     notFound: { title: "Старонка не знойдзена", message: "Старонка не існуе." },
     responses: {
         responsesForForm: "Адказы формы", backToProjectForms: "Да формаў", allResponses: "Усе адказы",

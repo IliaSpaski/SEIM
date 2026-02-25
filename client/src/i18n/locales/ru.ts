@@ -208,6 +208,19 @@ const ru = {
         description: "Мы всегда рады помочь вам и ответить на ваши вопросы по работе с сервисом BelForms.",
         address: "г. Минск"
     },
+    aboutDeveloper: {
+        title: "О разработчике",
+        infoSectionTitle: "Информация о разработчике",
+        developerName: "Имя разработчика",
+        nameValue: "Илья",
+        projectCreated: "Проект создан",
+        projectDate: "Ноябрь 2025",
+        contactEmail: "Контактный Email",
+        emailValue: "spaskyilya@gmail.com",
+        techStack: "Технологии",
+        projectDescriptionTitle: "Участвовали в разработке",
+        projectDescriptionText: "Участие"
+    },
     privacyPolicy: {
         fullText: `
 <h3>Политика конфиденциальности сервиса BelForms</h3>
