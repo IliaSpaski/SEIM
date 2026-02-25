@@ -45,6 +45,8 @@ const FormBuilder: FC = () => {
     const [isAIAssistantOpen, setIsAIAssistantOpen] = useState<boolean>(false);
     const [aiDescription, setAiDescription] = useState<string>('');
     const [isFormSettingsModalOpen, setIsFormSettingsModalOpen] = useState<boolean>(false);
+    const [isLeftPanelOpen, setIsLeftPanelOpen] = useState<boolean>(false);
+    const [isRightPanelOpen, setIsRightPanelOpen] = useState<boolean>(false);
     const dragItem = useRef<number | null>(null);
     const dragOverItem = useRef<number | null>(null);
 
@@ -130,7 +132,7 @@ const FormBuilder: FC = () => {
         const invalidQuestion = form.questions.find(q => !q.text || q.text.trim() === '');
         if (invalidQuestion) {
             setError(t('formBuilder.questionTextRequired'));
-            setSelectedQuestionId(invalidQuestion.id); 
+            setSelectedQuestionId(invalidQuestion.id);
             setTimeout(() => {
                 const el = document.getElementById(`question-${invalidQuestion.id}`);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -235,10 +237,30 @@ const FormBuilder: FC = () => {
                     {success && <p className={`${utilStyles.alert} ${utilStyles.alertSuccess}`}>{success}</p>}
 
                     <div className={formBuilderStyles.formBuilderLayout}>
+                        <div className={formBuilderStyles.mobilePanelToggles}>
+                            {authEntityType === AUTH_ROLES.USER && (
+                                <button onClick={() => setIsLeftPanelOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${formBuilderStyles.toggleLeftBtn}`}>
+                                    <i className="fas fa-plus"></i> Вопросы
+                                </button>
+                            )}
+                            {(authEntityType === AUTH_ROLES.USER || authEntityType === AUTH_ROLES.COMPANY) && selectedQuestionId && (
+                                <button onClick={() => setIsRightPanelOpen(true)} className={`${utilStyles.button} ${utilStyles.buttonSecondary} ${formBuilderStyles.toggleRightBtn}`}>
+                                    <i className="fas fa-cog"></i> Настройки
+                                </button>
+                            )}
+                        </div>
+
+                        {isLeftPanelOpen && <div className={formBuilderStyles.panelOverlay} onClick={() => setIsLeftPanelOpen(false)}></div>}
                         {authEntityType === AUTH_ROLES.USER && (
-                            <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelLeft}`}>
+                            <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelLeft} ${isLeftPanelOpen ? formBuilderStyles.open : ''}`}>
+
+                                <div className={formBuilderStyles.panelHeaderMobile}>
+                                    <h3>Добавить элемент</h3>
+                                    <button onClick={() => setIsLeftPanelOpen(false)}><i className="fas fa-times"></i></button>
+                                </div>
+
                                 <QuestionTypePanel addQuestion={addQuestion} />
-                                <button onClick={() => setIsAIAssistantOpen(true)} className={`${formBuilderStyles.aiAssistantButton}`}>
+                                <button onClick={() => { setIsLeftPanelOpen(false); setIsAIAssistantOpen(true); }} className={`${formBuilderStyles.aiAssistantButton}`}>
                                     {t('formBuilder.aiAssistant')}
                                 </button>
                             </div>
@@ -247,7 +269,18 @@ const FormBuilder: FC = () => {
                         <div className={formBuilderStyles.formBuilderWorkspace}>
                             <textarea value={form.description || ''} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setForm({ ...form, description: e.target.value })} placeholder={t('common.formDescription')} className={`${formBuilderStyles.formDescriptionTextarea} input textarea`} rows={3} />
                             {form.questions.map((q, index) => (
-                                <div key={q.id} id={`question-${q.id}`} draggable={authEntityType === AUTH_ROLES.USER} onDragStart={(e) => handleDragStart(e, index)} onDragEnter={(e) => handleDragEnter(e, index)} onDragLeave={handleDragLeave} onDragEnd={handleDragEnd} onDragOver={handleDragOver} onClick={() => setSelectedQuestionId(q.id)} className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}>
+                                <div
+                                    key={q.id}
+                                    id={`question-${q.id}`}
+                                    draggable={authEntityType === AUTH_ROLES.USER}
+                                    onDragStart={(e) => handleDragStart(e, index)}
+                                    onDragEnter={(e) => handleDragEnter(e, index)}
+                                    onDragLeave={handleDragLeave}
+                                    onDragEnd={handleDragEnd}
+                                    onDragOver={handleDragOver}
+                                    onClick={() => { setSelectedQuestionId(q.id); setIsRightPanelOpen(true); }} // Открываем настройки при клике на мобильном
+                                    className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}
+                                >
                                     {authEntityType === AUTH_ROLES.USER && (<div className={questionEditorStyles.dragHandle}><i className="fas fa-grip-vertical"></i></div>)}
                                     <QuestionEditor question={q} allQuestions={form.questions} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} isPreview={true} />
                                 </div>
@@ -255,12 +288,23 @@ const FormBuilder: FC = () => {
                             {form.questions.length === 0 && (<div className={`${utilStyles.emptyState} ${utilStyles.emptyStateLg}`}>{t('formBuilder.emptyWorkspace')}</div>)}
                         </div>
 
+                        {isRightPanelOpen && <div className={formBuilderStyles.panelOverlay} onClick={() => setIsRightPanelOpen(false)}></div>}
                         {(authEntityType === AUTH_ROLES.USER || authEntityType === AUTH_ROLES.COMPANY) && (
-                            <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelRight}`}>
-                                <h3 className={formBuilderStyles.panelTitle}>{t('formBuilder.questionSettings')}</h3>
-                                {selectedQuestion ? (<QuestionEditor question={selectedQuestion} allQuestions={form.questions} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} isPreview={false} />) : (<p className={utilStyles.emptyState}>{t('formBuilder.selectQuestionToConfigure')}</p>)}
+                            <div className={`${formBuilderStyles.formBuilderPanel} ${formBuilderStyles.formBuilderPanelRight} ${isRightPanelOpen ? formBuilderStyles.open : ''}`}>
+
+                                <div className={formBuilderStyles.panelHeaderMobile}>
+                                    <h3>{t('formBuilder.questionSettings')}</h3>
+                                    <button onClick={() => setIsRightPanelOpen(false)}><i className="fas fa-times"></i></button>
+                                </div>
+
+                                {selectedQuestion ? (
+                                    <QuestionEditor question={selectedQuestion} allQuestions={form.questions} updateQuestion={updateQuestion} deleteQuestion={deleteQuestion} isPreview={false} />
+                                ) : (
+                                    <p className={utilStyles.emptyState}>{t('formBuilder.selectQuestionToConfigure')}</p>
+                                )}
                             </div>
                         )}
+
                     </div>
 
                     {isAIAssistantOpen && (
@@ -281,7 +325,7 @@ const FormBuilder: FC = () => {
                     {isFormSettingsModalOpen && form._id && (<FormSettingsModal form={form} onSave={handleFormSettingsUpdate} onClose={() => setIsFormSettingsModalOpen(false)} loading={loading} />)}
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 

@@ -2,6 +2,7 @@ import React, { FC, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Layout/Header';
 import { useI18n } from '../i18n/i18nContext';
+
 import styles from '../styles/HomePage.module.css';
 import utilStyles from '../styles/Utils.module.css';
 import publicFormStyles from '../styles/PublicFormView.module.css';
@@ -18,12 +19,14 @@ interface IDemoElement {
 const HomePage: FC = () => {
     const { t } = useI18n();
 
-    // Зададим пару вопросов по умолчанию, чтобы демо не было пустым при загрузке
     const [demoItems, setDemoItems] = useState<IDemoElement[]>([
         { id: 1, type: 'short-text', label: 'Как к вам обращаться?' },
         { id: 2, type: 'scale', label: 'Оцените удобство сервиса' }
     ]);
     const [isDragOver, setIsDragOver] = useState(false);
+
+    // --- СОСТОЯНИЕ МОБИЛЬНОЙ ПАНЕЛИ ---
+    const [isDemoSidebarOpen, setIsDemoSidebarOpen] = useState(false);
 
     const handleDragStart = (e: React.DragEvent, type: DemoItemType) => {
         e.dataTransfer.setData('type', type);
@@ -33,22 +36,29 @@ const HomePage: FC = () => {
     const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); };
     const handleDragLeave = () => { setIsDragOver(false); };
 
+    const createDemoItem = (type: DemoItemType) => {
+        const labels: Record<string, string> = {
+            'short-text': 'Ваш ответ (кратко)',
+            'long-text': 'Расскажите подробнее',
+            'single-choice': 'Выберите один вариант',
+            'multiple-choice': 'Выберите несколько вариантов',
+            'scale': 'Насколько вы согласны?',
+            'date': 'Укажите дату'
+        };
+        const newItem: IDemoElement = { id: Date.now(), type, label: labels[type] || 'Новый вопрос' };
+        setDemoItems(prev => [...prev, newItem]);
+    };
+
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         setIsDragOver(false);
         const type = e.dataTransfer.getData('type') as DemoItemType;
-        if (type) {
-            const labels: Record<string, string> = {
-                'short-text': 'Ваш ответ (кратко)',
-                'long-text': 'Расскажите подробнее',
-                'single-choice': 'Выберите один вариант',
-                'multiple-choice': 'Выберите несколько вариантов',
-                'scale': 'Насколько вы согласны?',
-                'date': 'Укажите дату'
-            };
-            const newItem: IDemoElement = { id: Date.now(), type, label: labels[type] || 'Новый вопрос' };
-            setDemoItems(prev => [...prev, newItem]);
-        }
+        if (type) createDemoItem(type);
+    };
+
+    const handleAddItemClick = (type: DemoItemType) => {
+        createDemoItem(type);
+        setIsDemoSidebarOpen(false); 
     };
 
     const renderBuilderItem = (item: IDemoElement) => {
@@ -82,12 +92,10 @@ const HomePage: FC = () => {
         );
     };
 
-    // --- РЕНДЕР ДЛЯ РЕСПОНДЕНТА (Точная копия публичной формы) ---
     const renderRespondentItem = (item: IDemoElement) => {
         return (
             <div key={item.id} className={publicFormStyles.publicFormQuestionBlock} style={{ animation: 'fadeInScale 0.3s ease-out' }}>
                 <h4 className={publicFormStyles.publicFormQuestionText}>{item.label}</h4>
-
                 {item.type === 'short-text' && <input type="text" className="input" placeholder="Ваш ответ..." readOnly />}
                 {item.type === 'long-text' && <textarea className="textarea" rows={2} placeholder="Ваш развернутый ответ..." readOnly />}
                 {item.type === 'single-choice' && (
@@ -106,9 +114,7 @@ const HomePage: FC = () => {
                 {item.type === 'scale' && (
                     <div className={publicFormStyles.publicFormScaleContainer}>
                         <label className={publicFormStyles.scaleRangeLabel}>
-                            <span>1</span>
-                            <input type="range" min={1} max={5} defaultValue={3} className={publicFormStyles.scaleRangeInput} />
-                            <span>5</span>
+                            <span>1</span><input type="range" min={1} max={5} defaultValue={3} className={publicFormStyles.scaleRangeInput} /><span>5</span>
                         </label>
                     </div>
                 )}
@@ -129,93 +135,65 @@ const HomePage: FC = () => {
                         <p className={styles.heroSubtitle}>{t('home.subtitle')}</p>
 
                         <div className={styles.ctaButtons}>
-                            <Link to="/login" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ fontSize: '1.1em', padding: '14px 32px' }}>
-                                Войти
-                            </Link>
-                            <Link to="/register-select" className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ fontSize: '1.1em', padding: '14px 32px', backgroundColor: 'var(--color-bg-card)' }}>
-                                Зарегистрироваться
-                            </Link>
+                            <Link to="/login" className={`${utilStyles.button} ${utilStyles.buttonPrimary}`} style={{ fontSize: '1.1em', padding: '14px 32px' }}>Войти</Link>
+                            <Link to="/register-select" className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ fontSize: '1.1em', padding: '14px 32px', backgroundColor: 'var(--color-bg-card)' }}>Зарегистрироваться</Link>
                         </div>
                     </div>
                 </section>
 
                 <section className={styles.section} style={{ backgroundColor: 'var(--color-bg-medium)' }}>
                     <div className={styles.container}>
-                        <h2 className={styles.sectionTitle}>Специальный модуль для института социологии</h2>
-                        <p style={{ textAlign: 'center', marginBottom: '40px', fontSize: '1.1em', color: 'var(--color-text-secondary)', maxWidth: '700px', margin: '0 auto 40px' }}>
+                        <h2 className={styles.sectionTitle}>Специальный модуль: Института социологии НАН</h2>
+                        <p style={{ textAlign: 'center', marginBottom: '40px', fontSize: '1.1em', color: 'var(--color-text-secondary)', maxWidth: '700px', margin: '0 auto' }}>
                             Изолированное защищенное пространство для сбора данных, управления базой респондентов и проведения таргетированных опросов.
                         </p>
-
                         <div className={styles.featuresGrid} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', maxWidth: '800px', margin: '0 auto' }}>
-
-                            <Link to="/cspi/interviewer" className={styles.featureCard} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column' }}>
-                                <div className={styles.featureIcon} style={{ color: 'var(--color-primary)' }}>
-                                    <i className="fas fa-clipboard-check"></i>
-                                </div>
-                                <h3 className={styles.featureTitle}>Рабочее место интервьюера</h3>
-                                <p style={{ color: 'var(--color-text-secondary)', flexGrow: 1 }}>
-                                    Безопасный ввод данных респондентов и заполнение стандартизированных опросных листов в реальном времени.
-                                </p>
-                                <span className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ marginTop: '15px' }}>
-                                    Войти в систему
-                                </span>
+                            <Link to="/login" className={styles.featureCard} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column' }}>
+                                <div className={styles.featureIcon} style={{ color: 'var(--color-primary)' }}><i className="fas fa-file-alt"></i></div>
+                                <h3 className={styles.featureTitle}>Создайте формы опросов</h3>
+                                <p style={{ color: 'var(--color-text-secondary)', flexGrow: 1 }}>Используйте мощный конструктор BelForms, войдя в систему.</p>
+                                <span className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ marginTop: '15px' }}>Войти в систему</span>
                             </Link>
-
-                            <Link to="/cspi/admin" className={styles.featureCard} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column' }}>
-                                <div className={styles.featureIcon} style={{ color: 'var(--color-info)' }}>
-                                    <i className="fas fa-user-shield"></i>
-                                </div>
-                                <h3 className={styles.featureTitle}>Панель управления</h3>
-                                <p style={{ color: 'var(--color-text-secondary)', flexGrow: 1 }}>
-                                    Аналитика базы данных, управление учетными записями интервьюеров и запуск таргетированных email-рассылок.
-                                </p>
-                                <span className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ marginTop: '15px' }}>
-                                    Управление
-                                </span>
+                            <Link to="/cspi" className={styles.featureCard} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column' }}>
+                                <div className={styles.featureIcon} style={{ color: 'var(--color-info)' }}><i className="fas fa-users-cog"></i></div>
+                                <h3 className={styles.featureTitle}>Модуль Института социологии НАН</h3>
+                                <p style={{ color: 'var(--color-text-secondary)', flexGrow: 1 }}>Изолированное пространство для работы интервьюеров и администраторов Института социологии НАН.</p>
+                                <span className={`${utilStyles.button} ${utilStyles.buttonSecondary}`} style={{ marginTop: '15px' }}>Войти в систему</span>
                             </Link>
-
                         </div>
                     </div>
                 </section>
 
                 <section className={styles.section}>
                     <div className={styles.container}>
-                        <h2 className={styles.sectionTitle}>{t('home.featuresTitle')}</h2>
-                        <div className={styles.featuresGrid}>
-                            <div className={styles.featureCard}>
-                                <div className={styles.featureIcon}><i className="fas fa-magic"></i></div>
-                                <h3 className={styles.featureTitle}>{t('home.featureAiTitle')}</h3>
-                                <p>{t('home.featureAiDesc')}</p>
-                            </div>
-                            <div className={styles.featureCard}>
-                                <div className={styles.featureIcon}><i className="fas fa-chart-bar"></i></div>
-                                <h3 className={styles.featureTitle}>{t('home.featureAnalyticsTitle')}</h3>
-                                <p>{t('home.featureAnalyticsDesc')}</p>
-                            </div>
-                            <div className={styles.featureCard}>
-                                <div className={styles.featureIcon}><i className="fas fa-user-shield"></i></div>
-                                <h3 className={styles.featureTitle}>{t('home.featureSecurityTitle')}</h3>
-                                <p>{t('home.featureSecurityDesc')}</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.section}>
-                    <div className={styles.containerForm}>
                         <h2 className={styles.sectionTitle}>Как это работает</h2>
                         <p style={{ textAlign: 'center', marginBottom: '30px', color: 'var(--color-text-secondary)' }}>Соберите форму слева, и она моментально появится для респондентов справа.</p>
 
                         <div className={styles.demoDualContainer}>
 
                             <div className={styles.demoBuilderSide}>
-                                <div className={styles.demoSidebar}>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'short-text')}><i className="fas fa-font"></i> Краткий текст</div>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'long-text')}><i className="fas fa-align-left"></i> Абзац</div>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'single-choice')}><i className="fas fa-dot-circle"></i> Один из списка</div>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'multiple-choice')}><i className="fas fa-check-square"></i> Несколько</div>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'scale')}><i className="fas fa-arrows-alt-h"></i> Шкала</div>
-                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'date')}><i className="fas fa-calendar"></i> Дата</div>
+
+                                <button className={styles.demoMobileToggleBtn} onClick={() => setIsDemoSidebarOpen(true)}>
+                                    <i className="fas fa-plus"></i> Добавить вопрос
+                                </button>
+
+                                {isDemoSidebarOpen && <div className={styles.demoOverlay} onClick={() => setIsDemoSidebarOpen(false)}></div>}
+
+                                <div className={`${styles.demoSidebar} ${isDemoSidebarOpen ? styles.open : ''}`}>
+
+                                    <div className={styles.demoSidebarHeaderMobile}>
+                                        <h3>Типы вопросов</h3>
+                                        <button onClick={() => setIsDemoSidebarOpen(false)}><i className="fas fa-times"></i></button>
+                                    </div>
+
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'short-text')} onClick={() => handleAddItemClick('short-text')}><i className="fas fa-font"></i> Краткий текст</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'long-text')} onClick={() => handleAddItemClick('long-text')}><i className="fas fa-align-left"></i> Абзац</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'single-choice')} onClick={() => handleAddItemClick('single-choice')}><i className="fas fa-dot-circle"></i> Один из списка</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'multiple-choice')} onClick={() => handleAddItemClick('multiple-choice')}><i className="fas fa-check-square"></i> Несколько</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'scale')} onClick={() => handleAddItemClick('scale')}><i className="fas fa-arrows-alt-h"></i> Шкала</div>
+                                    <div className={styles.demoSidebarItem} draggable onDragStart={(e) => handleDragStart(e, 'date')} onClick={() => handleAddItemClick('date')}><i className="fas fa-calendar"></i> Дата</div>
+
+                                    <div className={styles.demoSidebarTip}>Перетащите вправо &rarr;<br /><small>(или кликните)</small></div>
                                 </div>
 
                                 <div className={`${styles.demoWorkspace} ${isDragOver ? styles.dragOver : ''}`} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
@@ -236,7 +214,7 @@ const HomePage: FC = () => {
                                 <div style={{ textAlign: 'center', marginBottom: '10px', fontSize: '0.9em', color: 'var(--color-success)', fontWeight: 'bold' }}>
                                     <i className="fas fa-eye"></i> Как видит Респондент
                                 </div>
-                                <div className={publicFormStyles.publicFormContainer} style={{ margin: 0, width: '100%', pointerEvents: 'none' }}>
+                                <div className={publicFormStyles.publicFormContainer} style={{ margin: 0, width: '85%', pointerEvents: 'none' }}>
                                     <h2 className={publicFormStyles.publicFormTitle} style={{ fontSize: '1.8em' }}>Тестовая форма</h2>
                                     <div className={publicFormStyles.publicForm}>
                                         {demoItems.length === 0 ? (
@@ -254,23 +232,9 @@ const HomePage: FC = () => {
                         </div>
                     </div>
                 </section>
-
-                <section className={styles.section}>
-                    <div className={styles.container}>
-                        <h2 className={styles.sectionTitle}>{t('home.videoTitle')}</h2>
-                        <div className={styles.videoWrapper}>
-                            <video controls poster="/video_instruction.png">
-                                <source src="/video_instruction.mp4" type="video/mp4" />
-                                {t('home.videoNotSupported')}
-                            </video>
-                        </div>
-                        <a href="/Мануал.pdf" className={styles.manualLink}>{t('home.downloadManual')}</a>
-                    </div>
-                </section>
             </main>
         </div>
     );
 };
 
 export default HomePage;
-

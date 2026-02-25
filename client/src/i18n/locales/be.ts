@@ -98,7 +98,7 @@ const be = {
         activeAd: "Актыўная для рэкламы", massDeleteDesc: "Выдаліць кампаніі па даце", footerLink: "Спасылка ў футары",
         existingSponsors: "Існуючыя спонсары", createSponsor: "Стварыць спонсара", name: "Назва",
         url: "Спасылка", indicator: "Індыкатар", impersonate: "Увайсці як", enterImpersonationKey: "Увядзіце ключ для ўваходу",
-        confirmDeleteCompany: "Вы ўпэўнены? Гэта выдаліць УСЕ праекты!",noAd: "Нет рекламы", siteStats: "Статистика посещений"
+        confirmDeleteCompany: "Вы ўпэўнены? Гэта выдаліць УСЕ праекты!", noAd: "Нет рекламы", siteStats: "Статистика посещений"
     },
     formBuilder: {
         formBuilder: "Канструктар", questionTypes: "Тыпы пытанняў", shortText: "Кароткі тэкст",
@@ -143,14 +143,26 @@ const be = {
         responseLimit: "Ліміт адказаў", maxResponses: "Макс. колькасць", allowOneResponseHelp: "Усталюйце 1 для абмежавання",
         noLimit: "Без абмежаванняў", startDate: "Пачатак", endDate: "Заканчэнне", postSubmitMessage: "Паведамленне",
         message: "Тэкст", defaultThankYou: "Дзякуй!", privacySettings: "Прыватнасць",
-        collectIpAddresses: "Збіраць IP", limitOneResponsePerIp: "1 адказ з IP",
+        collectIpAddresses: "Збіраць IP", limitOneResponsePerIp: "Запретить отправку более 1 адказа на форму з 1 IP-адреса",
         displayPiiConsent: "Запытваць згоду на ПД", titleRequired: "Назва абавязковая.",
         settingsUpdatedPrompt: "Налады абноўлены!",
         collectIpAddressesHelp: "Уключэнне гэтай опцыі можа запатрабаваць дадатковай згоды рэспандэнтаў.",
         limitOneResponsePerIpHelp: "Карыстальнік не зможа адправіць форму паўторна з той жа прылады/сеткі.",
         displayPiiConsentHelp: "Устаўляе шаблон згоды на апрацоўку ПД непасрэдна ў форму. Тэкст ніжэй:",
         formTitlePlaceholder: "Увядзіце назву формы",
-        formDescriptionPlaceholder: "Увядзіце апісанне формы"
+        formDescriptionPlaceholder: "Увядзіце апісанне формы",
+        piiConsentDocumentTitle: "Згода на апрацоўку персанальных даных",
+        piiConsentDocumentText: `
+        Гэтым я, даю сваю згоду на апрацоўку маіх персанальных даных (імя, адрас электроннай пошты, IP-адрасы і іншыя даныя, прадастаўленыя ў гэтай форме) у адпаведнасці з Законам Рэспублікі Беларусь "Аб абароне персанальных даных" № 99-З ад 7 мая 2021 г.
+        <br/><br/>
+        Мэтай апрацоўкі персанальных даных з'яўляецца: збор і аналіз адказаў на гэтую форму для паляпшэння якасці паслуг і прадуктаў, а таксама для правядзення статыстычных даследаванняў.
+        <br/><br/>
+        Я азнаёмлены(а) са сваімі правамі, якія датычацца апрацоўкі персанальных даных, у тым ліку права на адкліканне згоды, атрыманне інфармацыі, змяненне і выдаленне персанальных даных.
+        <br/><br/>
+        Тэрмін захоўвання персанальных даных: да дасягнення мэт апрацоўкі або да адклікання згоды.
+        <br/><br/>
+        Я пацвярджаю, што прадастаўленыя даныя з'яўляюцца дакладнымі і поўнымі.
+    `,
     },
     publicForm: {
         fillRequired: "Запоўніце абавязковае поле.", limitPerIpReached: "Вы ўжо запаўнялі гэтую форму.",
@@ -177,7 +189,7 @@ const be = {
         exploreCapabilities: "Генерацыя і аналіз з дапамогай ІІ.", selectProjectForm: "Выберыце праект і форму.",
         project: "Праект", form: "Форма", startChat: "Пачніце чат.", sendMessage: "Адправіць",
         chatPlaceholder: "Спытайце што-небудзь...", chatWithAI: "Чат з ІІ", aiName: "AI-асістэнт",
-        noFormSelected: "Выберыце форму.", projectNotFound: "Праект не знойдзены.", formNotFound: "Форма не знойдзена."
+        noFormSelected: "Выберыце форму.", projectNotFound: "Праект не знойдзены.", formNotFound: "Форма не знойдзена.",loadingResponse: "ІІ генеруе адказ...", 
     },
     analytics: {
         analytics: "Аналітыка", selectContext: "Кантэкст:", project: "Праект", form: "Форма",

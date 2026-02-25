@@ -157,13 +157,13 @@ router.post("/admin/send-forms", cspiAdminAuth, async (req, res) => {
           <p>Пожалуйста, уделите несколько минут и пройдите опрос по ссылке ниже:</p>
           <a href="${formUrl}" style="display: inline-block; padding: 10px 20px; background: #1e40af; color: white; text-decoration: none; border-radius: 5px;">Пройти опрос</a>
           <br><br>
-          <small>С уважением, команда ЦСПИ.</small>
+          <small>С уважением, команда Института социологии НАН.</small>
         </div>
       `;
       try {
         await sendEmail(
           profile.email,
-          "Приглашение к участию в исследовании ЦСПИ",
+          "Приглашение к участию в исследовании Института социологии НАН",
           emailBody,
         );
       } catch (e) {

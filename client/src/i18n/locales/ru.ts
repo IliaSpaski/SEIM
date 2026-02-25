@@ -132,20 +132,24 @@ const ru = {
         descriptionPlaceholder: "Введите текст описания",
         optionPlaceholder: "Вариант {{number}}",
         videoPlaceholder: "Подпись к медиафайлу",
+        aiDescriptionExample: "Например: 'Опрос удовлетворенности клиентов после покупки смартфона'", 
     },
     formSettings: {
         formSettings: "Настройки формы", dates: "Даты активности", formTitle: "Название", formDescription: "Описание",
         responseLimit: "Лимит ответов", maxResponses: "Макс. количество", allowOneResponseHelp: "Установите 1 для ограничения",
         noLimit: "Без ограничений", startDate: "Дата начала", endDate: "Дата окончания", postSubmitMessage: "Сообщение после отправки",
         message: "Сообщение", defaultThankYou: "Спасибо за ваш ответ!", privacySettings: "Приватность",
-        collectIpAddresses: "Собирать IP", limitOneResponsePerIp: "1 ответ с одного IP",
+        collectIpAddresses: "Собирать IP", limitOneResponsePerIp: "Запретить отправку более 1 ответа на форму с 1 IP-адреса",
         displayPiiConsent: "Запрашивать согласие на обработку ПД", titleRequired: "Название обязательно.",
         settingsUpdatedPrompt: "Настройки обновлены!",
         collectIpAddressesHelp: "Включение этой опции может потребовать дополнительного согласия респондентов.",
         limitOneResponsePerIpHelp: "Пользователь не сможет отправить форму повторно с того же устройства/сети.",
         displayPiiConsentHelp: "Вставляет шаблон согласия на обработку ПД непосредственно в форму. Текст ниже:",
         formTitlePlaceholder: "Введите название формы",
-        formDescriptionPlaceholder: "Введите описание формы"
+        formDescriptionPlaceholder: "Введите описание формы",
+        piiConsentDocumentTitle: "Согласие на обработку персональных данных",
+        piiConsentDocumentText: `Настоящим я, даю свое согласие на обработку моих персональных данных(имя, адрес электронной почты, IP- адрес и другие данные, предоставленные в данной форме) в соответствии с Законом Республики Беларусь "О защите персональных данных" № 99-З от 7 мая 2021 г. <br/> <br/> Целью обработки персональных данных является: сбор и анализ ответов на данную форму для улучшения качества услуг и продуктов, а также для проведения статистических исследований. <br/ > <br/> Я ознакомлен(а) со своими правами, касающимися обработки персональных данных, включая право на отзыв согласия, получение информации, изменение и удаление персональных данных. <br/ > <br/> Срок хранения персональных данных: до достижения целей обработки или до отзыва согласия. <br/ > <br/> Я подтверждаю, что предоставленные данные являются достоверными и полными.`,
+        
     },
     publicForm: {
         fillRequired: "Заполните обязательное поле.", limitPerIpReached: "Вы уже заполняли эту форму.",
@@ -172,7 +176,7 @@ const ru = {
         exploreCapabilities: "Генерация форм и анализ данных с помощью ИИ.", selectProjectForm: "Выберите проект и форму.",
         project: "Проект", form: "Форма", startChat: "Задайте вопрос о форме.", sendMessage: "Отправить",
         chatPlaceholder: "Спросите что-нибудь...", chatWithAI: "Чат с ИИ", aiName: "AI-ассистент",
-        noFormSelected: "Выберите форму.", projectNotFound: "Проект не найден.", formNotFound: "Форма не найдена."
+        noFormSelected: "Выберите форму.", projectNotFound: "Проект не найден.", formNotFound: "Форма не найдена.",loadingResponse: "ИИ генерирует ответ...",
     },
     analytics: {
         analytics: "Аналитика", selectContext: "Контекст:", project: "Проект", form: "Форма",

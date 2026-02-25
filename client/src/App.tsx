@@ -35,6 +35,7 @@ import UserRegister from './components/Auth/UserRegister';
 import RegisterSelection from './pages/RegisterSelection';
 import CspiInterviewerPage from './pages/CspiInterviewerPage';
 import CspiAdminPage from './pages/CspiAdminPage';
+import CspiSelection from './pages/CspiSelection';
 import './index.css';
 import API from './api/api';
 
@@ -89,7 +90,7 @@ const AppContent: FC = () => {
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
-
+            <Route path="/cspi" element={<CspiSelection />} />
             <Route
                 path="/dashboard"
                 element={
