@@ -91,7 +91,6 @@
   flex-direction: column;
   gap: var(--spacing-md);
   min-width: 0;
-  max-width: 70%;
 }
 .formBuilderPanelRight {
   width: 320px;
@@ -185,22 +184,45 @@
 }
 
 @media (max-width: 1400px) {
+  .formBuilderTopBar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--spacing-sm);
+    gap: 12px;
+  }
   .mobilePanelToggles {
     display: flex;
     position: fixed;
-    bottom: 0;
-    left: 240px; 
-    right: 0;
-    background-color: var(--color-bg-card);
-    padding: 12px var(--spacing-lg);
-    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
-    z-index: 1030;
-    margin-bottom: 0;
+    bottom: 30px;
+    left: 270px;
+    right: 30px;
+    z-index: 900;
     gap: 15px;
+    pointer-events: none;
+  }
+
+  .mobilePanelToggles button {
+    pointer-events: auto;
+    flex: 1;
+    background-color:rgba(0, 0, 0, 0.207);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-main);
+    padding: 14px;
+    font-weight: 600;
+    border-radius: var(--border-radius-lg);
+  }
+
+  .mobilePanelToggles button:active {
+    background-color: var(--color-bg-medium);
+  }
+
+  .toggleRightBtn {
+    display: inline-flex !important;
   }
 
   .formBuilderArea {
-    padding-bottom: 80px;
+    padding-bottom: var(--spacing-xl);
   }
 
   .toggleRightBtn {
@@ -264,9 +286,9 @@
     flex-direction: column;
     align-items: normal;
   }
+
   .toggleLeftBtn {
     display: inline-flex !important;
-    flex: 1;
   }
 
   .formBuilderPanelLeft {
@@ -295,6 +317,7 @@
     padding: var(--spacing-sm);
     gap: 12px;
   }
+
   .titleContainer {
     width: 100%;
     justify-content: space-between;
@@ -316,18 +339,16 @@
     text-overflow: ellipsis;
     box-sizing: border-box;
   }
-
-  .mobilePanelToggles {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: var(--color-bg-card);
-    padding: 10px var(--spacing-md);
-    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+ .mobilePanelToggles {
+    left: -15px; right: 0; bottom: 0;
+    width: 100%;
+    padding: 10px 15px;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+    margin: 0;
     z-index: 1030;
-    margin-bottom: 0;
+    pointer-events: auto; 
   }
+
   .formBuilderArea {
     padding-bottom: 80px;
   }

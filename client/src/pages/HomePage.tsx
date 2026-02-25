@@ -173,9 +173,6 @@ const HomePage: FC = () => {
 
                             <div className={styles.demoBuilderSide}>
 
-                                <button className={styles.demoMobileToggleBtn} onClick={() => setIsDemoSidebarOpen(true)}>
-                                    <i className="fas fa-plus"></i> Добавить вопрос
-                                </button>
 
                                 {isDemoSidebarOpen && <div className={styles.demoOverlay} onClick={() => setIsDemoSidebarOpen(false)}></div>}
 
@@ -200,6 +197,10 @@ const HomePage: FC = () => {
                                     <div style={{ textAlign: 'center', marginBottom: '10px', fontSize: '0.9em', color: 'var(--color-primary)', fontWeight: 'bold' }}>
                                         <i className="fas fa-tools"></i> Режим Создателя
                                     </div>
+
+                                    <button className={styles.demoMobileToggleBtn} onClick={() => setIsDemoSidebarOpen(true)}>
+                                        <i className="fas fa-plus"></i> Добавить вопрос
+                                    </button>
                                     {demoItems.length === 0 ? (
                                         <div className={styles.demoPlaceholder}>{t('home.demoPlaceholder')}</div>
                                     ) : (
