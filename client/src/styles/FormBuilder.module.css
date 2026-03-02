@@ -235,7 +235,7 @@
     position: fixed !important;
     top: 0;
     right: 0;
-    height: 100vh;
+    height: 70vh;
     max-height: 100vh !important;
     width: 320px;
     max-width: 85vw;
@@ -318,6 +318,7 @@
     padding: var(--spacing-sm);
     gap: 12px;
   }
+
 
   .titleContainer {
     width: 100%;

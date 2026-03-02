@@ -68,6 +68,12 @@
   width: 100%;
 }
 
+@media (max-width: 768px) {
+  .questionEditor {
+    padding: 5px;
+  } 
+}
+
 .questionInputMain {
   font-size: 1.2em;
   font-weight: 500;
