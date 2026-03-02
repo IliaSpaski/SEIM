@@ -112,7 +112,7 @@ const be = {
         emptyWorkspace: "Перацягніце сюды пытанні.", formSavedSuccess: "Форма захавана!", formUpdatedSuccess: "Форма абноўлена!",
         formSaveError: "Памылка захавання.", newFormTitle: "Новая форма", noProjectProvided: "Праект не пазначаны.",
         noPermissionToCreateForm: "Толькі супрацоўнікі могуць ствараць.", enableLogic: "Логіка",
-        showIf: "Паказваць, калі:", selectQuestion: "Выберыце пытанне...", operatorEquals: "роўна", operatorNotEquals: "не роўна",
+        showIf: "Паказваць, калі:", selectQuestion: "Выберыце пытанне...", selectValue: "Выберыце значение...", operatorEquals: "роўна", operatorNotEquals: "не роўна",
         enterValue: "Увядзіце значэнне", questionTextRequired: "Тэкст абавязковы", piiWarning: "Збірае персанальныя даныя.",
         globalPiiWarningTitle: "Сбор персанальных даных", enableConsentBlock: "Уключыць згоду",
         unsupportedMediaFormat: "Непадтрымліваемы фармат.",

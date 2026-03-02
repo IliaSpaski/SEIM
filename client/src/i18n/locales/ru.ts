@@ -112,7 +112,7 @@ const ru = {
         emptyWorkspace: "Перетащите сюда вопросы.", formSavedSuccess: "Форма сохранена!", formUpdatedSuccess: "Форма обновлена!",
         formSaveError: "Ошибка сохранения.", newFormTitle: "Новая форма", noProjectProvided: "Проект не указан.",
         noPermissionToCreateForm: "Только сотрудники могут создавать формы.", enableLogic: "Логика ветвления",
-        showIf: "Показывать, если:", selectQuestion: "Выберите вопрос...", operatorEquals: "равно", operatorNotEquals: "не равно",
+        showIf: "Показывать, если:", selectQuestion: "Выберите вопрос...", selectValue: "Выберите значение...",operatorEquals: "равно", operatorNotEquals: "не равно",
         enterValue: "Введите значение", questionTextRequired: "Текст вопроса обязателен", piiWarning: "Поле собирает персональные данные.",
         globalPiiWarningTitle: "Сбор персональных данных", enableConsentBlock: "Включить блок согласия",
         unsupportedMediaFormat: "Неподдерживаемый формат файла.",
