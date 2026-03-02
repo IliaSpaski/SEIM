@@ -114,6 +114,7 @@ const UserRegister: FC = () => {
             <p className={styles.authPrompt}>
                 {t('auth.alreadyHaveAccount')} <Link to="/login" className={styles.authLink}>{t('auth.login')}</Link>
             </p>
+            
         </div>
     );
 };

@@ -22,6 +22,7 @@
 }
 .titleContainer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   flex-grow: 1;
   gap: var(--spacing-md);

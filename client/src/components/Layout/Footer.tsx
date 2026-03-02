@@ -54,6 +54,8 @@ const Footer: FC = () => {
                     <span className={styles.footerLinkDivider}>|</span>
                     <Link to="/terms-of-service" className={styles.footerLink}>{t('auth.termsOfService')}</Link>
                     <span className={styles.footerLinkDivider}>|</span>
+                    <Link to="/tech-docs" className={styles.footerLink}>{t('footer.techDocs')}</Link>
+                    <span className={styles.footerLinkDivider}>|</span>
                     <Link to="/contacts" className={styles.footerLink}>Обратная связь</Link>
                 </div>
 

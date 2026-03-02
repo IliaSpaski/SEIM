@@ -37,8 +37,6 @@ const CspiInterviewerPage: FC = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            
-
             await API.post(`/cspi/profiles`, formData, {
                 headers: {
                     'Authorization': `Bearer ${token}`,

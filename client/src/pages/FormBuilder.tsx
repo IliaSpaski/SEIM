@@ -278,7 +278,7 @@ const FormBuilder: FC = () => {
                                     onDragLeave={handleDragLeave}
                                     onDragEnd={handleDragEnd}
                                     onDragOver={handleDragOver}
-                                    onClick={() => { setSelectedQuestionId(q.id); setIsRightPanelOpen(true); }} // Открываем настройки при клике на мобильном
+                                    onClick={() => { setSelectedQuestionId(q.id); }}
                                     className={`${questionEditorStyles.questionEditorWrapper} ${selectedQuestionId === q.id ? questionEditorStyles.questionEditorSelected : ''}`}
                                 >
                                     {authEntityType === AUTH_ROLES.USER && (<div className={questionEditorStyles.dragHandle}><i className="fas fa-grip-vertical"></i></div>)}

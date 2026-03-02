@@ -143,7 +143,7 @@ const HomePage: FC = () => {
 
                 <section className={styles.section} style={{ backgroundColor: 'var(--color-bg-medium)' }}>
                     <div className={styles.container}>
-                        <h2 className={styles.sectionTitle}>Специальный модуль: Института социологии НАН</h2>
+                        <h2 className={styles.sectionTitle}>Специальный модуль: Институт социологии НАН</h2>
                         <p style={{ textAlign: 'center', marginBottom: '40px', fontSize: '1.1em', color: 'var(--color-text-secondary)', maxWidth: '700px', margin: '0 auto' }}>
                             Изолированное защищенное пространство для сбора данных, управления базой респондентов и проведения таргетированных опросов.
                         </p>

@@ -189,7 +189,7 @@ const be = {
         exploreCapabilities: "Генерацыя і аналіз з дапамогай ІІ.", selectProjectForm: "Выберыце праект і форму.",
         project: "Праект", form: "Форма", startChat: "Пачніце чат.", sendMessage: "Адправіць",
         chatPlaceholder: "Спытайце што-небудзь...", chatWithAI: "Чат з ІІ", aiName: "AI-асістэнт",
-        noFormSelected: "Выберыце форму.", projectNotFound: "Праект не знойдзены.", formNotFound: "Форма не знойдзена.",loadingResponse: "ІІ генеруе адказ...", 
+        noFormSelected: "Выберыце форму.", projectNotFound: "Праект не знойдзены.", formNotFound: "Форма не знойдзена.", loadingResponse: "ІІ генеруе адказ...",
     },
     analytics: {
         analytics: "Аналітыка", selectContext: "Кантэкст:", project: "Праект", form: "Форма",
@@ -348,6 +348,6 @@ const be = {
         <p>Калі ў вас ёсць якія-небудзь пытанні адносна гэтых Умоў, калі ласка, звяжыцеся з намі: seimtechby@gmail.com</p>
     `
     },
-    footer: { allRightsReserved: "Усе правы абаронены" }
+    footer: { allRightsReserved: "Усе правы абаронены" }, techDocs: "Тэхнічная дакументацыя"
 };
 export default be;

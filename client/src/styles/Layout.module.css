@@ -343,7 +343,7 @@
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .headerLogo {
     display: none;
   }

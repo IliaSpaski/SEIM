@@ -72,8 +72,8 @@
     gap: var(--spacing-md);
   }
   
-  .dashboardSectionHeader button,
+  /* .dashboardSectionHeader button,
   .dashboardSectionHeader a {
     width: 100%; 
-  }
+  } */
 }

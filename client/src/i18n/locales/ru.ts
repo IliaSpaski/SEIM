@@ -98,7 +98,7 @@ const ru = {
         activeAd: "Активна для рекламы", massDeleteDesc: "Удалить компании по дате", footerLink: "Ссылка в футере",
         existingSponsors: "Существующие спонсоры", createSponsor: "Создать спонсора", name: "Название",
         url: "Ссылка", indicator: "Индикатор", impersonate: "Войти как", enterImpersonationKey: "Введите ключ для входа",
-        confirmDeleteCompany: "Вы уверены? Это удалит ВСЕ проекты!",noAd: "Нет рекламы", siteStats: "Статистика посещений"
+        confirmDeleteCompany: "Вы уверены? Это удалит ВСЕ проекты!", noAd: "Нет рекламы", siteStats: "Статистика посещений"
     },
     formBuilder: {
         formBuilder: "Конструктор форм", questionTypes: "Типы вопросов", shortText: "Короткий текст",
@@ -132,7 +132,7 @@ const ru = {
         descriptionPlaceholder: "Введите текст описания",
         optionPlaceholder: "Вариант {{number}}",
         videoPlaceholder: "Подпись к медиафайлу",
-        aiDescriptionExample: "Например: 'Опрос удовлетворенности клиентов после покупки смартфона'", 
+        aiDescriptionExample: "Например: 'Опрос удовлетворенности клиентов после покупки смартфона'",
     },
     formSettings: {
         formSettings: "Настройки формы", dates: "Даты активности", formTitle: "Название", formDescription: "Описание",
@@ -149,7 +149,7 @@ const ru = {
         formDescriptionPlaceholder: "Введите описание формы",
         piiConsentDocumentTitle: "Согласие на обработку персональных данных",
         piiConsentDocumentText: `Настоящим я, даю свое согласие на обработку моих персональных данных(имя, адрес электронной почты, IP- адрес и другие данные, предоставленные в данной форме) в соответствии с Законом Республики Беларусь "О защите персональных данных" № 99-З от 7 мая 2021 г. <br/> <br/> Целью обработки персональных данных является: сбор и анализ ответов на данную форму для улучшения качества услуг и продуктов, а также для проведения статистических исследований. <br/ > <br/> Я ознакомлен(а) со своими правами, касающимися обработки персональных данных, включая право на отзыв согласия, получение информации, изменение и удаление персональных данных. <br/ > <br/> Срок хранения персональных данных: до достижения целей обработки или до отзыва согласия. <br/ > <br/> Я подтверждаю, что предоставленные данные являются достоверными и полными.`,
-        
+
     },
     publicForm: {
         fillRequired: "Заполните обязательное поле.", limitPerIpReached: "Вы уже заполняли эту форму.",
@@ -176,7 +176,7 @@ const ru = {
         exploreCapabilities: "Генерация форм и анализ данных с помощью ИИ.", selectProjectForm: "Выберите проект и форму.",
         project: "Проект", form: "Форма", startChat: "Задайте вопрос о форме.", sendMessage: "Отправить",
         chatPlaceholder: "Спросите что-нибудь...", chatWithAI: "Чат с ИИ", aiName: "AI-ассистент",
-        noFormSelected: "Выберите форму.", projectNotFound: "Проект не найден.", formNotFound: "Форма не найдена.",loadingResponse: "ИИ генерирует ответ...",
+        noFormSelected: "Выберите форму.", projectNotFound: "Проект не найден.", formNotFound: "Форма не найдена.", loadingResponse: "ИИ генерирует ответ...",
     },
     analytics: {
         analytics: "Аналитика", selectContext: "Контекст:", project: "Проект", form: "Форма",
@@ -202,7 +202,7 @@ const ru = {
         viewDetails: "Детали", singleResponse: "Ответ", backToAllResponses: "Ко всем ответам", responseDetails: "Детали ответа",
         answers: "Ответы", unknownQuestion: "Неизвестный вопрос", noAnswer: "Нет ответа", responseNotFound: "Ответ не найден.",
         csvExportSuccess: "Экспортировано в CSV!", csvExportError: "Ошибка экспорта.", exportCsv: "Экспорт в CSV"
-    }, 
+    },
     contacts: {
         title: "Свяжитесь с нами",
         description: "Мы всегда рады помочь вам и ответить на ваши вопросы по работе с сервисом BelForms.",
@@ -334,6 +334,6 @@ const ru = {
         <h4>6. Контактная информация</h4>
         <p>Если у вас есть какие-либо вопросы относительно настоящих Условий, пожалуйста, свяжитесь с нами: seimtechby@gmail.com</p>`
     },
-    footer: { allRightsReserved: "Все права защищены" }
+    footer: { allRightsReserved: "Все права защищены" }, techDocs: "Техническая документация"
 };
 export default ru;

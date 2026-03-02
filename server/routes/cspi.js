@@ -121,7 +121,7 @@ router.get("/admin/stats", cspiAdminAuth, async (req, res) => {
     ]);
     const activityStats = await CspiProfile.aggregate([
       { $group: { _id: "$activity", count: { $sum: 1 } } },
-    ]); // НОВОЕ
+    ]);
 
     res.json({ totalProfiles, genderStats, educationStats, activityStats });
   } catch (err) {
@@ -129,27 +129,26 @@ router.get("/admin/stats", cspiAdminAuth, async (req, res) => {
   }
 });
 
-router.post("/admin/send-forms", cspiAdminAuth, async (req, res) => {
-  const { gender, minAge, maxAge, education, activity, message, formUrl } =
-    req.body;
+router.get("/admin/profiles", cspiAdminAuth, async (req, res) => {
   try {
-    let query = {};
-    if (gender) query.gender = gender;
-    if (education) query.education = education;
-    if (activity) query.activity = activity;
-    if (minAge || maxAge) {
-      query.age = {};
-      if (minAge) query.age.$gte = Number(minAge);
-      if (maxAge) query.age.$lte = Number(maxAge);
-    }
+    const profiles = await CspiProfile.find().sort({ createdAt: -1 });
+    res.json(profiles);
+  } catch (err) {
+    res.status(500).send("Ошибка получения профилей");
+  }
+});
 
-    const profiles = await CspiProfile.find(query).select("email name");
-    if (profiles.length === 0)
-      return res
-        .status(404)
-        .json({ msg: "По этим критериям респонденты не найдены" });
+router.post("/admin/send-forms", cspiAdminAuth, async (req, res) => {
+  const { recipients, message, formUrl } = req.body; // recipients - массив email'ов
 
-    for (let profile of profiles) {
+  if (!recipients || !Array.isArray(recipients) || recipients.length === 0) {
+    return res.status(400).json({ msg: "Не выбраны получатели" });
+  }
+
+  try {
+    let sentCount = 0;
+
+    for (let email of recipients) {
       const emailBody = `
         <div style="font-family: sans-serif; padding: 20px;">
           <h3>Здравствуйте!</h3>
@@ -162,21 +161,70 @@ router.post("/admin/send-forms", cspiAdminAuth, async (req, res) => {
       `;
       try {
         await sendEmail(
-          profile.email,
+          email,
           "Приглашение к участию в исследовании Института социологии НАН",
           emailBody,
         );
+        sentCount++;
       } catch (e) {
-        console.error(`Ошибка отправки на ${profile.email}`);
+        console.error(`Ошибка отправки на ${email}`);
       }
     }
 
-    res.json({
-      msg: `Рассылка успешно отправлена ${profiles.length} респондентам.`,
-    });
+    res.json({ msg: `Рассылка успешно отправлена ${sentCount} респондентам.` });
   } catch (err) {
-    res.status(500).send("Ошибка");
+    res.status(500).send("Ошибка сервера при рассылке");
   }
 });
+
+// router.post("/admin/send-forms", cspiAdminAuth, async (req, res) => {
+//   const { gender, minAge, maxAge, education, activity, message, formUrl } =
+//     req.body;
+//   try {
+//     let query = {};
+//     if (gender) query.gender = gender;
+//     if (education) query.education = education;
+//     if (activity) query.activity = activity;
+//     if (minAge || maxAge) {
+//       query.age = {};
+//       if (minAge) query.age.$gte = Number(minAge);
+//       if (maxAge) query.age.$lte = Number(maxAge);
+//     }
+
+//     const profiles = await CspiProfile.find(query).select("email name");
+//     if (profiles.length === 0)
+//       return res
+//         .status(404)
+//         .json({ msg: "По этим критериям респонденты не найдены" });
+
+//     for (let profile of profiles) {
+//       const emailBody = `
+//         <div style="font-family: sans-serif; padding: 20px;">
+//           <h3>Здравствуйте!</h3>
+//           <p>${message.replace(/\n/g, "<br>")}</p>
+//           <p>Пожалуйста, уделите несколько минут и пройдите опрос по ссылке ниже:</p>
+//           <a href="${formUrl}" style="display: inline-block; padding: 10px 20px; background: #1e40af; color: white; text-decoration: none; border-radius: 5px;">Пройти опрос</a>
+//           <br><br>
+//           <small>С уважением, команда Института социологии НАН.</small>
+//         </div>
+//       `;
+//       try {
+//         await sendEmail(
+//           profile.email,
+//           "Приглашение к участию в исследовании Института социологии НАН",
+//           emailBody,
+//         );
+//       } catch (e) {
+//         console.error(`Ошибка отправки на ${profile.email}`);
+//       }
+//     }
+
+//     res.json({
+//       msg: `Рассылка успешно отправлена ${profiles.length} респондентам.`,
+//     });
+//   } catch (err) {
+//     res.status(500).send("Ошибка");
+//   }
+// });
 
 module.exports = router;
