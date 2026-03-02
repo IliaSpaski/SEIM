@@ -177,6 +177,7 @@
   display: flex;
   gap: var(--spacing-md);
   align-items: center;
+  flex-wrap: wrap;
 }
 .footerLink {
   color: #a0aec0 !important;
