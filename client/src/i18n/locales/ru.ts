@@ -133,6 +133,7 @@ const ru = {
         optionPlaceholder: "Вариант {{number}}",
         videoPlaceholder: "Подпись к медиафайлу",
         aiDescriptionExample: "Например: 'Опрос удовлетворенности клиентов после покупки смартфона'",
+        globalPiiWarningText: "Мы обнаружили в вашей форме вопросы, связанные с персональными данными. Рекомендуем включить блок 'Согласие на обработку'.",
     },
     formSettings: {
         formSettings: "Настройки формы", dates: "Даты активности", formTitle: "Название", formDescription: "Описание",

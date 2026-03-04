@@ -137,6 +137,7 @@ const be = {
         aiGenerationError: "Памылка пры генерацыі формы AI-памочнікам.",
         optionPlaceholder: "Варыянт {{number}}",
         videoPlaceholder: "Подпіс да медыяфайла",
+        globalPiiWarningText: "Мы знайшлі ў вашай форме пытанні, звязаныя з персанальнымі данымі. Рэкамендуем уключыць блок 'Згода на апрацоўку'.",
     },
     formSettings: {
         formSettings: "Налады формы", dates: "Даты", formTitle: "Назва", formDescription: "Апісанне",
